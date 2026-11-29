@@ -17,6 +17,7 @@ import { t, trLabel } from '../i18n.js';
 import { EQUIPMENT_ITEMS, SET_INTENSITIES } from '../refdata.js';
 import { equipmentForEntry, formatDuration } from './setEditor.js';
 import { acquireWakeLock } from '../wakeLock.js';
+import { enterLiveLayout } from '../liveLayout.js';
 import { openNewSessionModal } from './sessions.js';
 
 // Flacht die (ggf. verschachtelten) Einträge eines Trainingstages auf eine
@@ -58,6 +59,7 @@ export async function renderLiveMode(container, planId, dayIndex) {
   // einzuschalten — siehe wakeLock.js zur zentralen Freigabe beim
   // Verlassen (shell.js: renderRoute()).
   acquireWakeLock();
+  enterLiveLayout();
   // Code-Review: zwei sequenzielle awaits unten (getAll('plans'), dann
   // bedingt getAll('exercises')) — ein überholter, langsamerer Aufruf
   // (schnelles Doppelklicken auf "Nächster Tag"/Vor-Zurück-Navigation)

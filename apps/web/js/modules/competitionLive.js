@@ -25,6 +25,7 @@ import { t, trCode } from '../i18n.js';
 import { openItemModal, fetchAssignableTrainers } from './actionItems.js';
 import { buildSharedStopwatch } from './stopwatch.js';
 import { acquireWakeLock } from '../wakeLock.js';
+import { enterLiveLayout } from '../liveLayout.js';
 import { STROKES } from '../refdata.js';
 
 // Exportiert für competitions.js: appendEntryRows() (Startliste, CRUD)
@@ -129,6 +130,7 @@ export async function renderLiveMode(container, compId, groupIndex) {
   // einzuschalten — siehe wakeLock.js zur zentralen Freigabe beim
   // Verlassen (shell.js: renderRoute()).
   acquireWakeLock();
+  enterLiveLayout();
   // Issue #82: siehe dom.js: beginRender() — ein überholter, langsamerer
   // Aufruf (schnelles Blättern zwischen Läufen, Vor-/Zurück-Navigation)
   // darf nach einem neueren Render nicht mehr ins DOM schreiben.
@@ -182,7 +184,7 @@ export async function renderLiveMode(container, compId, groupIndex) {
   const legend = buildColorLegend([group, ...upcomingGroups(groups, idx)], athleteById);
   if (legend) headerCard.appendChild(legend);
 
-  const timerCard = el('div', { class: 'card mb-16' });
+  const timerCard = el('div', { class: 'card mb-16 live-timer-card' });
   wrap.appendChild(timerCard);
   const sharedClock = buildSharedStopwatch(timerCard);
 
@@ -283,12 +285,12 @@ function buildAthleteCard(entry, comp, athletes, allResults, resultIndex, shared
     if (i >= 0) allResults[i] = saved; else allResults.push(saved);
   }
 
-  const lapBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => {
+  const lapBtn = el('button', { type: 'button', class: 'btn btn-ghost live-time-btn', onclick: () => {
     laps.push(sharedClock.elapsed());
     drawLaps();
   } }, t('competitions.stopwatchLap'));
 
-  const finishBtn = el('button', { type: 'button', class: 'btn btn-accent btn-sm', onclick: async () => {
+  const finishBtn = el('button', { type: 'button', class: 'btn btn-accent live-time-btn', onclick: async () => {
     const finalTime = sharedClock.elapsed();
     if (laps.length === 0 || Math.abs(laps[laps.length - 1] - finalTime) > 0.01) laps.push(finalTime);
     const { saved, isPB } = await saveHeatResult(entry, comp, allResults, savedResult, laps, finalTime);
@@ -305,7 +307,7 @@ function buildAthleteCard(entry, comp, athletes, allResults, resultIndex, shared
     toast(isPB ? t('competitions.resultSavedPB') : t('competitions.resultSaved'));
   } }, t('competitions.liveModeFinish'));
 
-  const resetBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', disabled: !done, title: t('competitions.liveModeResetCard') }, '↺');
+  const resetBtn = el('button', { type: 'button', class: 'btn btn-ghost live-time-reset', disabled: !done, title: t('competitions.liveModeResetCard'), 'aria-label': t('competitions.liveModeResetCard') }, '↺');
   resetBtn.addEventListener('click', () => {
     laps = savedResult?.laps ? [...savedResult.laps] : [];
     done = savedResult?.time != null;
@@ -342,7 +344,7 @@ function buildAthleteCard(entry, comp, athletes, allResults, resultIndex, shared
     el('p', { class: 'text-sm hint', style: 'margin:4px 0 10px' }, entry.seedTime ? t('competitions.liveModeSeed', { time: secToTime(entry.seedTime) }) : t('competitions.liveModeNoSeed')),
     timeDisplay,
     lapsHost,
-    el('div', { class: 'flex gap-8', style: 'margin-top:10px;flex-wrap:wrap' }, [lapBtn, finishBtn, resetBtn]),
+    el('div', { class: 'live-time-actions' }, [lapBtn, finishBtn, resetBtn]),
     el('div', { style: 'margin-top:8px' }, actionBtn),
   ]);
   return card;

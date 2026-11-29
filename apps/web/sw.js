@@ -15,7 +15,7 @@
 // bliebe beliebig lange auf dem alten Stand, ohne jeden Hinweis. app.js
 // meldet stattdessen, dass eine neue Fassung bereitsteht, und lässt die
 // Person entscheiden, wann neu geladen wird.
-const CACHE_VERSION = 'lane1-v114';
+const CACHE_VERSION = 'lane1-v115';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -44,6 +44,7 @@ const PRECACHE_URLS = [
   './js/state.js',
   './js/router.js',
   './js/wakeLock.js',
+  './js/liveLayout.js',
   './js/dom.js',
   './js/dates.js',
   './js/swimTime.js',
