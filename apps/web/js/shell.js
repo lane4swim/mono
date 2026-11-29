@@ -18,6 +18,7 @@ import { toast } from './ui.js';
 import { openModal } from './modal.js';
 import { t, getLocale, getAvailableLocales } from './i18n.js';
 import { releaseWakeLock } from './wakeLock.js';
+import { exitLiveLayout } from './liveLayout.js';
 import {
   availableViews, getCurrentView, setCurrentView, isRouteInView, viewForRoute, defaultRouteOf,
   setViewStorageScope, getStoredViewId, getSkipViewPicker, setSkipViewPicker, resolveStartupView, COMMON_MODULE_IDS,
@@ -357,6 +358,7 @@ export async function renderRoute(viewEl, route) {
   // unten fordert ihn selbst erneut an, falls er ihn weiterhin braucht
   // (z. B. ein Wechsel zum nächsten Lauf/Tag INNERHALB desselben Modus).
   releaseWakeLock();
+  exitLiveLayout();
   const roles = getRoles();
   let mod = getModule(route.routeId);
   // Greift auch, wenn `mod` existiert und die Rolle passt, aber der Verein

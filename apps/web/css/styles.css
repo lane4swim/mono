@@ -239,6 +239,39 @@ button{ font-family: inherit; }
 .card + .card{ margin-top: 14px; }
 .live-athlete-card{ transition: border-color .15s var(--ease), background .15s var(--ease); }
 .live-athlete-card.live-card-done{ border-color: var(--c-chlorine); background: var(--c-foam-2); }
+.live-upcoming-list{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-top:8px; }
+.live-upcoming-item{ min-width:0; }
+.live-upcoming-title{ font-weight:600; margin-bottom:6px; }
+.live-upcoming-entries{ list-style:none; margin:0; padding:0; display:grid; gap:4px; font-size:.9rem; }
+.live-upcoming-entries li{ display:flex; gap:8px; align-items:baseline; }
+.live-upcoming-lane{ opacity:.7; min-width:3.5em; }
+/* Wettkampfmodus: Seitenbalken — breit = Schwimmart, schmal = Geschlecht */
+.live-colorbar{ --bar-stroke: transparent; --bar-sex: transparent; }
+[data-stroke="Freistil"]{ --bar-stroke: #2FBFA6; }
+[data-stroke="Rücken"]{ --bar-stroke: #E8A33D; }
+[data-stroke="Brust"]{ --bar-stroke: #FF6B4A; }
+[data-stroke="Schmetterling"]{ --bar-stroke: #7B61D9; }
+[data-stroke="Lagen"]{ --bar-stroke: #0F5C6B; }
+[data-sex="w"]{ --bar-sex: #D6408B; }
+[data-sex="m"]{ --bar-sex: #2F6FD6; }
+[data-sex="d"]{ --bar-sex: #8FA6AD; }
+.card.live-colorbar{ padding-left: 30px; box-shadow: inset 8px 0 0 var(--bar-stroke), inset 13px 0 0 var(--bar-sex), var(--shadow-sm); }
+.live-upcoming-entries li.live-colorbar{ padding-left: 14px; box-shadow: inset 5px 0 0 var(--bar-stroke), inset 8px 0 0 var(--bar-sex); }
+.live-time-actions{ display:flex; gap:10px; margin-top:12px; }
+.live-time-btn{ flex:1; justify-content:center; min-height:56px; font-size:1.1rem; padding: 12px 16px; }
+.live-time-reset{ min-width:56px; min-height:56px; justify-content:center; font-size:1.2rem; padding: 0 12px; }
+.live-timer-card .btn{ min-height:56px; font-size:1.1rem; padding: 12px 28px; }
+/* Live-Layout (js/liveLayout.js): Navigation ausgeblendet, volle Breite */
+body.live-layout .sidenav,
+body.live-layout .bottomnav{ display:none; }
+body.live-layout .view{ max-width:none; }
+@media (max-width: 860px){
+  body.live-layout .view{ padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+.live-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:.85rem; color: var(--c-slate); }
+.live-legend-item{ display:inline-flex; align-items:center; gap:6px; }
+.live-legend-swatch{ width:12px; height:12px; border-radius:3px; background: var(--bar-stroke, var(--bar-sex)); }
+.live-legend-swatch[data-sex]{ background: var(--bar-sex); border-radius:50%; }
 .grid{ display:grid; gap:16px; }
 .grid-2{ grid-template-columns: repeat(2, 1fr); }
 .grid-3{ grid-template-columns: repeat(3, 1fr); }
