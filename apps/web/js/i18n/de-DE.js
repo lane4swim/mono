@@ -332,6 +332,7 @@ export default {
     liveModeAddActionItem: 'Handlungsfeld anlegen',
     liveModeLaneShort: 'Bahn {n}',
     liveModeSeed: 'Meldezeit {time}', liveModeNoSeed: 'Keine Meldezeit',
+    liveModeUpcoming: 'Als Nächstes',
   },
   times: {
     title: 'Zeiten & Leistung', addTime: '+ Zeit erfassen',

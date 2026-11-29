@@ -147,7 +147,39 @@ export async function renderLiveMode(container, compId, groupIndex) {
   group.entries.forEach(entry => cardsGrid.appendChild(buildAthleteCard(entry, comp, athletes, results, resultIndex, sharedClock, trainers)));
   wrap.appendChild(cardsGrid);
 
+  const preview = buildUpcomingPreview(upcomingGroups(groups, idx), athletes);
+  if (preview) wrap.appendChild(preview);
+
   container.appendChild(wrap);
+}
+
+// Vorschau auf die nächsten Starts unterhalb der laufenden Bahnkarten:
+// reine Übersicht (keine Bedienelemente), damit am Beckenrand schon
+// sichtbar ist, wer in den folgenden Läufen auf welcher Bahn schwimmt.
+export const UPCOMING_PREVIEW_COUNT = 3;
+
+export function upcomingGroups(groups, idx, count = UPCOMING_PREVIEW_COUNT) {
+  return groups.slice(idx + 1, idx + 1 + count);
+}
+
+function buildUpcomingPreview(upcoming, athletes) {
+  if (upcoming.length === 0) return null;
+  const athleteById = new Map(athletes.map(a => [a.id, a]));
+  const list = el('div', { class: 'live-upcoming-list' });
+  upcoming.forEach(g => {
+    list.appendChild(el('div', { class: 'live-upcoming-item' }, [
+      el('div', { class: 'live-upcoming-title' }, t('competitions.liveModeHeatTitle', { nr: g.eventNumber, event: trCode(g.event, 'events'), heat: g.heat })),
+      el('ul', { class: 'live-upcoming-entries' }, g.entries.map(e => el('li', {}, [
+        el('span', { class: 'live-upcoming-lane' }, e.lane != null ? t('competitions.liveModeLaneShort', { n: e.lane }) : '—'),
+        el('span', {}, fullName(athleteById.get(e.athleteId))),
+        e.seedTime ? el('span', { class: 'hint data' }, secToTime(e.seedTime)) : null,
+      ]))),
+    ]));
+  });
+  return el('section', { class: 'card live-upcoming', style: 'margin-top:16px', 'aria-label': t('competitions.liveModeUpcoming') }, [
+    el('div', { class: 'page-eyebrow' }, t('competitions.liveModeUpcoming')),
+    list,
+  ]);
 }
 
 // Code-Review, Befund L6: buildAthleteCard() mischte DOM-Aufbau und

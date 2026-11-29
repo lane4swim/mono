@@ -239,6 +239,12 @@ button{ font-family: inherit; }
 .card + .card{ margin-top: 14px; }
 .live-athlete-card{ transition: border-color .15s var(--ease), background .15s var(--ease); }
 .live-athlete-card.live-card-done{ border-color: var(--c-chlorine); background: var(--c-foam-2); }
+.live-upcoming-list{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-top:8px; }
+.live-upcoming-item{ min-width:0; }
+.live-upcoming-title{ font-weight:600; margin-bottom:6px; }
+.live-upcoming-entries{ list-style:none; margin:0; padding:0; display:grid; gap:4px; font-size:.9rem; }
+.live-upcoming-entries li{ display:flex; gap:8px; align-items:baseline; }
+.live-upcoming-lane{ opacity:.7; min-width:3.5em; }
 .grid{ display:grid; gap:16px; }
 .grid-2{ grid-template-columns: repeat(2, 1fr); }
 .grid-3{ grid-template-columns: repeat(3, 1fr); }

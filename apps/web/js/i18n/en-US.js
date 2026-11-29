@@ -309,6 +309,7 @@ export default {
     liveModeAddActionItem: 'Add action item',
     liveModeLaneShort: 'Lane {n}',
     liveModeSeed: 'Seed time {time}', liveModeNoSeed: 'No seed time',
+    liveModeUpcoming: 'Up next',
   },
   times: {
     title: 'Times & Performance', addTime: '+ Record time',
