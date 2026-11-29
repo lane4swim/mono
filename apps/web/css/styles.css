@@ -245,6 +245,22 @@ button{ font-family: inherit; }
 .live-upcoming-entries{ list-style:none; margin:0; padding:0; display:grid; gap:4px; font-size:.9rem; }
 .live-upcoming-entries li{ display:flex; gap:8px; align-items:baseline; }
 .live-upcoming-lane{ opacity:.7; min-width:3.5em; }
+/* Wettkampfmodus: Seitenbalken — breit = Schwimmart, schmal = Geschlecht */
+.live-colorbar{ --bar-stroke: transparent; --bar-sex: transparent; }
+[data-stroke="Freistil"]{ --bar-stroke: #2FBFA6; }
+[data-stroke="Rücken"]{ --bar-stroke: #E8A33D; }
+[data-stroke="Brust"]{ --bar-stroke: #FF6B4A; }
+[data-stroke="Schmetterling"]{ --bar-stroke: #7B61D9; }
+[data-stroke="Lagen"]{ --bar-stroke: #0F5C6B; }
+[data-sex="w"]{ --bar-sex: #D6408B; }
+[data-sex="m"]{ --bar-sex: #2F6FD6; }
+[data-sex="d"]{ --bar-sex: #8FA6AD; }
+.card.live-colorbar{ padding-left: 30px; box-shadow: inset 8px 0 0 var(--bar-stroke), inset 13px 0 0 var(--bar-sex), var(--shadow-sm); }
+.live-upcoming-entries li.live-colorbar{ padding-left: 14px; box-shadow: inset 5px 0 0 var(--bar-stroke), inset 8px 0 0 var(--bar-sex); }
+.live-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:.85rem; color: var(--c-slate); }
+.live-legend-item{ display:inline-flex; align-items:center; gap:6px; }
+.live-legend-swatch{ width:12px; height:12px; border-radius:3px; background: var(--bar-stroke, var(--bar-sex)); }
+.live-legend-swatch[data-sex]{ background: var(--bar-sex); border-radius:50%; }
 .grid{ display:grid; gap:16px; }
 .grid-2{ grid-template-columns: repeat(2, 1fr); }
 .grid-3{ grid-template-columns: repeat(3, 1fr); }

@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../js/modules/actionItems.js', () => ({ openItemModal: () => {}, fetchAssignableTrainers: async () => [] }));
 
-const { buildLiveGroups, upcomingGroups, UPCOMING_PREVIEW_COUNT } = await import('../js/modules/competitionLive.js');
+const { buildLiveGroups, upcomingGroups, UPCOMING_PREVIEW_COUNT, strokeOfEvent, sexOfAthlete } = await import('../js/modules/competitionLive.js');
 
 const entry = (eventNumber, heat, lane) => ({ eventNumber, heat, lane, event: '100 Freistil', athleteId: `a${eventNumber}${heat}${lane}` });
 const groups = buildLiveGroups([
@@ -25,5 +25,23 @@ describe('upcomingGroups', () => {
 
   it('ist beim letzten Lauf leer', () => {
     expect(upcomingGroups(groups, groups.length - 1)).toEqual([]);
+  });
+});
+
+describe('Seitenbalken: Schwimmart und Geschlecht', () => {
+  it('liest die Schwimmart aus dem Disziplinnamen', () => {
+    expect(strokeOfEvent('100 Freistil')).toBe('Freistil');
+    expect(strokeOfEvent('4x100 Lagen')).toBe('Lagen');
+    expect(strokeOfEvent('200 Schmetterling')).toBe('Schmetterling');
+    expect(strokeOfEvent('Unbekannt')).toBeNull();
+    expect(strokeOfEvent(undefined)).toBeNull();
+  });
+
+  it('ordnet das Geschlecht w/m/d zu', () => {
+    expect(sexOfAthlete({ gender: 'w' })).toBe('w');
+    expect(sexOfAthlete({ gender: 'm' })).toBe('m');
+    expect(sexOfAthlete({ gender: 'd' })).toBe('d');
+    expect(sexOfAthlete({})).toBeNull();
+    expect(sexOfAthlete(undefined)).toBeNull();
   });
 });

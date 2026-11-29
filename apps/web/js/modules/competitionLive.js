@@ -25,6 +25,7 @@ import { t, trCode } from '../i18n.js';
 import { openItemModal, fetchAssignableTrainers } from './actionItems.js';
 import { buildSharedStopwatch } from './stopwatch.js';
 import { acquireWakeLock } from '../wakeLock.js';
+import { STROKES } from '../refdata.js';
 
 // Exportiert für competitions.js: appendEntryRows() (Startliste, CRUD)
 // braucht dieselbe Zuordnung "Startlisteneintrag -> bereits vorhandenes
@@ -83,6 +84,45 @@ export function buildLiveGroups(compEntries) {
   return groups;
 }
 
+// Farbiger Seitenbalken je Karte/Zeile: breiter Streifen = Schwimmart,
+// schmaler Streifen daneben = Geschlecht (Farben in styles.css über
+// data-stroke/data-sex). Schwimmart wird aus dem Disziplinnamen gelesen
+// ("100 Freistil", "4x50 Lagen"); unbekannte Namen bekommen keinen
+// Schwimmart-Streifen statt einer falschen Farbe.
+export function strokeOfEvent(event) {
+  const name = String(event || '');
+  return STROKES.find(stroke => name.includes(stroke)) || null;
+}
+
+export function sexOfAthlete(athlete) {
+  const g = athlete?.gender;
+  return g === 'w' || g === 'm' ? g : (g ? 'd' : null);
+}
+
+const SEX_LABEL_KEYS = { w: 'athletes.genderF', m: 'athletes.genderM', d: 'athletes.genderD' };
+
+function colorBarAttrs(event, athlete) {
+  const stroke = strokeOfEvent(event);
+  const sex = sexOfAthlete(athlete);
+  const label = [stroke && trCode(stroke, 'strokes'), sex && t(SEX_LABEL_KEYS[sex])].filter(Boolean).join(' · ');
+  return { 'data-stroke': stroke || '', 'data-sex': sex || '', title: label || null };
+}
+
+// Legende nur für die tatsächlich angezeigten Schwimmarten/Geschlechter.
+function buildColorLegend(groups, athleteById) {
+  const strokes = new Set(), sexes = new Set();
+  groups.forEach(g => g.entries.forEach(e => {
+    const stroke = strokeOfEvent(e.event); if (stroke) strokes.add(stroke);
+    const sex = sexOfAthlete(athleteById.get(e.athleteId)); if (sex) sexes.add(sex);
+  }));
+  if (!strokes.size && !sexes.size) return null;
+  const item = (attrs, label) => el('span', { class: 'live-legend-item' }, [el('span', { class: 'live-legend-swatch', ...attrs, 'aria-hidden': 'true' }), label]);
+  return el('div', { class: 'live-legend' }, [
+    ...STROKES.filter(x => strokes.has(x)).map(x => item({ 'data-stroke': x }, trCode(x, 'strokes'))),
+    ...['w', 'm', 'd'].filter(x => sexes.has(x)).map(x => item({ 'data-sex': x }, t(SEX_LABEL_KEYS[x]))),
+  ]);
+}
+
 export async function renderLiveMode(container, compId, groupIndex) {
   // Issue #78: der Wettkampfmodus läuft typischerweise am Beckenrand, wo
   // niemand zwischen zwei Läufen Zeit hat, den Bildschirm manuell wieder
@@ -138,6 +178,10 @@ export async function renderLiveMode(container, compId, groupIndex) {
   ]);
   wrap.appendChild(headerCard);
 
+  const athleteById = new Map(athletes.map(a => [a.id, a]));
+  const legend = buildColorLegend([group, ...upcomingGroups(groups, idx)], athleteById);
+  if (legend) headerCard.appendChild(legend);
+
   const timerCard = el('div', { class: 'card mb-16' });
   wrap.appendChild(timerCard);
   const sharedClock = buildSharedStopwatch(timerCard);
@@ -147,7 +191,7 @@ export async function renderLiveMode(container, compId, groupIndex) {
   group.entries.forEach(entry => cardsGrid.appendChild(buildAthleteCard(entry, comp, athletes, results, resultIndex, sharedClock, trainers)));
   wrap.appendChild(cardsGrid);
 
-  const preview = buildUpcomingPreview(upcomingGroups(groups, idx), athletes);
+  const preview = buildUpcomingPreview(upcomingGroups(groups, idx), athleteById);
   if (preview) wrap.appendChild(preview);
 
   container.appendChild(wrap);
@@ -162,14 +206,13 @@ export function upcomingGroups(groups, idx, count = UPCOMING_PREVIEW_COUNT) {
   return groups.slice(idx + 1, idx + 1 + count);
 }
 
-function buildUpcomingPreview(upcoming, athletes) {
+function buildUpcomingPreview(upcoming, athleteById) {
   if (upcoming.length === 0) return null;
-  const athleteById = new Map(athletes.map(a => [a.id, a]));
   const list = el('div', { class: 'live-upcoming-list' });
   upcoming.forEach(g => {
     list.appendChild(el('div', { class: 'live-upcoming-item' }, [
       el('div', { class: 'live-upcoming-title' }, t('competitions.liveModeHeatTitle', { nr: g.eventNumber, event: trCode(g.event, 'events'), heat: g.heat })),
-      el('ul', { class: 'live-upcoming-entries' }, g.entries.map(e => el('li', {}, [
+      el('ul', { class: 'live-upcoming-entries' }, g.entries.map(e => el('li', { class: 'live-colorbar', ...colorBarAttrs(e.event, athleteById.get(e.athleteId)) }, [
         el('span', { class: 'live-upcoming-lane' }, e.lane != null ? t('competitions.liveModeLaneShort', { n: e.lane }) : '—'),
         el('span', {}, fullName(athleteById.get(e.athleteId))),
         e.seedTime ? el('span', { class: 'hint data' }, secToTime(e.seedTime)) : null,
@@ -288,7 +331,7 @@ function buildAthleteCard(entry, comp, athletes, allResults, resultIndex, shared
     onclick: () => openItemModal(null, athletes, trainers, () => toast(t('actionitems.savedCreate')), entry.athleteId),
   }, '+ ' + t('competitions.liveModeAddActionItem'));
 
-  const card = el('div', { class: `card live-athlete-card ${done ? 'live-card-done' : ''}` }, [
+  const card = el('div', { class: `card live-athlete-card live-colorbar ${done ? 'live-card-done' : ''}`, ...colorBarAttrs(entry.event, athlete) }, [
     el('div', { class: 'flex justify-between items-center' }, [
       el('div', { class: 'flex items-center gap-8' }, [
         badge(entry.lane != null ? t('competitions.liveModeLaneShort', { n: entry.lane }) : '—', 'neutral'),
