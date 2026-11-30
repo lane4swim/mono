@@ -21,8 +21,8 @@ export function buildSharedStopwatch(container) {
   const notify = () => listeners.forEach(fn => fn());
 
   const display = el('div', { class: 'data', style: 'font-size:3rem;font-weight:700;text-align:center;margin-bottom:12px' }, secToTime(0));
-  const startBtn = el('button', { type: 'button', class: 'btn btn-primary' }, t('competitions.stopwatchStart'));
-  const stopBtn = el('button', { type: 'button', class: 'btn btn-danger', disabled: true }, t('competitions.stopwatchStop'));
+  const startBtn = el('button', { type: 'button', class: 'btn btn-primary shared-stopwatch-main' }, t('competitions.stopwatchStart'));
+  const stopBtn = el('button', { type: 'button', class: 'btn btn-danger shared-stopwatch-main', disabled: true }, t('competitions.stopwatchStop'));
   const resetBtn = el('button', { type: 'button', class: 'btn btn-ghost', disabled: true }, t('competitions.stopwatchReset'));
 
   function elapsed() {
@@ -54,7 +54,7 @@ export function buildSharedStopwatch(container) {
 
   container.appendChild(el('div', {}, [
     display,
-    el('div', { class: 'flex gap-8 justify-center' }, [startBtn, stopBtn, resetBtn]),
+    el('div', { class: 'flex gap-8 justify-center shared-stopwatch-controls' }, [startBtn, stopBtn, resetBtn]),
   ]));
 
   return { elapsed, isRunning: () => running, canCapture: () => everStarted, onChange: (fn) => listeners.push(fn) };
