@@ -273,6 +273,9 @@ body.live-layout .view{ max-width:none; }
 .live-legend-swatch{ width:12px; height:12px; border-radius:3px; background: var(--bar-stroke, var(--bar-sex)); }
 .live-legend-swatch[data-sex]{ background: var(--bar-sex); border-radius:50%; }
 .grid{ display:grid; gap:16px; }
+/* Abstand kommt im Raster aus `gap` — die Stapel-Regel `.card + .card` würde
+   sonst jede Karte außer der ersten nach unten versetzen (ungleich hohe Karten). */
+.grid > .card + .card{ margin-top: 0; }
 .grid-2{ grid-template-columns: repeat(2, 1fr); }
 .grid-3{ grid-template-columns: repeat(3, 1fr); }
 .grid-4{ grid-template-columns: repeat(4, 1fr); }
