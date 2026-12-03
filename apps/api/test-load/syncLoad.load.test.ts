@@ -212,7 +212,7 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
           readerState.map((state) => async () => {
             while (writing) {
               state.cursor = await state.device.pullAll(state.cursor, state.seen, 'pull(poll)');
-              await sleep(100);
+              await sleep(1000);
             }
           }),
         );

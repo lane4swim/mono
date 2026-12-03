@@ -230,10 +230,17 @@ export class Recorder {
     return [...this.latencies.keys()];
   }
 
+  // 429 zählt nicht als Fehler: der Client wartet und macht beim
+  // gespeicherten Cursor weiter (siehe Device.pullAll()). Er wird
+  // getrennt berichtet.
   nonOkResponses(): number {
     let total = 0;
-    for (const [status, count] of this.statusCounts) if (status !== 200) total += count;
+    for (const [status, count] of this.statusCounts) if (status !== 200 && status !== 429) total += count;
     return total;
+  }
+
+  rateLimited(): number {
+    return this.statusCounts.get(429) ?? 0;
   }
 }
 
@@ -287,7 +294,7 @@ export class Device {
     this.ip = `10.${Math.floor(deviceCounter / 65536) % 256}.${Math.floor(deviceCounter / 256) % 256}.${deviceCounter % 256}`;
   }
 
-  private async request(op: string, path: string, init: RequestInit = {}): Promise<{ status: number; body: unknown }> {
+  private async request(op: string, path: string, init: RequestInit = {}): Promise<{ status: number; body: unknown; retryAfterSec: number }> {
     const started = performance.now();
     const response = await fetch(`${this.server.baseUrl}${path}`, {
       ...init,
@@ -305,7 +312,7 @@ export class Device {
     } catch {
       // Kein JSON: bleibt als Text für die Fehlermeldung erhalten.
     }
-    return { status: response.status, body };
+    return { status: response.status, body, retryAfterSec: Number(response.headers.get('retry-after') ?? '60') };
   }
 
   async push(events: PushEvent[], op = 'push'): Promise<PushResult[]> {
@@ -315,20 +322,28 @@ export class Device {
     return (body as { results: PushResult[] }).results;
   }
 
-  async pullPage(cursor: string | null, op = 'pull'): Promise<PullPage> {
+  // Liefert null bei 429 (Rate-Limit) samt Wartezeit in Sekunden.
+  async pullPage(cursor: string | null, op = 'pull'): Promise<{ page: PullPage | null; retryAfterSec: number }> {
     const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-    const { status, body } = await this.request(op, `/api/sync/pull${query}`);
+    const { status, body, retryAfterSec } = await this.request(op, `/api/sync/pull${query}`);
+    if (status === 429) return { page: null, retryAfterSec };
     if (status !== 200) throw new Error(`pull antwortete mit HTTP ${status}: ${JSON.stringify(body).slice(0, 300)}`);
-    return body as PullPage;
+    return { page: body as PullPage, retryAfterSec: 0 };
   }
 
   // Folgt dem Cursor, bis der Server nichts mehr meldet — wie syncClient.js
   // beim Start. Liefert den letzten Cursor, damit der Aufrufer dort
-  // weitermachen kann.
+  // weitermachen kann. Bei 429 wartet es die angegebene Zeit und macht beim
+  // letzten Cursor weiter; syncClient.js speichert den Cursor ebenfalls je
+  // Seite und setzt im nächsten Sync-Zyklus dort fort.
   async pullAll(cursor: string | null, seen: Map<string, PullChange>, op = 'pull'): Promise<string | null> {
     let current = cursor;
     for (;;) {
-      const page = await this.pullPage(current, op);
+      const { page, retryAfterSec } = await this.pullPage(current, op);
+      if (!page) {
+        await sleep(retryAfterSec * 1000);
+        continue;
+      }
       for (const change of page.changes) seen.set(`${change.store}:${change.entityId}`, change);
       if (page.nextCursor) current = page.nextCursor;
       if (!page.hasMore) return current;
@@ -475,6 +490,7 @@ export interface ScenarioReport {
   eventsPerSecond: number;
   requests: Record<string, OpStats>;
   nonOkResponses: number;
+  rateLimited: number;
   server: ServerStats;
 }
 
@@ -499,6 +515,7 @@ export async function measure(
     eventsPerSecond: durationMs > 0 ? Math.round((recorder.events / durationMs) * 1000) : 0,
     requests,
     nonOkResponses: recorder.nonOkResponses(),
+    rateLimited: recorder.rateLimited(),
     server: await server.stats(),
   };
 }
@@ -508,7 +525,7 @@ export function printReport(profile: LoadProfile, reports: ScenarioReport[]): vo
   lines.push('');
   lines.push(`Sync-Lasttest, Profil "${profile.name}" (${profile.clubs} Vereine, ${profile.clubs * profile.devicesPerClub} Geräte im Push-Szenario)`);
   lines.push('');
-  lines.push('Szenario                 Anfrage       Anzahl   p50 ms   p95 ms   p99 ms   max ms   Events/s  Loop p99 ms  max. RSS MB');
+  lines.push('Szenario                 Anfrage       Anzahl   p50 ms   p95 ms   p99 ms   max ms   Events/s  Loop p99 ms  max. RSS MB    429');
   for (const report of reports) {
     const ops = Object.entries(report.requests);
     ops.forEach(([op, s], i) => {
@@ -525,6 +542,7 @@ export function printReport(profile: LoadProfile, reports: ScenarioReport[]): vo
           (first ? String(report.eventsPerSecond) : '').padStart(10),
           (first ? report.server.eventLoopDelayP99Ms.toFixed(1) : '').padStart(12),
           (first ? String(report.server.peakRssMb) : '').padStart(12),
+          (first ? String(report.rateLimited) : '').padStart(6),
         ].join(' '),
       );
     });
