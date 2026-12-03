@@ -152,6 +152,48 @@ npm run test:integration
 CI führt diese Suite bei jedem Push/PR gegen den ohnehin laufenden
 Postgres-Service-Container aus (siehe `.github/workflows/ci.yml`).
 
+### Lasttests (Sync-API)
+
+`apps/api/test-load/` prüft `POST /api/sync/push` und `GET /api/sync/pull`
+unter Last: die echte API läuft als eigener Prozess gegen eine echte
+PostgreSQL-Datenbank, viele virtuelle Geräte sprechen sie gleichzeitig per
+HTTP an. Jedes Gerät sendet eine eigene `X-Forwarded-For`-Adresse (wie
+hinter dem Reverse-Proxy), damit das IP-Rate-Limit nicht alle Geräte
+gemeinsam trifft.
+
+| Szenario | Was passiert | Geprüft wird |
+|---|---|---|
+| steady push | alle Geräte aller Vereine pushen gleichzeitig gemischte Batches (Gruppen, Athlet:innen, Ergebnisse, Übungen) | jedes Event `applied`, Datenbankbestand je Verein exakt wie gesendet |
+| max batches | Geräte senden gleichzeitig Batches mit 500 Events (Limit je Anfrage) | jedes Event `applied` |
+| cold start pull | viele neue Geräte je Verein pullen gleichzeitig den gesamten Bestand | jedes Gerät hat genau die Zeilen des eigenen Vereins |
+| pull while pushing | Geräte pullen laufend, während andere schreiben | nach Ablauf der Wartezeit fehlt keine Zeile |
+| retry storm | derselbe Batch wird mehrfach gleichzeitig gesendet | jede Kopie meldet `applied`, jede Zeile und jeder Ledger-Eintrag genau einmal |
+| concurrent edits | viele Geräte ändern gleichzeitig dieselben Athlet:innen | keine Fehler, jeder Datensatz entspricht einer als `applied` gemeldeten Fassung |
+
+Die Datenbank wird vorher und nachher **geleert** — nur gegen eine
+Testdatenbank ausführen:
+
+```bash
+cd apps/api
+npx prisma migrate deploy
+npm run test:load                            # Profil "smoke" (3 Vereine, 15 Geräte, unter 30 s)
+LOAD_PROFILE=full npm run test:load          # 10 Vereine, 200 Geräte, mehrere Minuten
+```
+
+Optionale Umgebungsvariablen:
+
+| Variable | Wirkung |
+|---|---|
+| `LOAD_PROFILE` | `smoke` (Standard) oder `full`, siehe `test-load/harness.ts` |
+| `LOAD_MAX_PUSH_P95_MS`, `LOAD_MAX_PULL_P95_MS` | lässt den Lauf fehlschlagen, wenn das 95. Perzentil einer Push- bzw. Pull-Anfrage darüber liegt. Ohne sie wird nur berichtet, weil absolute Zeiten vom Rechner abhängen |
+| `LOAD_REPORT_FILE` | schreibt den Bericht zusätzlich als JSON in diese Datei |
+
+Der Bericht nennt je Szenario und Anfrageart Anzahl, p50/p95/p99/Maximum,
+Events je Sekunde sowie die Event-Loop-Verzögerung (p99) und den höchsten
+Speicherverbrauch des API-Prozesses. Die Wartezeit des Pulls
+(`PULL_SETTLE_MS`, in Produktion 60 s) ist im Test auf 2–3 s verkürzt. CI
+führt das Profil `smoke` nach den Integrationstests aus.
+
 ## Einladungsbasierte Registrierung (Phase 1, überarbeitet)
 
 Es gibt **keine offene Selbstregistrierung** mehr. Ein neues Konto entsteht

@@ -20,6 +20,8 @@
     "test:watch": "vitest",
     "pretest:integration": "cd ../../packages/sync-protocol && npm run build && cd ../../apps/api && prisma generate",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "pretest:load": "cd ../../packages/sync-protocol && npm run build && cd ../../apps/api && prisma generate",
+    "test:load": "vitest run --config vitest.load.config.ts",
     "lint": "eslint .",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
