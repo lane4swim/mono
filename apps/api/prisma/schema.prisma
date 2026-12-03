@@ -583,6 +583,9 @@ model Exercise {
   stroke          String?
   description     String    @default("")
   defaultDistance Int?
+  // Standarddauer in Sekunden für zeitbasierte Übungen (Trockentraining,
+  // Dauerschwimmen ohne feste Distanz); null bei distanzbasierten.
+  defaultDurationSec Int?
   tags            String[]  @default([])
   equipment       String[]  @default([])
   createdAt       DateTime  @default(now())
