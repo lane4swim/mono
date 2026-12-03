@@ -68,9 +68,10 @@ function expectAllApplied(results: PushResult[], events: PushEvent[]) {
 
 // Alle nicht gelöschten Zeilen der vier Stores, die die Szenarien
 // schreiben, je Verein als "store:id" — genau das muss ein vollständig
-// synchronisiertes Gerät haben.
-async function storedKeys(clubId: string): Promise<Set<string>> {
-  const where = { clubId, deletedAt: null };
+// synchronisiertes Gerät haben. Mit `changedAfter` nur die danach
+// geänderten (für ein Gerät, das an dieser Stelle zu pullen begann).
+async function storedKeys(clubId: string, changedAfter?: Date): Promise<Set<string>> {
+  const where = { clubId, deletedAt: null, ...(changedAfter ? { updatedAt: { gt: changedAfter } } : {}) };
   const select = { id: true } as const;
   const [groups, athletes, exercises, results] = await Promise.all([
     prisma.group.findMany({ where, select }),
@@ -181,6 +182,8 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
   });
 
   it('pull while pushing: Geräte, die während starker Schreiblast pullen, erhalten am Ende jede Zeile', async () => {
+    await sleep(profile.pullSettleMs + 500);
+    const startedAt = (await prisma.$queryRaw<Array<{ now: Date }>>`SELECT now() AS now`)[0]!.now;
     const readerState: Array<{ device: Device; seen: Map<string, PullChange>; cursor: string | null }> = [];
     const report = await measure(
       server,
@@ -191,11 +194,10 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
         const readers = (await Promise.all(clubIds.map((id) => devicesFor(id, profile.liveReadersPerClub, recorder)))).flat();
 
         // Lesende Geräte starten am aktuellen Ende des Bestands, wie ein
-        // bereits synchronisiertes Gerät.
-        for (const device of readers) {
-          const seen = new Map<string, PullChange>();
-          readerState.push({ device, seen, cursor: await device.pullAll(null, seen, 'pull(poll)') });
-        }
+        // bereits synchronisiertes Gerät: Cursor = jetzige Datenbankzeit.
+        // Alles davor ist nach der Wartezeit oben sicher committet.
+        const startCursor = startedAt.toISOString();
+        for (const device of readers) readerState.push({ device, seen: new Map<string, PullChange>(), cursor: startCursor });
 
         let writing = true;
         const writes = inParallel(
@@ -230,7 +232,9 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
     reports.push(report);
 
     expect(report.nonOkResponses).toBe(0);
-    for (const { device, seen } of readerState) expectSameKeys(liveKeys(seen), await storedKeys(device.clubId));
+    // Jedes Gerät hat genau die Zeilen, die seit seinem Start geschrieben
+    // wurden — nicht mehr, nicht weniger.
+    for (const { device, seen } of readerState) expectSameKeys(liveKeys(seen), await storedKeys(device.clubId, startedAt));
   });
 
   it('retry storm: derselbe Batch, mehrfach gleichzeitig gesendet, wird genau einmal angewendet', async () => {

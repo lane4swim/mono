@@ -1,6 +1,6 @@
 # Backend-Entwicklungs- und Integrationsplan — Lane 1
 
-> **✅ Abgeschlossen** (geprüft gegen den Code, November 2026). Phasen 0–4 und alle nachträglichen Ergänzungen (DSGVO, Superadmin-Oberfläche, Kommentare, Rechtliches) sind umgesetzt. Offen sind nur die Lasttests aus Phase 5 (Abschnitt 12). Erweiterungen (Phase 6) wurden über eigene Pläne in diesem Ordner umgesetzt.
+> **✅ Abgeschlossen** (geprüft gegen den Code, November 2026). Phasen 0–4 und alle nachträglichen Ergänzungen (DSGVO, Superadmin-Oberfläche, Kommentare, Rechtliches) sind umgesetzt. Die Lasttests aus Phase 5 sind seit Dezember 2026 umgesetzt (Abschnitt 12); zwei ihrer Funde sind noch offen. Erweiterungen (Phase 6) wurden über eigene Pläne in diesem Ordner umgesetzt.
 > Die umgesetzten Funktionen beschreibt das [Funktionshandbuch](../handbuch.md).
 
 **Stand:** Juli 2026 · **Status:** Phasen 0–4 vollständig umgesetzt, inkl. DSGVO-Auskunft/-Löschung (Art. 15 + 17), Superadmin-Oberfläche und einer nachträglichen, mehrstufigen Sicherheitshärtungs-Runde — siehe Abschnitt 0 · **Ausgangslage:** Offline-first PWA (IndexedDB, Outbox-Pattern) · **Ziel:** echtes Node.js-Backend zur Mehrgeräte-/Mehrbenutzer-Synchronisation, mit JWT-Authentifizierung, Deployment als Monorepo
@@ -28,7 +28,7 @@ Kommentarfunktion, eine mehrstufige nachträgliche Sicherheitsreview).
 | Superadmin-Oberfläche „/admin" (nicht Teil der ursprünglichen Phasen 0–4) | ✅ Abgeschlossen |
 | Kommentarfunktion (Trainingspläne, Übungen, Übungskatalog; nicht Teil der ursprünglichen Phasen 0–4) | ✅ Abgeschlossen (siehe Abschnitt 16) |
 | Info-/Rechtliches-Seite im Frontend (nicht Teil der ursprünglichen Phasen 0–4) | ✅ Abgeschlossen (siehe Abschnitt 17) |
-| 5 — Sicherheitshärtung & weitere Tests | ◐ Weitgehend abgeschlossen — mehrere gezielte Review-Runden mit konkreten Funden und Patches (siehe Abschnitt 15); nur Lasttests stehen noch aus (siehe Abschnitt 12) |
+| 5 — Sicherheitshärtung & weitere Tests | ✅ Abgeschlossen — mehrere gezielte Review-Runden mit konkreten Funden und Patches (siehe Abschnitt 15), Lasttests der Sync-API seit Dezember 2026 (siehe Abschnitt 12) |
 | 6 — Erweiterungen (optional) | ✅ Über eigene Pläne umgesetzt: Trainingsplanung Phase 1, Phase 2 (Push, Ankündigungen, Eltern), Vereinsverwaltung Phase 3, Nutzer-Qualifikationen, Kampfrichter-Modul mit Mehrfachrollen, DSV7-/DSV8-Import, Beckenlänge/Regeneration, rechtliche Vereinsangaben, Zwei-Faktor-Anmeldung — siehe die übrigen Dateien in `docs/Plans/` |
 
 Details je Abschnitt unten; Abschnitt 11 (Phasenplan) und Abschnitt 12
@@ -390,7 +390,7 @@ Details zu allen Funden dieser nachträglichen Review-Runden — einschließlich
 | **4 — Frontend-Integration** | `sync-client.js`, echter Login-Screen, `syncQueue.js` an echte API anbinden | 4–6 Tage | ✅ Abgeschlossen |
 | **— DSGVO: Auskunft & Löschung** *(nicht Teil der ursprünglichen Phasen)* | `GET /api/me/export`, `DELETE /api/me`, zeitversetzter Purge-Job, Tombstones | — | ✅ Abgeschlossen |
 | **— Superadmin-Oberfläche „/admin"** *(nicht Teil der ursprünglichen Phasen)* | Vereine + erste Admins anlegen, Mitgliederzahlen, echter E-Mail-Versand | — | ✅ Abgeschlossen |
-| **5 — Sicherheitshärtung & weitere Tests** | Rate-Limiting ✅ (inkl. nachträglicher Ergänzung auf `/auth/refresh`/`/auth/logout`), Security-Header ✅ (inkl. nachträglich verschärfter, expliziter CSP), Integrationstests ✅ (318 Tests, siehe Abschnitt 18), mehrere nachträgliche Review-Runden mit konkreten Funden/Patches ✅ (siehe Abschnitt 15), Lasttests ❌ | 3–5 Tage | ◐ Weitgehend abgeschlossen — siehe Abschnitt 12 |
+| **5 — Sicherheitshärtung & weitere Tests** | Rate-Limiting ✅ (inkl. nachträglicher Ergänzung auf `/auth/refresh`/`/auth/logout`), Security-Header ✅ (inkl. nachträglich verschärfter, expliziter CSP), Integrationstests ✅ (318 Tests, siehe Abschnitt 18), mehrere nachträgliche Review-Runden mit konkreten Funden/Patches ✅ (siehe Abschnitt 15), Lasttests ✅ (Sync-API, `apps/api/test-load/`) | 3–5 Tage | ✅ Abgeschlossen — siehe Abschnitt 12 |
 | **6 — Erweiterungen (optional)** | Realtime-Push, mobile Push-Benachrichtigungen | nach Bedarf | ○ Nicht begonnen |
 
 ---
@@ -400,7 +400,21 @@ Details zu allen Funden dieser nachträglichen Review-Runden — einschließlich
 Die ursprüngliche Liste (gleichzeitige Bearbeitung, Migration bestehender Nutzer:innen, Kosten/Hosting, DSGVO) ist inzwischen größtenteils gegenstandslos oder gelöst. Aktueller Stand:
 
 - **`purgeExpiredDeletions` läuft nicht automatisch:** Das CLI-Skript (`npm run purge-deleted-data`) muss per Cron auf dem Zielserver eingerichtet werden — der Code ist fertig und getestet, die Einrichtung liegt beim Deployment.
-- **Lasttests fehlen** (Teil von Phase 5, nicht begonnen): Die Sync-API wurde funktional umfassend getestet (Idempotenz, Konflikte, Pagination), aber nicht unter Last (viele gleichzeitige Geräte/große Batches).
+- **Lasttests der Sync-API** (Teil von Phase 5, umgesetzt Dezember 2026): `apps/api/test-load/`, Aufruf und Szenarien siehe README, „Lasttests". Die CI führt das kleine Profil `smoke` aus. Messung mit dem Profil `full` (10 Vereine, 200 Geräte; 4 vCPU, PostgreSQL 16 auf demselben Rechner, Prismas Standard-Pool von 9 Verbindungen):
+
+  | Szenario | Anfragen | p50 | p95 | Durchsatz |
+  |---|---|---|---|---|
+  | 200 Geräte pushen gleichzeitig je 100 Events | 2 000 Push | 17,5 s | 19,3 s | ~1 100 Events/s |
+  | 20 Geräte pushen gleichzeitig je 500 Events | 60 Push | 8,4 s | 9,2 s | ~1 200 Events/s |
+  | 200 neue Geräte pullen gleichzeitig ~23 000 Zeilen je Verein | 23 200 Pull-Seiten | 1,8 s | 2,5 s | — |
+  | 50 Geräte pullen laufend, 50 schreiben | 5 558 Pull / 1 000 Push | 96 ms / 6,0 s | 185 ms / 6,8 s | ~800 Events/s |
+
+  Korrekt blieb alles: keine Zeile verloren, doppelt oder im falschen Verein, keine Serverfehler, Wiederholungen genau einmal angewendet. Event-Loop-Verzögerung der API (p99) blieb unter 20 ms außer beim gleichzeitigen Vollabzug (~120 ms), Speicher unter 550 MB. Push-Latenz steigt also linear mit der Zahl gleichzeitig schreibender Geräte: jedes Event ist eine eigene Transaktion, der Verbindungspool ist der Engpass. Bei realistischer Last (wenige Geräte je Verein schreiben gleichzeitig) unkritisch; die schlechteste Push-Anfrage (32 s) lag noch unter dem Nginx-Standard `proxy_read_timeout` von 60 s, den die Deployment-Anleitungen nicht ändern.
+
+  Funde:
+  - **Behoben:** `exercises.defaultDurationSec` fehlte als Spalte — jeder Übungs-Push scheiterte seit September 2026 mit `sync_internal_error`. Ein Unit-Test gleicht jetzt alle Entity-Schemas mit den Prisma-Modellen ab.
+  - **Offen — Konfliktprüfung ohne Sperre:** `resolveConflict()` vergleicht mit der vorab gelesenen Zeile, geschrieben wird danach ohne Zeilensperre. Ändern viele Geräte gleichzeitig denselben Datensatz, melden alle `applied` und die zuletzt committete Fassung gewinnt, auch wenn sie älter ist (Lauf `full`: 3 736 von 3 750 gleichzeitigen Änderungen `applied`, nacheinander gesendet wären es fast alle `conflict`). Abhilfe wäre `SELECT … FOR UPDATE` in `applyAndMarkProcessed()` oder ein bedingtes Update auf `updatedAt`.
+  - **Offen — Rate-Limit beim Erstabzug:** das globale Limit von 100 Anfragen je Minute und IP greift bei einem Gerät, das mehr als ~20 000 Zeilen (100 Seiten) in unter einer Minute nachholt, und bei mehreren Geräten hinter einer gemeinsamen Adresse (Vereinsheim-WLAN). `syncClient.js` speichert den Cursor je Seite und setzt im nächsten Zyklus fort; der Abzug dauert dann nur länger und zeigt zwischendurch eine Rate-Limit-Meldung. Der Lasttest gibt jedem Gerät eine eigene Adresse und misst den Fall gemeinsamer Adressen nicht.
 - **`npm audit` ist jetzt Teil der CI-Pipeline** (nachträglich ergänzt, siehe `.github/workflows/ci.yml`): ein blockierender Schritt `npm audit --omit=dev --audit-level=high` (schlägt den PR-Check fehl, sobald eine Produktionsabhängigkeit eine High- oder Critical-Schwachstelle aufweist — genau die Schwelle, die den `nodemailer`-Fund aus Abschnitt 15 erkannt hätte) sowie ein zweiter, nur informativer Schritt ohne `--omit=dev` (`continue-on-error: true`) für Dev-Abhängigkeiten wie die bekannte esbuild/vite-Kette (siehe unten). Damit ist dieser Punkt **nicht mehr offen** — er verbleibt hier nur als Verweis auf den Anlass.
 - **Gerät bleibt länger offline als die DSGVO-Aufbewahrungsfrist** (Standard 30 Tage): Wird durch Tombstones (Abschnitt 14) für **Löschungen** abgedeckt; ein analoger Mechanismus für andere Edge Cases (z. B. sehr lange Offline-Zeiten allgemein, unabhängig von Löschungen) wurde nicht gesondert untersucht.
 - **Gleichzeitige Bearbeitung desselben Datensatzes** durch mehrere Trainer:innen bleibt mit Last-Write-Wins nur grob gelöst (unverändert gegenüber der ursprünglichen Einschätzung) — ein feingranulareres Merging wäre eine spätere Ausbaustufe.

@@ -190,7 +190,10 @@ Optionale Umgebungsvariablen:
 
 Der Bericht nennt je Szenario und Anfrageart Anzahl, p50/p95/p99/Maximum,
 Events je Sekunde sowie die Event-Loop-Verzögerung (p99) und den höchsten
-Speicherverbrauch des API-Prozesses. Die Wartezeit des Pulls
+Speicherverbrauch des API-Prozesses und die Zahl der 429-Antworten:
+wie `syncClient.js` wartet ein Gerät dann die angegebene Zeit und setzt beim
+letzten Cursor fort. Messergebnisse und Funde stehen in
+`docs/Plans/backend-plan.md`, Abschnitt 12. Die Wartezeit des Pulls
 (`PULL_SETTLE_MS`, in Produktion 60 s) ist im Test auf 2–3 s verkürzt. CI
 führt das Profil `smoke` nach den Integrationstests aus.
 
