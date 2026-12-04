@@ -196,5 +196,11 @@ jobs:
         # Vereins-Scoping ("where: { id, clubId }") tatsächlich sitzt.
         run: cd apps/api && npm run test:integration
 
+      - name: Sync-Lasttest (apps/api, Profil "smoke")
+        # Viele gleichzeitige Geräte gegen die echte API und Datenbank (siehe
+        # README, „Lasttests“). Prüft hier nur die Korrektheit unter Last;
+        # Latenz-Obergrenzen wären auf einem geteilten Runner unzuverlässig.
+        run: cd apps/api && npm run test:load
+
       - name: Build apps/api
         run: cd apps/api && npm run build

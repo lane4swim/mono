@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getEntityDelegate, ENTITY_STORE_NAMES } from '../../src/db/entityRegistry.js';
-import type { PrismaClient } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
+import { ENTITY_SCHEMAS } from '@lane1/shared-types';
 
 // Ein Stub reicht hier völlig aus: der Test prüft nur, dass
 // getEntityDelegate() für jeden Store-Namen ein UNTERSCHIEDLICHES,
@@ -72,5 +73,23 @@ describe('ENTITY_STORE_NAMES', () => {
   it('enthält genau die sechzehn fachlichen Stores (ohne "users")', () => {
     expect(ENTITY_STORE_NAMES).toHaveLength(16);
     expect(ENTITY_STORE_NAMES).not.toContain('users');
+  });
+});
+
+// Der Sync-Push schreibt den geparsten Payload direkt ins Prisma-Modell
+// (sync.gateway.ts: applyAndMarkProcessed()). Ein Schemafeld ohne Spalte
+// lässt JEDEN Schreibvorgang dieses Stores mit einem Prisma-
+// Validierungsfehler scheitern. Der In-Memory-Gateway der übrigen Tests
+// nimmt jedes Feld an — nur dieser Abgleich bemerkt die Abweichung.
+describe('ENTITY_SCHEMAS gegen die Prisma-Modelle', () => {
+  const prisma = makeFakePrismaClient();
+
+  it.each(ENTITY_STORE_NAMES)('jedes Feld des Schemas für "%s" hat eine Spalte', (store) => {
+    const delegateName = (getEntityDelegate(prisma, store) as unknown as { __name: string }).__name;
+    const model = Prisma.dmmf.datamodel.models.find((m) => m.name.charAt(0).toLowerCase() + m.name.slice(1) === delegateName);
+    expect(model, `Prisma-Modell für "${store}"`).toBeDefined();
+    const columns = new Set(model!.fields.map((f) => f.name));
+    const fields = Object.keys(ENTITY_SCHEMAS[store].shape);
+    expect(fields.filter((field) => !columns.has(field))).toEqual([]);
   });
 });
