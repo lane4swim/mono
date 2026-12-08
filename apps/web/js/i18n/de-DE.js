@@ -334,6 +334,17 @@ export default {
     liveModeSeed: 'Meldezeit {time}', liveModeNoSeed: 'Keine Meldezeit',
     liveModeUpcoming: 'Als Nächstes',
   },
+  // CSV-Export von Ergebnissen und Anwesenheiten (js/csv.js, js/modules/csvExports.js).
+  csvExport: {
+    button: 'CSV exportieren', buttonTitle: 'Die angezeigte Auswahl als Tabelle für Excel oder Google Sheets herunterladen',
+    started: 'CSV-Export mit {count} Zeilen gestartet',
+    colDate: 'Datum', colLastName: 'Nachname', colFirstName: 'Vorname', colEvent: 'Disziplin', colCourse: 'Bahn',
+    colTime: 'Zeit', colTimeSeconds: 'Zeit (Sekunden)', colPersonalBest: 'Bestzeit', colContext: 'Kontext',
+    colCompetition: 'Wettkampf', colPlace: 'Platz', colStatus: 'Status',
+    colGroup: 'Gruppe', colPresent: 'Anwesend', colRpe: 'RPE',
+    unknownAthlete: '(gelöscht)',
+    fileResults: 'lane1-ergebnisse', fileAttendance: 'lane1-anwesenheit',
+  },
   times: {
     title: 'Zeiten & Leistung', addTime: '+ Zeit erfassen',
     allAthletes: 'Alle Athlet:innen', allEvents: 'Alle Disziplinen',

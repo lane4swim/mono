@@ -9,7 +9,9 @@ import { fmtDateLong, todayISO, isoAddDays } from '../dates.js';
 import { emptyState, laneWave, fullName, statCard, tabbedView } from '../ui.js';
 import { field, selectInput } from '../forms.js';
 import { t } from '../i18n.js';
-import { summarizeAttendance } from './attendanceStats.js';
+import { summarizeAttendance, selectSessions } from './attendanceStats.js';
+import { attendanceTable } from './csvExports.js';
+import { downloadCsv } from '../csv.js';
 import { fetchAssignableTrainers } from './actionItems.js';
 
 // Zeitraum-Auswahl: Anzahl Tage zurück ab heute, '' = alle Einheiten.
@@ -37,8 +39,14 @@ export const attendanceOverviewModule = {
 
 function renderView(container, sessions, athletes, groups, trainers) {
   const wrap = el('div');
+  // Exportiert die Einheiten der gewählten Gruppe im gewählten Zeitraum,
+  // wie die Übersicht ohne RPE.
+  const exportButton = sessions.length
+    ? el('div', { class: 'page-actions' }, el('button', { class: 'btn btn-ghost', title: t('csvExport.buttonTitle'), onclick: () => downloadCsv(t('csvExport.fileAttendance'), attendanceTable(selectSessions(sessions, { groupId, from: fromDate() }), athletes, groups)) }, t('csvExport.button')))
+    : null;
   wrap.appendChild(el('div', { class: 'page-head' }, [
     el('div', {}, [el('h1', { class: 'mt-0' }, t('attendance.title'))]),
+    exportButton,
   ]));
   wrap.appendChild(laneWave());
   container.appendChild(wrap);
@@ -61,11 +69,11 @@ function renderView(container, sessions, athletes, groups, trainers) {
   const groupName = (id) => groups.find(g => g.id === id)?.name || '—';
   const trainerName = (id) => trainers.find(tr => tr.id === id)?.name || t('attendance.unknownTrainer');
   const pct = (v) => v == null ? '—' : `${Math.round(v)}%`;
+  function fromDate() { return period ? isoAddDays(todayISO(), -Number(period)) : ''; }
 
   function draw() {
     clear(host);
-    const from = period ? isoAddDays(todayISO(), -Number(period)) : '';
-    const summary = summarizeAttendance(sessions, athletes, { groupId, from });
+    const summary = summarizeAttendance(sessions, athletes, { groupId, from: fromDate() });
 
     host.appendChild(el('div', { class: 'grid grid-4 mb-16' }, [
       statCard({ label: t('attendance.statSessions'), value: summary.sessionCount }),

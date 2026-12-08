@@ -65,6 +65,14 @@ export function flagLowAttendance(sessions, athletes) {
   return flags.sort((a, b) => a.recentRate - b.recentRate);
 }
 
+// Einheiten einer Gruppe ('' = alle) ab einem Datum ('' = alle) — dieselbe
+// Auswahl für die Übersicht unten und den CSV-Export (attendanceOverview.js).
+export function selectSessions(sessions, { groupId = '', from = '' } = {}) {
+  return sessions
+    .filter(s => !groupId || s.groupId === groupId)
+    .filter(s => !from || dateOnly(s.date) >= from);
+}
+
 // Zusammenfassung für die Anwesenheitsstatistik der Vereinsverwaltung
 // (attendanceOverview.js): nur, WER da war — RPE und Notizen (je
 // Athlet:in und trainerNote) fließen bewusst nicht ein. Anwesende
@@ -79,9 +87,7 @@ export function summarizeAttendance(sessions, athletes, { groupId = '', from = '
   let present = 0;
   let total = 0;
 
-  const selected = sessions
-    .filter(s => !groupId || s.groupId === groupId)
-    .filter(s => !from || dateOnly(s.date) >= from)
+  const selected = selectSessions(sessions, { groupId, from })
     .sort((a, b) => b.date.localeCompare(a.date));
 
   for (const s of selected) {

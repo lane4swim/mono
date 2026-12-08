@@ -311,6 +311,17 @@ export default {
     liveModeSeed: 'Seed time {time}', liveModeNoSeed: 'No seed time',
     liveModeUpcoming: 'Up next',
   },
+  // CSV export of results and attendance (js/csv.js, js/modules/csvExports.js).
+  csvExport: {
+    button: 'Export CSV', buttonTitle: 'Download the current selection as a table for Excel or Google Sheets',
+    started: 'CSV export with {count} rows started',
+    colDate: 'Date', colLastName: 'Last name', colFirstName: 'First name', colEvent: 'Event', colCourse: 'Course',
+    colTime: 'Time', colTimeSeconds: 'Time (seconds)', colPersonalBest: 'Personal best', colContext: 'Context',
+    colCompetition: 'Competition', colPlace: 'Place', colStatus: 'Status',
+    colGroup: 'Group', colPresent: 'Present', colRpe: 'RPE',
+    unknownAthlete: '(deleted)',
+    fileResults: 'lane1-results', fileAttendance: 'lane1-attendance',
+  },
   times: {
     title: 'Times & Performance', addTime: '+ Record time',
     allAthletes: 'All athletes', allEvents: 'All events',
