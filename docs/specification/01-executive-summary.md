@@ -48,7 +48,7 @@ SLA towards clubs) are not documented in the repository → OQ-010.
 
 ## 1.4 Scope
 
-**In scope (implemented, baseline 7b257a0):**
+**In scope (implemented, baseline 7b257a0; CSV export added at bec4d2f):**
 
 | Area | Content |
 |---|---|
@@ -59,7 +59,7 @@ SLA towards clubs) are not documented in the repository → OQ-010.
 | Training planning | Weekly plans with sets/repeat blocks/sections, templates, section templates, exercise catalogue, plan cycles, training mode, print/PDF, JSON exchange, comments |
 | Sessions | Attendance, RPE, notes, coaches present, distance, action items ("Handlungsfelder") |
 | Competitions | Competitions, deadlines, disciplines, start lists, required times (imported, manual, reusable sets), entry suggestions, stopwatch, competition live mode, DSV7/DSV8 import, referee staffing |
-| Performance | Times, PB detection, charts, statistics (attendance, load, performance), admin attendance overview, dashboards |
+| Performance | Times, PB detection, charts, statistics (attendance, load, performance), admin attendance overview, dashboards, CSV export of results and attendance |
 | Calendar | Aggregated calendar, season planning entries (holidays, closures, camps, recurring training slots) |
 | Communication | Announcements, Web Push, parent access |
 | Qualifications | Member qualifications with expiry status and reminders (module) |
@@ -95,11 +95,12 @@ SLA towards clubs) are not documented in the repository → OQ-010.
 
 ## 1.6 Specification status summary
 
-The system is functionally complete for its documented scope; 1 961 automated
+The system is functionally complete for its documented scope; 1 973 automated
 test cases exist across workspaces (Ch. 14). The quality review (Appendix D)
 found **no Critical** issues, **5 Major** issues (mainly: lost-update risk in
 concurrent sync writes, rate limiting during initial pull from shared IPs,
 undefined availability/recovery targets, missing monitoring/alerting
 specification, and a missing last-admin check on account self-deletion), and
-nine Minor ones (including documentation drift between older docs and code). The recommended next step is owner ratification of the
+ten Minor ones (including documentation drift between older docs and code and
+club-wide result visibility for athletes, now also exportable as CSV). The recommended next step is owner ratification of the
 baseline and decisions on the open questions in Ch. 16.3.

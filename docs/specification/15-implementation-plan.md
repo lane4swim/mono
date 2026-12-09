@@ -18,6 +18,7 @@ prompt pattern.
 | + | Superadmin console, GDPR export/erasure, security hardening rounds | backend-plan §13–15 | done |
 | + | Club modules, comments, legal info, DSV7/8 import, multi-roles & referees, qualifications, push/announcements/parents, plan cycles/load/attendance, group trainers/audit log, TOTP MFA, manual required times, job scheduler | `docs/Plans/*` | done |
 | 5 | Load tests of sync API | backend-plan §12 | done (Dec 2026); findings open → IU-101, IU-103 |
+| + | CSV export of results and attendance (brainstorm 6.3, phase 4 partially) | PR #178, `docs/future-features-brainstorm.md` | done (Dec 2026) |
 | 6 | Optional extensions (real-time sync etc.) | backend-plan | not started `[DEFERRED]` |
 
 ## 15.2 Epic map (as built → code)
@@ -29,16 +30,16 @@ prompt pattern.
 | EP-03 | Club administration | FR-030..FR-039 | `modules/invitations`, `auth`, `clubLegalInfo`, `auditLog`, `db/clubAdmins.ts`; `userManagement.js`, `clubForm.js`, `auditLog.js`, `info.js` |
 | EP-04 | Athletes & groups | FR-040..FR-043 | `athletes.js`, `athleteRequiredTimes.js`; sync stores |
 | EP-05 | Training planning | FR-050..FR-061 | `plans.js`, `setEditor.js`, `templates.js`, `sectionTemplates.js`, `catalog.js`, `planCycles.js`, `planLive.js`, `planPdfExport.js`, `planTransfer.js`, `libraryTransfer.js`, `comments.js`; `sync.comments.ts` |
-| EP-06 | Sessions & action items | FR-065..FR-068 | `sessions.js`, `actionItems.js`, `sync.athleteScope.ts` |
+| EP-06 | Sessions & action items | FR-065..FR-069 | `sessions.js`, `actionItems.js`, `sync.athleteScope.ts` |
 | EP-07 | Competitions | FR-070..FR-081 | `competitions.js`, `competition*.js`, `requiredTime*.js`, `stopwatch.js`, `resultsImport/*`, `resultsImportUI.js` |
-| EP-08 | Performance & statistics | FR-085..FR-088 | `times.js`, `stats.js`, `attendanceStats.js`, `trainingLoad.js`, `attendanceOverview.js`, `dashboard.js`, `charts.js` |
+| EP-08 | Performance & statistics | FR-085..FR-089 | `times.js`, `stats.js`, `attendanceStats.js`, `trainingLoad.js`, `attendanceOverview.js`, `dashboard.js`, `charts.js` |
 | EP-09 | Calendar | FR-090..FR-093 | `calendar.js`, `calendarEvents.js`, `calendarEntries.js`, `teamFilter.js` |
 | EP-10 | Communication & parents | FR-095..FR-099 | `announcements.js`, `push.js`, `parentView.js`; `modules/push`, `modules/parents`, `sync.announcementNotify.ts`, `push/*` |
 | EP-11 | Qualifications | FR-105..FR-109 | `modules/qualifications`, `jobs/notifyExpiringQualifications.ts`, `qualifications.js` |
 | EP-12 | Referees | FR-110..FR-113 | `modules/referees`, `kampfrichter.js`, `competitionReferees.js` |
 | EP-13 | Offline & sync | FR-120..FR-129 | `db.js`, `syncClient.js`, `syncQueue.js`, `sw.js`, `swUpdate.js`; `modules/sync/*`; `packages/sync-protocol` |
 | EP-14 | Privacy | FR-130..FR-135 | `auth.service.ts`, `profile.repository.ts`, `jobs/erasure.*`, `jobs/*Anonymization*`, `profile.js` |
-| EP-15 | Cross-cutting UI | FR-140..FR-145 | `i18n*`, `views.js`, `viewPicker.js`, `router.js`, `shell.js`, `demoMode.js`, `help/` |
+| EP-15 | Cross-cutting UI | FR-140..FR-146 | `i18n*`, `views.js`, `viewPicker.js`, `router.js`, `shell.js`, `demoMode.js`, `help/` |
 | EP-16 | Background jobs | FR-150, FR-151 | `jobs/scheduler/*` |
 
 ## 15.3 Definition of Ready / Done
@@ -162,7 +163,7 @@ flowchart LR
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.0). If this prompt
+**Authoritative source:** docs/specification (spec version 1.1). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in

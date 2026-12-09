@@ -125,9 +125,9 @@ implementation (`*.repository.memory.ts`). Composition root: `src/app.ts`
 | State | `state.js` | Current user, login/logout/acceptInvitation/restoreSession, enabled modules, local store owner, consent version |
 | Data | `db.js`, `seed.js`, `demoSeed.js` | IndexedDB wrapper, outbox enqueue, club scoping, wipe |
 | Sync & HTTP | `apiClient.js`, `syncClient.js` | Only place for HTTP; token handling; push/pull loop |
-| Domain modules | `js/modules/*.js` (≈50 files) | Screens and domain logic per feature |
+| Domain modules | `js/modules/*.js` (≈50 files) | Screens and domain logic per feature; pure table builders for exports in `csvExports.js` |
 | Import | `js/resultsImport/*` | DSV7/DSV8 parsers, matching, import runner |
-| Utilities | `dates.js`, `swimTime.js`, `forms.js`, `dom.js`, `modal.js`, `ui.js`, `charts.js`, `refdata.js`, `teamFilter.js`, `wakeLock.js`, `push.js`, `swUpdate.js`, `i18n.js` | Shared helpers |
+| Utilities | `dates.js`, `swimTime.js`, `forms.js`, `dom.js`, `modal.js`, `ui.js`, `charts.js`, `refdata.js`, `teamFilter.js`, `wakeLock.js`, `push.js`, `swUpdate.js`, `i18n.js`, `csv.js` (CSV serialisation and download) | Shared helpers |
 
 Every module exports `{ id, roles, render… }`; `roles` controls visibility,
 `ROUTE_TO_PACKAGE` (shared-types) controls package gating.

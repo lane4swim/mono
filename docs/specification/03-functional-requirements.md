@@ -1,6 +1,6 @@
 # 3. Functional Requirements
 
-All requirements below are `[CONFIRMED]` (implemented at baseline 7b257a0)
+All requirements below are `[CONFIRMED]` (implemented at baseline 7b257a0, CSV export at bec4d2f)
 unless tagged otherwise. "The system" means backend and frontend together;
 where only one side enforces a rule, it is stated. Server-side enforcement is
 authoritative: every rule that restricts data access is enforced by the API,
@@ -18,16 +18,16 @@ criteria (AC) · main source. Business rules (BR-…) are defined in Ch. 11.4.
 | M03 Club administration | 3.3 | core | `modules/invitations`, `auth`, `clubLegalInfo`, `auditLog`; `userManagement.js`, `clubForm.js`, `auditLog.js` |
 | M04 Athletes and groups | 3.4 | `athletes` | `athletes.js`, sync stores `athletes`, `groups` |
 | M05 Training planning | 3.5 | `plans`, `templates`, `sectionTemplates`, `catalog` | `plans.js`, `setEditor.js`, `templates.js`, `sectionTemplates.js`, `catalog.js`, `planCycles.js`, `planLive.js`, `planPdfExport.js`, `planTransfer.js`, `libraryTransfer.js`, `comments.js` |
-| M06 Sessions and action items | 3.6 | `sessions`, `actionitems` | `sessions.js`, `actionItems.js` |
+| M06 Sessions and action items | 3.6 | `sessions`, `actionitems` | `sessions.js`, `actionItems.js`, `csvExports.js` |
 | M07 Competitions | 3.7 | `competitions`, `times` | `competitions.js`, `competition*.js`, `requiredTime*.js`, `stopwatch.js`, `resultsImport/*` |
-| M08 Performance and statistics | 3.8 | `times`, `stats`, `sessions` | `times.js`, `stats.js`, `attendanceStats.js`, `trainingLoad.js`, `attendanceOverview.js`, `dashboard.js` |
+| M08 Performance and statistics | 3.8 | `times`, `stats`, `sessions` | `times.js`, `stats.js`, `attendanceStats.js`, `trainingLoad.js`, `attendanceOverview.js`, `dashboard.js`, `csvExports.js` |
 | M09 Calendar | 3.9 | core | `calendar.js`, `calendarEvents.js`, `calendarEntries.js` |
 | M10 Communication and parents | 3.10 | `announcements`; parents core | `announcements.js`, `push.js`, `parentView.js`, `modules/push`, `modules/parents` |
 | M11 Qualifications | 3.11 | `qualifications` | `modules/qualifications`, `qualifications.js` |
 | M12 Referees | 3.12 | `kampfrichter` | `modules/referees`, `kampfrichter.js`, `competitionReferees.js` |
 | M13 Offline operation and sync | 3.13 | core | `db.js`, `syncClient.js`, `syncQueue.js`, `sw.js`, `modules/sync`, `packages/sync-protocol` |
 | M14 Privacy (GDPR) | 3.14 | core | `auth.service.ts` (export/delete), `jobs/*`, `profile.js`, `info.js` |
-| M15 Cross-cutting UI | 3.15 | core | `i18n.js`, `views.js`, `viewPicker.js`, `router.js`, `demoMode.js`, `help/` |
+| M15 Cross-cutting UI | 3.15 | core | `i18n.js`, `views.js`, `viewPicker.js`, `router.js`, `demoMode.js`, `help/`, `csv.js` |
 | M16 Background jobs | 3.16 | core | `apps/api/src/jobs` |
 
 ---
@@ -114,6 +114,7 @@ criteria (AC) · main source. Business rules (BR-…) are defined in Ch. 11.4.
 | FR-066 | A session's distance shall be derived from the linked plan day or entered manually (`actualDistance`). | Should | trainer | — | `sessions.planLink` |
 | FR-067 | Athletes shall see only sessions in which they appear, reduced to their own attendance record and with the trainer note removed. | Must | athlete | AC1 Enforced in pull (`sync.athleteScope.ts`). | |
 | FR-068 | Trainers and admins shall record action items ("Handlungsfelder") per athlete: title, description, category (technique, fitness, mental/competition, behaviour/attitude, health/load, other), status (open, in progress, done), due date, assigned trainer. Athletes see only their own. | Must | trainer, admin; athlete read own | AC1 Athlete pull filtered to `athleteId` = own. AC2 Athletes cannot push action items. | `actionItems.js` |
+| FR-069 | Trainers shall export the attendance of the sessions shown for the selected teams as a CSV file: one row per athlete and session with date, group, last name, first name, present (yes/no) and RPE (only for present athletes). Trainer and athlete notes are never exported. Format per FR-146. | Should | trainer | AC1 Button "Export CSV" shown only when sessions exist; export uses the same team filter as the list. AC2 Rows sorted by date, then last and first name. AC3 Athlete-scoped users have no export (they see `renderAthleteView`). | `sessions.js`, `csvExports.js` (`attendanceTable`, `includeRpe: true`) |
 
 ## 3.7 M07 — Competitions (packages `competitions`, `times`)
 
@@ -136,10 +137,11 @@ criteria (AC) · main source. Business rules (BR-…) are defined in Ch. 11.4.
 
 | ID | Requirement | Prio | Actors | Acceptance criteria | Source |
 |---|---|---|---|---|---|
-| FR-085 | Users shall record and view times from training and competitions (athlete, event, time, date, course, PB), filter by athlete and event, and see a progression chart per event. Athletes see their own times. | Must | trainer, admin, athlete | — | `times.js`, `charts.js` |
+| FR-085 | Users shall record and view times from training and competitions (athlete, event, time, date, course, PB), filter by athlete and event, and see a progression chart per event. Athletes may record only their own results (server-enforced); the times list itself shows **all** club results to athletes as well (the `results` store is not row-scoped on pull; help text says "own times" → Q-m10, OQ-015). | Must | trainer, admin, athlete | — | `times.js`, `charts.js` |
 | FR-086 | Trainers and admins shall see statistics: attendance rate per group and trend with an early-warning indicator for athletes whose attendance dropped markedly; load (distance per head per group, volume vs. RPE, RPE trend) for team or individual; performance (times per month, progression per athlete and event). | Should | trainer, admin | AC1 Early-warning threshold defined in `attendanceStats.js` (see OQ-011). | `stats.js` |
-| FR-087 | Admins shall see an attendance overview per group and period (4 weeks, 12 weeks, 12 months, all): sessions, average athletes present, attendance per athlete, coaches deployed — without RPE and notes. | Should | admin | — | `attendanceOverview.js` |
+| FR-087 | Admins shall see an attendance overview per group and period (4 weeks, 12 weeks, 12 months, all): sessions, average athletes present, attendance per athlete, coaches deployed — without RPE and notes. | Should | admin | AC1 "Export CSV" downloads the sessions of the selected group and period (same selection as the overview, `selectSessions`): one row per athlete and session with date, group, last name, first name, present — **without RPE and notes** (BR-036). Format per FR-146. | `attendanceOverview.js` |
 | FR-088 | The dashboard shall show for trainers/admins: active athletes and groups, next competition, open action items, upcoming sessions with planned metres, recent sessions with attendance and average RPE, attendance drop hint, latest announcements; for athletes: personal bests, next training, open goals, upcoming competitions. Admins without trainer role see plans/sessions only as overview, without "create plan". | Must | admin, trainer, athlete | — | `dashboard.js` |
+| FR-089 | Users of the times view shall export exactly the currently filtered result list (athlete/event filter) as a CSV file: one row per result with date, last name, first name, event, course, time (m:ss,hh), time in seconds (number, 2 decimals), PB yes/no, context (training/competition), competition name, place and status (DS, NA, AB, AU, ZU translated; time empty for non-valued results). Format per FR-146. | Should | trainer, admin, athlete | AC1 Rows sorted by date, then last and first name. AC2 Results of deleted athletes are labelled "(deleted)". AC3 Competition names are read from the local `competitions` store at export time. | `times.js`, `csvExports.js` (`resultsTable`) |
 
 ## 3.9 M09 — Calendar
 
@@ -215,6 +217,7 @@ criteria (AC) · main source. Business rules (BR-…) are defined in Ch. 11.4.
 | FR-143 | A demo (`demo.html`) shall run all domain modules without backend, with three switchable fixed accounts (trainer, athlete, admin), isolated IndexedDB and fixed club ID `'0'`; the admin console demo is `admin/admindemo.html`. | Could | demo visitor | AC1 Demo data never mixes with real data (separate DB). | `demoMode.js`, `demoSeed.js` |
 | FR-144 | Static in-app help pages shall exist for general use, training, competitions, administration and FAQ. | Could | all | — | `apps/web/help/` |
 | FR-145 | `GET /health` shall report `status`, uptime and aggregated job health `ok`/`stale`/`unknown` without authentication and without details. | Must | operator | — | `health.route.ts` |
+| FR-146 | CSV exports shall be generated entirely in the client (no server endpoint, works offline) and downloaded as `<prefix>-<YYYY-MM-DD>.csv` (`lane1-results`, `lane1-attendance`), in the UI language: German → `;` separator and decimal comma, otherwise `,` and decimal point; UTF-8 with BOM, CRLF line ends (RFC 4180 quoting), dates as `YYYY-MM-DD`, headers and yes/no values translated. Text cells starting with `=`, `+`, `-`, `@`, tab or CR are prefixed with `'` (BR-035). A toast reports the number of rows. | Should | trainer, admin, athlete | AC1 See TC-046. | `csv.js` |
 
 ## 3.16 M16 — Background jobs
 

@@ -52,6 +52,7 @@ reference instead of an invented value.
 | NFR-SEC-008 | Supply chain: CI fails on high/critical vulnerabilities in production dependencies; GitHub Actions pinned by SHA. | `[CONFIRMED]` |
 | NFR-SEC-009 | Runtime DB role has DML rights only; migrations run with a separate role. | `[CONFIRMED]` (deployment guides, compose) |
 | NFR-SEC-010 | Security-relevant actions are audit-logged (BR-030). | `[CONFIRMED]` |
+| NFR-SEC-011 | Spreadsheet formula injection: CSV exports prefix text cells starting with `=`, `+`, `-`, `@`, tab or CR with `'`; numbers stay numeric (BR-035). | `[CONFIRMED]` |
 
 ## 6.5 Privacy (PRIV) — details in Ch. 12.6
 
@@ -62,6 +63,7 @@ reference instead of an invented value.
 | NFR-PRIV-003 | No cookies, no third-party trackers, no external CDNs; only `localStorage` (refresh token, settings) and IndexedDB. | `[CONFIRMED]` |
 | NFR-PRIV-004 | Exports for sharing (plans, library) carry no personal data. | `[CONFIRMED]` |
 | NFR-PRIV-005 | Parental consent for minors and data processing agreements with hosters are organisational duties outside the software. | `[ASSUMPTION]` AS-004 |
+| NFR-PRIV-006 | CSV exports contain personal data (names, times, attendance, for trainers RPE) but never trainer or athlete notes; the admin attendance export omits RPE (BR-036). Exports are generated client-side and are **not** audit-logged; once downloaded, the file is outside the platform's retention and erasure controls (RISK-012, OQ-016). | `[CONFIRMED]` |
 
 ## 6.6 Maintainability (MAINT)
 

@@ -151,6 +151,9 @@ write that would use referenced IDs; existing records are looked up with
 | BR-031 | Consent is versioned (`2026-07-15`); the stored version is compared with the current one. | `state.js` |
 | BR-032 | On logout or a login by a different user, local domain data is wiped before new data is shown. | `state.js` |
 | BR-033 | Comments of purged accounts are kept with author "deleted account"; audit entries pseudonymised. | jobs |
+| BR-034 | CSV format follows the UI language: German → `;` and decimal comma; other → `,` and decimal point. Always UTF-8 with BOM, CRLF, dates `YYYY-MM-DD`; cells containing the separator, `"` or line breaks are quoted with doubled `"`; `null`, `undefined` and non-finite numbers are empty. | `csv.js` |
+| BR-035 | A text cell starting with `=`, `+`, `-`, `@`, tab or CR is prefixed with `'` so spreadsheets treat it as text; numbers (including negative ones) are not altered. | `csv.js` |
+| BR-036 | Attendance exports never contain notes; RPE only in the trainer export (`includeRpe`) and only for present athletes. The admin export omitting RPE is a UI decision: admins can still read RPE through their synced `sessions` store (read access per Ch. 12.3). | `csvExports.js` |
 
 ## 11.5 Calculations
 

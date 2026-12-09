@@ -26,6 +26,9 @@
 | Session | Trainingseinheit / Einheit | Recorded training occurrence with attendance. |
 | RPE | RPE (empfundene Belastung) | Rating of perceived exertion, 1–10. |
 | Action item | Handlungsfeld | Documented observation/development goal per athlete. |
+| CSV export | CSV-Export | Client-side download of results or attendance as a spreadsheet file (FR-146). |
+| Formula injection | — | Spreadsheet evaluating a cell that starts with `=`, `+`, `-`, `@` as a formula; neutralised by BR-035. |
+| BOM | — | UTF-8 byte order mark at file start; makes Excel read umlauts correctly. |
 | Competition | Wettkampf | Swim meet. |
 | Start list entry | Startlisten-Eintrag / Meldung | Athlete entered in an event (heat, lane, seed time). |
 | Entry deadline | Meldeschluss | External deadline for entries. |

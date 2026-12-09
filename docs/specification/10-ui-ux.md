@@ -52,15 +52,15 @@ Default start module depends on role (`shell.defaultModuleFor`).
 | SCR-014 | Templates | `templates` | trainer | Cards/list, edit, duplicate, export | FR-053, FR-060 |
 | SCR-015 | Section templates | `sectionTemplates` | trainer | Cards/list, edit, insert | FR-054 |
 | SCR-016 | Exercise catalogue | `catalog` | trainer | Search, filter, edit, comments, export/import | FR-055, FR-060, FR-061 |
-| SCR-017 | Sessions & feedback | `sessions` | trainer (write), athlete (own) | Record attendance, RPE, notes, coaches, distance | FR-065..FR-067 |
+| SCR-017 | Sessions & feedback | `sessions` | trainer (write), athlete (own) | Record attendance, RPE, notes, coaches, distance; "Export CSV" (trainer, selected teams, with RPE) | FR-065..FR-067, FR-069 |
 | SCR-018 | Action items | `actionitems` | admin, trainer, athlete (own) | Create/edit status, due date, assignee | FR-068 |
 | SCR-020 | Competitions | `competitions` | admin, trainer | List, details, deadlines, disciplines, DSV import, start list with traffic lights, manual required times, suggestions, stopwatch, referees, results import | FR-070..FR-081 |
 | SCR-020a | Competition live mode | `competitionLive.js` | trainer | Heat stopwatches, athlete cards, next heats, quick action item | FR-079 |
 | SCR-020b | Required-time sets | `requiredTimeSets.js` | admin, trainer | Maintain sets, copy into competition | FR-075 |
 | SCR-020c | Results import wizard | `resultsImportUI.js` | admin, trainer | Upload → club → competition mapping → preview → confirm | FR-080 |
-| SCR-021 | Times & performance | `times` | admin, trainer, athlete | Record times, filters, progression chart | FR-077, FR-085 |
+| SCR-021 | Times & performance | `times` | admin, trainer, athlete | Record times, filters, progression chart; "Export CSV" of the filtered list | FR-077, FR-085, FR-089 |
 | SCR-022 | Statistics | `stats` | admin, trainer | Attendance, load, performance tabs | FR-086 |
-| SCR-023 | Attendance overview | `attendance` | admin | Group/period table | FR-087 |
+| SCR-023 | Attendance overview | `attendance` | admin | Group/period table; "Export CSV" of the same selection without RPE | FR-087 |
 | SCR-030 | Qualifications | `qualifications` | admin (manage), trainer/athlete (own) | List members, add/edit qualification, thresholds | FR-105..FR-108 |
 | SCR-031 | Referees | `kampfrichter` | admin, referee | Own assignments & responses; admin overview & assignments | FR-110..FR-112 |
 | SCR-032 | User management | `usermgmt` | admin, superadmin | Tabs: invitations, members (roles, MFA reset, children), club data (identity, MFA policy, legal info), background jobs (superadmin) | FR-030..FR-038, FR-098, FR-023 |

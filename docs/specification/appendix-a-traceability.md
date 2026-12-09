@@ -58,6 +58,7 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-066 | BO-01 | US-024 | SCR-017 | sync sessions | TrainingSession, Plan | TC-036 | EP-06 |
 | FR-067 | BO-05 | US-025 | SCR-017 | sync sessions | TrainingSession | TC-011 | EP-06 |
 | FR-068 | BO-01 | US-026 | SCR-018 | sync actionItems, API-043 | ActionItem | TC-011 | EP-06 |
+| FR-069 | BO-03 | US-045 | SCR-017 | — (client-side) | TrainingSession, Athlete, Group | TC-046 | EP-06 |
 | FR-070 | BO-02 | US-027 | SCR-020 | sync competitions | Competition | TC-037 | EP-07 |
 | FR-071 | BO-02 | US-028 | SCR-020 | sync competitions | Competition | TC-038 | EP-07 |
 | FR-072 | BO-02 | US-027 | SCR-020 | sync entries | StartlistEntry | TC-037 | EP-07 |
@@ -72,8 +73,9 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-081 | BO-06 | US-038 | SCR-020 | sync competitions, API-086 | Competition, RefereeAssignment | TC-037 | EP-07 |
 | FR-085 | BO-03 | US-032 | SCR-021 | sync results | Result | TC-045 | EP-08 |
 | FR-086 | BO-03 | US-033 | SCR-022 | — | TrainingSession, Result | TC-036 | EP-08 |
-| FR-087 | BO-03 | US-033 | SCR-023 | — | TrainingSession | TC-036 | EP-08 |
+| FR-087 | BO-03 | US-033, US-045 | SCR-023 | — | TrainingSession | TC-036, TC-046 | EP-08 |
 | FR-088 | BO-03 | US-033 | SCR-010 | — | several | TC-033 | EP-08 |
+| FR-089 | BO-03 | US-044 | SCR-021 | — (client-side) | Result, Athlete, Competition | TC-046 | EP-08 |
 | FR-090 | BO-01 | US-034 | SCR-011 | sync + API-070, API-080 | several | TC-039 | EP-09 |
 | FR-091 | BO-01 | US-034 | SCR-011 | sync calendarEntries | CalendarEntry | TC-039, TC-016 | EP-09 |
 | FR-092 | BO-01 | US-016, US-034 | SCR-011 | — | Group | TC-039 | EP-09 |
@@ -114,6 +116,7 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-143 | BO-07 | US-043 | SCR-060 | — | — | TC-044, TC-027 | EP-15 |
 | FR-144 | BO-03 | — | SCR-070 | — | — | manual | EP-15 |
 | FR-145 | BO-07 | US-009 | — | API-047 | ScheduledJobState | TC-020 | EP-15 |
+| FR-146 | BO-03 | US-044, US-045 | SCR-017, SCR-021, SCR-023 | — | — | TC-046 | EP-15 |
 | FR-150 | BO-07 | US-009 | — | — | ScheduledJobState | TC-020 | EP-16, IU-107 |
 | FR-151 | BO-07 | — | — | CLI | ScheduledJobState | TC-020 | EP-16 |
 

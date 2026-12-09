@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **System** | Lane 1 — training management for swimming clubs (offline-first PWA + Node.js backend) |
-| **Spec version** | 1.0 (as-built baseline) |
+| **Spec version** | 1.1 (as-built baseline + CSV export) |
 | **Date** | 2026-12-09 |
 | **Status** | Draft — in review (reconstructed from the implementation; awaiting owner ratification, see AS-001) |
-| **Baseline** | Repository `lane4swim/mono`, commit `7b257a0` (branch `main`, merge of PR #177) |
+| **Baseline** | Repository `lane4swim/mono`, commit `bec4d2f` (branch `main`, merge of PR #178); initial baseline v1.0 at `7b257a0` (PR #177) |
 | **Language** | English. German domain terms are kept where the product uses them and are explained in Ch. 17. |
 
 ## Purpose of this document
@@ -92,20 +92,20 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.0 — 2026-12-09
+PROJECT STATUS — Lane 1 — spec v1.1 — 2026-12-09
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
-         qualifications, required times, load tests) are implemented.
+         qualifications, required times, load tests, CSV export) are implemented.
 Chapters: 1 🟡 2 🟡 3 🟡 4 🟡 5 🟡 6 🟡 7 🟡 8 🟡 9 🟡 10 🟡 11 🟡 12 🟡 13 🟡 14 🟡 15 🟡 16 🟡 17 🟡
           (complete for as-built scope; pending owner ratification)
 Confirmed decisions: 14 ADRs (ADR-001 … ADR-014), all reconstructed from code/plans
-Open questions: 14 (blocking for backlog IUs: OQ-001, OQ-002, OQ-005)
+Open questions: 16 (blocking for backlog IUs: OQ-001, OQ-002, OQ-005)
 Assumptions awaiting validation: 8 (key: AS-001 "as-built = as-intended")
 Top risks: RISK-001 sync lost update under concurrency, RISK-002 rate limit on shared IP,
            RISK-004 no defined RPO/RTO / monitoring
-Quality: 0 Critical, 5 Major, 9 Minor findings (Appendix D)
+Quality: 0 Critical, 5 Major, 10 Minor findings (Appendix D)
 Next step: owner reviews Ch. 16.3 open questions and Appendix D, ratifies the baseline
-           (→ v1.1), then prioritises backlog IUs in Ch. 15.4.
+           (→ next minor version), then prioritises backlog IUs in Ch. 15.4.
 ```
 
 ## How to use this specification for changes

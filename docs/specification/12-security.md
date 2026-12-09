@@ -113,6 +113,7 @@ action items, comments, other children.
 | DB roles | Runtime `lane1_app` (DML), migrations `lane1_migrator` (DDL) |
 | Secrets | Env vars or key files: `DATABASE_URL`, JWT keys, `TOTP_ENCRYPTION_KEY`, `SMTP_PASSWORD`, `VAPID_PRIVATE_KEY`; never in the repository; seed/test passwords random per run |
 | Operator scripts | Refuse production where dangerous (seed, test accounts); passwords never as CLI args |
+| CSV exports | Client-side only (Blob + `download` attribute, no new endpoint, no CSP change); formula-injection guard BR-035; content limited to the user's synced data (BR-036) |
 
 ## 12.6 Personal data inventory (GDPR)
 
@@ -132,7 +133,11 @@ Controller: each club for its members (per-club legal info, FR-035); the
 platform operator acts as processor `[ASSUMPTION]` AS-004. Data subject rights:
 access (FR-131), erasure (FR-132), rectification via profile/admin, consent
 (FR-130). Not implemented: restriction of processing, data portability in a
-standard format beyond JSON, objection workflow → OQ-005.
+standard format beyond JSON, objection workflow → OQ-005. CSV exports of
+results and attendance (FR-069, FR-087, FR-089) are staff/analysis tools, not
+an Art. 20 portability feature; they are generated in the browser from the
+local, already-authorised data set, are not audit-logged and leave the
+platform's erasure scope once downloaded (NFR-PRIV-006, OQ-016).
 
 ## 12.7 Logging and audit
 

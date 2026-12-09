@@ -51,6 +51,8 @@ FRs; selected stories carry additional Given/When/Then criteria below the table.
 | US-041 | any user on a shared device | I want my data removed when I log out or someone else logs in, so that the next person cannot see it. | FR-005, FR-129 | Must |
 | US-042 | any user | I want the app in German or English. | FR-140 | Must |
 | US-043 | prospective club | I want to try the app without a server account, so that I can evaluate it. | FR-143 | Could |
+| US-044 | trainer / admin / athlete | I want to download the times I am looking at as a CSV file, so that I can analyse them in Excel, LibreOffice or Google Sheets. | FR-089, FR-146 | Should |
+| US-045 | trainer / admin | I want to download attendance per athlete and session as a CSV file (trainers with RPE, admins without), so that I can evaluate participation outside the app. | FR-069, FR-087, FR-146 | Should |
 
 ### Selected acceptance criteria
 
@@ -66,6 +68,14 @@ FRs; selected stories carry additional Given/When/Then criteria below the table.
 - Given a trainer offline records results and a session, when connectivity returns, then within one background cycle (≤60 s) all events are pushed and reported `applied`.
 - Given two devices change the same result concurrently, when both sync, then both versions exist as separate results (never-overwrite).
 - Given an athlete was hard-deleted while device D was offline for 100 days, when D pulls, then D receives the deletion via tombstone.
+
+**US-044**
+- Given the UI language is German and the times list is filtered to athlete A and event 100 m freestyle, when the user clicks "CSV exportieren", then a file `lane1-results-<today>.csv` is downloaded containing exactly A's 100 m freestyle results, separated by `;`, with decimal commas in the seconds column and a UTF-8 BOM.
+- Given an athlete's last name is `=HYPERLINK("x")`, when exported, then the cell starts with `'` and is not evaluated as a formula.
+
+**US-045**
+- Given an admin selected group G and "last 4 weeks" in the attendance overview, when exporting, then the file contains one row per athlete and session of G in that period and no RPE or note column.
+- Given a trainer exports from "Sessions & feedback", then the file has an RPE column filled only for present athletes.
 
 **US-041**
 - Given user A logged out on device D, when user B logs in on D, then no record of A's club cache is readable before B's first pull.

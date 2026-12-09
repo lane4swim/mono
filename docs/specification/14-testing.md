@@ -14,9 +14,11 @@
 | Static | Typecheck incl. tests/scripts; ESLint all workspaces | tsc, ESLint | CI |
 | Manual | Role-based exploratory tests in Codespaces with test accounts | `create-test-accounts.sh` | ad hoc |
 
-Baseline inventory (2026-12-09): 169 test files, **1 961 test cases**
-(api unit 927, api integration 92, web 672, shared-types 260,
-sync-protocol 10) plus the load scenarios.
+Inventory (2026-12-09, commit bec4d2f): 170 test files, **1 973 test cases**
+(api unit 927, api integration 92, web 684, shared-types 260,
+sync-protocol 10) plus the load scenarios. Counts are `it(`/`test(`
+declarations; the web suite executes 760 tests (parameterised cases
+included) and passed at bec4d2f.
 
 **Not present:** browser end-to-end tests against a running stack (e.g.
 Playwright), visual regression, automated accessibility checks, security
@@ -83,6 +85,7 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-043 | Admin console login role check | web DOM | `admin.login.test.js`, `admin.roleCheck.test.js` | FR-024 |
 | TC-044 | Demo mode guards | web unit | `demoMode.moduleGuards.test.js` | FR-143 |
 | TC-045 | Swim time parsing/PB, dates, forms, modal, wake lock | web unit | `swimTime.test.js`, `dates.test.js`, `forms.test.js`, `modal.test.js`, `wakeLock.test.js` | BR-024, FR-057 |
+| TC-046 | CSV format, formula-injection guard, results and attendance tables, session selection | web unit | `csvExport.test.js` (12 cases) | FR-069, FR-087, FR-089, FR-146, BR-034..BR-036 |
 | TC-101 | Concurrent updates of the same record never let an older version win | integration/load | `[PROPOSED]` extend `syncLoad` "concurrent edits" to assert newest wins | NFR-REL-002, IU-101 |
 | TC-102 | Last admin cannot delete own account | unit/HTTP | `[PROPOSED]` | IU-102 |
 | TC-103 | Initial pull of >20 000 rows completes for devices sharing one IP | load | `[PROPOSED]` | IU-103 |

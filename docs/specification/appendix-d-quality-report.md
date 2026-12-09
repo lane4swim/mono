@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.0 · 2026-12-09 · baseline commit 7b257a0 · reviewer: specification
+Spec version 1.1 · 2026-12-09 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -11,7 +11,7 @@ API, UI, error handling, implementation readiness).
 |---|---|---|
 | Critical | 0 | — |
 | Major | 5 | Q-M01 … Q-M05 |
-| Minor | 9 | Q-m01 … Q-m09 |
+| Minor | 10 | Q-m01 … Q-m10 |
 | Improvement | 4 | Q-I01 … Q-I04 |
 
 **Verdict:** The as-built system is implementation-complete for its documented
@@ -53,6 +53,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-m07 | Some soft references are not validated on push (e.g. plan cycle, session/plan, required time set references). | Ch. 8.3 | IU-110 |
 | Q-m08 | Legacy `User.role` column still present beside role set. | Ch. 7.11 | IU-104 |
 | Q-m09 | `Group.trainerIds` / `TrainingSession.coachIds` not cleaned when an account is purged. | Ch. 8.6 | IU-105 |
+| Q-m10 | Athletes see all club results in the times list (help text and handbook say "own times"), and since v1.1 can download them with names as CSV. The `results` store is not row-scoped on pull, so this is a data-minimisation question, not a UI bug only. | `times.js`; `sync.athleteScope.ts` (no `results` case); FR-085 | OQ-015 |
 
 ### Improvements
 
@@ -98,8 +99,20 @@ Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112.
 
 ## D.7 Recommendations
 
-1. Owner ratifies the baseline (→ v1.1) and answers blocking OQ-001/002/005.
+1. Owner ratifies the baseline (→ next minor version) and answers blocking OQ-001/002/005.
 2. Implement IU-101 first (data integrity), then IU-102 after OQ-006.
 3. Define operations baseline (OQ-002/013) and implement IU-107 with off-site
    backups.
 4. Run IU-112 in parallel to remove documentation drift.
+5. Decide OQ-015/OQ-016 on athlete result visibility and governance of CSV
+   exports (RISK-012).
+
+## D.8 Re-review v1.1 (CSV export, PR #178)
+
+Checked: format and quoting (BR-034), formula-injection guard (BR-035),
+exported fields per role (BR-036), no notes in any export, admin export without
+RPE, offline/client-only generation, i18n keys in both languages, Service
+Worker precache (`csv.js`, `csvExports.js`, `CACHE_VERSION` lane1-v116), tests
+(TC-046, web suite green), user docs (`handbuch.md`, help pages) consistent with
+code. No new Critical/Major findings; one Minor (Q-m10, pre-existing visibility
+made more relevant by the export) and RISK-012 recorded.

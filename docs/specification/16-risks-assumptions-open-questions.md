@@ -17,12 +17,13 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | RISK-009 | Backups stored on the same host as the database; host loss = data loss beyond device caches. | M | H | Off-site encrypted backups, restore tests (OQ-002) | operator |
 | RISK-010 | No API versioning: strict schemas reject unknown fields, so long-offline old clients may fail to push after schema changes (and vice versa). | L | M | Legacy stripping exists for comments; define compatibility policy (OQ-007) | dev |
 | RISK-011 | Club-wide announcements push to every club account including parents and referees; may be perceived as spam/oversharing. | L | L | OQ-012 | product |
+| RISK-012 | CSV exports move personal data of (mostly minor) athletes — for trainers including RPE, a possible Art. 9 category (RISK-007) — into files outside the platform: not audit-logged, not covered by erasure/retention, easily forwarded. Athletes can export the whole club's results list (Q-m10). | M | M | Notes excluded, admin export without RPE (BR-036); decide audit/role restrictions (OQ-015, OQ-016) | product / club |
 
 ## 16.2 Assumptions
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies spec v1.0 → v1.1 |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.1) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
@@ -49,6 +50,8 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | OQ-012 | Who should receive club-wide announcement pushes and session reminders (all club accounts / all staff vs. group trainers and parents)? | Notification relevance | — |
 | OQ-013 | Logging policy: what may be logged (PII), retention, central log/metrics tooling? | Privacy, operations | IU-107 |
 | OQ-014 | Retention for soft-deleted non-personal domain rows, expired/used invitations and expired tokens? | Storage growth, minimisation | — |
+| OQ-015 | Should athletes see (and export) only their own results in the times view, as the help text and handbook say, or all club results as implemented? If own only, should the `results` pull be row-scoped? | Data minimisation, Q-m10, RISK-012 | possibly new IU |
+| OQ-016 | Should CSV exports be audit-logged (e.g. via a lightweight REST call) or limited by role, and should the privacy notice mention them? | GDPR accountability, RISK-012 | — |
 
 ## 16.4 Deferred decisions
 
@@ -58,6 +61,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | Event-driven push (new comments, new start lists) | phase2-plan §5.1 | — |
 | Athlete view of required times | handbook §15 | related OQ-008 |
 | Referee scheduling suggestions | handbook §15 | — |
+| Excel (.xlsx) export, further CSV exports (best lists, start lists) | brainstorm 6.3, handbook §15 | CSV for results/attendance done |
 | Leaderboards/club records, CSV/Excel export | handbook §15 ("next") | candidates for next release |
 | Branding, iCal, real-time sync, club backup, more languages, etc. | `docs/future-features-brainstorm.md` | ideas |
 | Turborepo | backend-plan | deliberately not introduced |
