@@ -9,6 +9,8 @@ import { field, textInput, selectInput, dateInput, formActions } from '../forms.
 import { svgLineChart } from '../charts.js';
 import { EVENTS, COURSES } from '../refdata.js';
 import { t, trCode, trOptions, trOptionsFlat } from '../i18n.js';
+import { downloadCsv } from '../csv.js';
+import { resultsTable } from './csvExports.js';
 
 export const timesModule = {
   id: 'times',
@@ -33,7 +35,10 @@ function renderView(container, athletes, results) {
   const wrap = el('div');
   wrap.appendChild(el('div', { class: 'page-head' }, [
     el('div', {}, [el('h1', { class: 'mt-0' }, t('times.title'))]),
-    el('div', { class: 'page-actions' }, [el('button', { class: 'btn btn-primary', onclick: () => openTimeModal(null, athletes, refresh) }, t('times.addTime'))]),
+    el('div', { class: 'page-actions' }, [
+      el('button', { class: 'btn btn-ghost', title: t('csvExport.buttonTitle'), onclick: exportCsv }, t('csvExport.button')),
+      el('button', { class: 'btn btn-primary', onclick: () => openTimeModal(null, athletes, refresh) }, t('times.addTime')),
+    ]),
   ]));
   wrap.appendChild(laneWave());
 
@@ -49,11 +54,22 @@ function renderView(container, athletes, results) {
   wrap.appendChild(host);
   container.appendChild(wrap);
 
-  function draw() {
-    clear(host);
+  function filteredResults() {
     let filtered = results;
     if (athleteFilter !== 'all') filtered = filtered.filter(r => r.athleteId === athleteFilter);
     if (eventFilter !== 'all') filtered = filtered.filter(r => r.event === eventFilter);
+    return filtered;
+  }
+
+  // Exportiert genau die gefilterte Liste. Wettkampfnamen werden erst hier
+  // geladen, die Zeitenliste selbst braucht sie nicht.
+  async function exportCsv() {
+    downloadCsv(t('csvExport.fileResults'), resultsTable(filteredResults(), athletes, await getAll('competitions')));
+  }
+
+  function draw() {
+    clear(host);
+    const filtered = filteredResults();
 
     if (athleteFilter !== 'all' && eventFilter !== 'all') {
       const series = filtered.slice().sort((a, b) => a.date.localeCompare(b.date));

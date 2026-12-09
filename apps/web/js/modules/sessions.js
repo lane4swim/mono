@@ -11,6 +11,8 @@ import { navigate } from '../router.js';
 import { t } from '../i18n.js';
 import { totalDistance } from './setEditor.js';
 import { teamFilterChips, loadTeamSelection, saveTeamSelection, matchesTeams } from '../teamFilter.js';
+import { downloadCsv } from '../csv.js';
+import { attendanceTable } from './csvExports.js';
 
 export const sessionsModule = {
   id: 'sessions',
@@ -35,7 +37,11 @@ function renderList(container, sessions, groups, athletes, plans) {
   const wrap = el('div');
   wrap.appendChild(el('div', { class: 'page-head' }, [
     el('div', {}, [el('h1', { class: 'mt-0' }, t('sessions.title'))]),
-    el('div', { class: 'page-actions' }, [el('button', { class: 'btn btn-primary', onclick: () => openSessionModal(null, groups, athletes, fetchAssignableTrainers(), refresh, { plans }) }, t('sessions.addSession'))]),
+    el('div', { class: 'page-actions' }, [
+      // Exportiert die Einheiten der gewählten Teams, mit RPE.
+      sessions.length ? el('button', { class: 'btn btn-ghost', title: t('csvExport.buttonTitle'), onclick: () => downloadCsv(t('csvExport.fileAttendance'), attendanceTable(shownSessions(), athletes, groups, { includeRpe: true })) }, t('csvExport.button')) : null,
+      el('button', { class: 'btn btn-primary', onclick: () => openSessionModal(null, groups, athletes, fetchAssignableTrainers(), refresh, { plans }) }, t('sessions.addSession')),
+    ]),
   ]));
   wrap.appendChild(laneWave());
 
@@ -49,9 +55,13 @@ function renderList(container, sessions, groups, athletes, plans) {
   if (sessions.length === 0) { host.appendChild(emptyState(t('sessions.noSessionsTitle'), t('sessions.noSessionsMsg'), null)); return; }
   drawTable();
 
+  function shownSessions() {
+    return sessions.filter(s => matchesTeams(s.groupId ? [s.groupId] : null, teams));
+  }
+
   function drawTable() {
     clear(host);
-    const shown = sessions.filter(s => matchesTeams(s.groupId ? [s.groupId] : null, teams));
+    const shown = shownSessions();
     if (shown.length === 0) { host.appendChild(emptyState(t('teamFilter.noMatchTitle'), t('teamFilter.noMatchMsg'), null)); return; }
     host.appendChild(sessionsTable(shown));
   }

@@ -37,6 +37,7 @@ Nummern verweisen auf die Abschnitte unten.
 | Feature | Stand | Offen |
 |---|---|---|
 | 6.2 Mehrsprachigkeit | Deutsch und Englisch (`apps/web/js/i18n/`) | weitere Sprachen nach Bedarf |
+| 6.3 Datenexport (CSV) | CSV-Export von Ergebnissen (Zeiten & Leistung) und Anwesenheiten (Einheiten & Feedback, Anwesenheitsstatistik), Format nach Spracheinstellung (`apps/web/js/csv.js`, `apps/web/js/modules/csvExports.js`) | Excel-Format (.xlsx), weitere Daten |
 | 2.4 Pflicht-/Normzeiten | Pflichtzeiten aus der DSV7-/DSV8-Wettkampfdefinition, von Hand je Wettkampf und aus wiederverwendbaren Normtabellen, geprüft in der Startliste (`apps/web/js/modules/requiredTimes.js`, `docs/Plans/pflichtzeiten-manuell-plan.md`) | Ansicht für Athlet:innen selbst (Meldevorschläge und Übersicht je Athlet:in sind umgesetzt) |
 | 7.1 Kampfrichter-Einsatzplanung | Anzahl zu stellender Kampfrichter:innen je Wettkampf, manuelle Einteilung mit Zu-/Absage (`apps/web/js/modules/competitionReferees.js`) | automatische Vorschläge nach Qualifikation und Einsatzhäufigkeit |
 
@@ -45,7 +46,6 @@ Nummern verweisen auf die Abschnitte unten.
 | Feature | Bereich |
 |---|---|
 | 2.2 Automatische Bestenlisten/Vereinsrekorde | Wettkampf & Ergebnisse |
-| 6.3 Datenexport für externe Auswertung (CSV/Excel) | Technik/Plattform |
 
 ### Offen, noch nicht terminiert
 
@@ -418,7 +418,7 @@ nur 2.2, nicht 2.1/2.3).
 | **Phase 1** | 3 | **Vollständig umgesetzt** — 3.1 Wiederkehrende Trainingspläne/Vorlagen-Zyklen, 3.2 Belastungssteuerung/Trainingsumfang-Auswertung, 3.3 Anwesenheitsstatistik & -prognose — detaillierter Umsetzungsplan inkl. Umsetzungsstand: `docs/Plans/trainingsplanung-phase1-plan.md` |
 | **Phase 2** | 1.2, 4 | **Vollständig umgesetzt** — 1.2 Push-Benachrichtigungen, 4.1 Vereinsinterne Nachrichten/Ankündigungen, 4.2 Eltern-/Erziehungsberechtigten-Zugang — detaillierter Umsetzungsplan inkl. Umsetzungsstand: `docs/Plans/phase2-plan.md` |
 | **Phase 3** | 5 | **Vollständig umgesetzt** — 5.1 Mehrere Gruppen-Trainer:innen/Vertretungsregelung, 5.2 Audit-Log für sicherheitsrelevante Aktionen — detaillierter Umsetzungsplan inkl. Umsetzungsstand: `docs/Plans/vereinsverwaltung-phase3-plan.md` |
-| **Phase 4** | 2.2, 6.3 | 2.2 Automatische Bestenlisten/Vereinsrekorde, 6.3 Datenexport für externe Auswertung (CSV/Excel) |
+| **Phase 4** | 2.2, 6.3 | 2.2 Automatische Bestenlisten/Vereinsrekorde, 6.3 Datenexport für externe Auswertung (CSV/Excel) — **CSV-Export für Ergebnisse und Anwesenheiten umgesetzt** (Dezember 2026) |
 
 **Begründung der Reihenfolge:**
 - **Phase 1 (Trainingsplanung)** zuerst, da sie den Kernalltag von
