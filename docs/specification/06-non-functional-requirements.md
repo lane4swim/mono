@@ -1,0 +1,94 @@
+# 6. Non-Functional Requirements
+
+Numbers are only stated where the code or a measurement defines them. Where
+the project has not set a target, the requirement carries an `[OPEN]`
+reference instead of an invented value.
+
+## 6.1 Performance (PERF)
+
+| ID | Requirement | Measurement | Status |
+|---|---|---|---|
+| NFR-PERF-001 | A push request shall accept up to 500 events; the client sends ≤200 per request. | Schema `SyncPushRequestSchema` (max 500), `PUSH_BATCH_SIZE` 200 | `[CONFIRMED]` |
+| NFR-PERF-002 | A pull page shall contain at most 200 changes. | `PULL_PAGE_SIZE` | `[CONFIRMED]` |
+| NFR-PERF-003 | Push pre-loads the idempotency ledger and existing records per batch with one query per store instead of per event. | Code review, `sync.service.ts` | `[CONFIRMED]` |
+| NFR-PERF-004 | Reference load (profile `full`: 10 clubs, 200 devices, 4 vCPU, PostgreSQL 16 on same host, Prisma pool 9) measured Dec 2026: steady push 200×100 events p95 19.3 s at ~1 100 events/s; max batches 20×500 p95 9.2 s; cold-start pull 200 devices × ~23 000 rows p95 2.5 s per page; pull while pushing p95 185 ms (pull) / 6.8 s (push); API event-loop delay p99 < 20 ms (≈120 ms during mass cold pull); RSS < 550 MB. These are **baseline observations, not targets**. | `apps/api/test-load`, `docs/Plans/backend-plan.md` §12 | `[CONFIRMED]` (measured) |
+| NFR-PERF-005 | Under the agreed reference workload, 95 % of push and pull requests shall complete within the confirmed response-time targets. The load test can enforce them via `LOAD_MAX_PUSH_P95_MS` / `LOAD_MAX_PULL_P95_MS`. | Load test thresholds | `[OPEN]` OQ-003 |
+| NFR-PERF-006 | No single push request shall exceed the reverse proxy read timeout (Nginx default 60 s). Worst observed: 32 s. | Load test max | `[CONFIRMED]` (observed) |
+| NFR-PERF-007 | The UI shall remain responsive on mid-range mobile devices with a club-sized local data set. | — | `[OPEN]` OQ-003 (no device/data-size target defined) |
+| NFR-PERF-008 | Password hashing shall not block the event loop: argon2id runs in a worker pool (size min(cores−1, 4), queue 32); overload → 503 `server_busy` with `Retry-After: 5`. | `passwordHasherPool.ts` | `[CONFIRMED]` |
+
+## 6.2 Scalability (SCAL)
+
+| ID | Requirement | Status |
+|---|---|---|
+| NFR-SCAL-001 | The system shall support multiple clubs on one installation with data partitioned by `clubId`; indices `(clubId, updatedAt)` on every synced table. | `[CONFIRMED]` |
+| NFR-SCAL-002 | Multiple API instances may run against one database: background jobs are serialised by a DB lease; module cache is per instance (≤45 s staleness). Rate-limit counters are per instance (in-memory). | `[CONFIRMED]`; multi-instance rate limiting `[OPEN]` OQ-004 |
+| NFR-SCAL-003 | Push throughput is bounded by the DB connection pool (one transaction per event). Target number of clubs/devices per installation is not defined. | `[OPEN]` OQ-003 |
+| NFR-SCAL-004 | Payload size limits per entity (e.g. plan ≤60 days × ≤200 entries; attendance ≤500; required-time rules ≤500; disciplines ≤500) bound document size. | `[CONFIRMED]` (`entities.ts`) |
+
+## 6.3 Availability and reliability (AVAIL / REL)
+
+| ID | Requirement | Status |
+|---|---|---|
+| NFR-AVAIL-001 | Core training functions shall remain usable during server outages (offline-first). | `[CONFIRMED]` |
+| NFR-AVAIL-002 | Service availability target, maintenance windows, RPO and RTO. | `[OPEN]` OQ-002 |
+| NFR-REL-001 | Synchronisation shall be idempotent and loss-free: each event applied at most once (atomic data write + ledger entry), retries return `applied`, no row lost/duplicated/misassigned under the load-test scenarios. | `[CONFIRMED]` (load test "retry storm", "pull while pushing") |
+| NFR-REL-002 | Concurrent updates of the same record shall not let an older version overwrite a newer one. **Currently violated under true concurrency** (conflict check without row lock: 3 736 of 3 750 concurrent edits reported `applied`). | `[CONFIRMED]` gap → RISK-001, IU-101 |
+| NFR-REL-003 | Missed background job runs shall be caught up after restarts; a crashed run is released after 1 h. | `[CONFIRMED]` |
+| NFR-REL-004 | `/health` shall expose `jobs: ok | stale | unknown`; 3 consecutive failures → `stale`. | `[CONFIRMED]` |
+| NFR-REL-005 | E-mail and push are best effort: failures are logged and never fail the triggering operation. | `[CONFIRMED]` |
+
+## 6.4 Security (SEC) — details in Ch. 12
+
+| ID | Requirement | Status |
+|---|---|---|
+| NFR-SEC-001 | Tenant isolation: no user shall read or write data of another club through any endpoint; every DB access for club data is scoped by `clubId` (incl. update/delete `where` and foreign-key references). | `[CONFIRMED]` (integration tests) |
+| NFR-SEC-002 | Authorization is a server-side whitelist per role and store; unknown roles/stores have no access. | `[CONFIRMED]` |
+| NFR-SEC-003 | Passwords: argon2id; privileged roles (admin, superadmin) ≥12 characters; passwords from a known-breach list rejected for all roles. | `[CONFIRMED]` |
+| NFR-SEC-004 | Tokens: RS256 JWT access tokens (default 15 min) held in memory only; opaque refresh tokens (30 days) stored hashed server-side, rotated on use with reuse detection. | `[CONFIRMED]` |
+| NFR-SEC-005 | MFA via TOTP (RFC 6238, 6 digits, 30 s, ±1 step), secrets AES-256-GCM encrypted, replay protection, lockout with exponential back-off. | `[CONFIRMED]` |
+| NFR-SEC-006 | Rate limiting: global 100 req/min/IP; endpoint-specific limits per Ch. 9.4. | `[CONFIRMED]` |
+| NFR-SEC-007 | HTTP hardening: restrictive CSP on API responses, `frame-ancestors 'none'`, X-Frame-Options DENY, CORS allowlist (no `*` in production), trusted proxy list for client IPs. | `[CONFIRMED]` |
+| NFR-SEC-008 | Supply chain: CI fails on high/critical vulnerabilities in production dependencies; GitHub Actions pinned by SHA. | `[CONFIRMED]` |
+| NFR-SEC-009 | Runtime DB role has DML rights only; migrations run with a separate role. | `[CONFIRMED]` (deployment guides, compose) |
+| NFR-SEC-010 | Security-relevant actions are audit-logged (BR-030). | `[CONFIRMED]` |
+
+## 6.5 Privacy (PRIV) — details in Ch. 12.6
+
+| ID | Requirement | Status |
+|---|---|---|
+| NFR-PRIV-001 | Data minimisation per role (athlete field allowlist, session/action item scoping, parent allowlist). | `[CONFIRMED]` |
+| NFR-PRIV-002 | Retention: soft-deleted accounts purged after 30 days (configurable); sync ledger 90 d; tombstones 180 d; audit log 365 d with pseudonymisation of purged actors. | `[CONFIRMED]` |
+| NFR-PRIV-003 | No cookies, no third-party trackers, no external CDNs; only `localStorage` (refresh token, settings) and IndexedDB. | `[CONFIRMED]` |
+| NFR-PRIV-004 | Exports for sharing (plans, library) carry no personal data. | `[CONFIRMED]` |
+| NFR-PRIV-005 | Parental consent for minors and data processing agreements with hosters are organisational duties outside the software. | `[ASSUMPTION]` AS-004 |
+
+## 6.6 Maintainability (MAINT)
+
+| ID | Requirement | Status |
+|---|---|---|
+| NFR-MAINT-001 | Shared contracts (Zod schemas, roles, module packages, conflict rules) live in `packages/shared-types` and `packages/sync-protocol` and are used by both API and (where applicable) web. | `[CONFIRMED]` |
+| NFR-MAINT-002 | Business logic depends on repository interfaces with in-memory doubles; unit tests run without a database. | `[CONFIRMED]` |
+| NFR-MAINT-003 | Recurring checks exist in exactly one place (central building blocks table in root README). | `[CONFIRMED]` |
+| NFR-MAINT-004 | CI: type check incl. tests/scripts, lint, unit tests, integration tests against PostgreSQL, smoke load test, build — on every push/PR. | `[CONFIRMED]` |
+| NFR-MAINT-005 | Schema changes only via committed Prisma migrations (`migrate deploy`); a unit test asserts every entity schema field exists in the Prisma model. | `[CONFIRMED]` |
+| NFR-MAINT-006 | Code comments explain current rules, not review history; CI blocks new review markers. | `[CONFIRMED]` (`scripts/check-review-markers.sh`); legacy markers remain (docs/todo.md) |
+
+## 6.7 Compatibility and portability (COMP / PORT)
+
+| ID | Requirement | Status |
+|---|---|---|
+| NFR-COMP-001 | Browser support: browsers with ES modules, IndexedDB, Service Worker; Web Push, Wake Lock optional (feature-detected). Exact browser/version matrix not defined. | `[CONFIRMED]` / matrix `[OPEN]` OQ-009 |
+| NFR-COMP-002 | Server: Node.js ≥22.9, PostgreSQL 16. | `[CONFIRMED]` |
+| NFR-COMP-003 | DSV7 and DSV8 file formats for competition definitions and results; Lenex `[DEFERRED]`. | `[CONFIRMED]` |
+| NFR-PORT-001 | Deployable on x86/ARM Linux VPS, Raspberry Pi, macOS, Docker Compose, GitHub Codespaces. | `[CONFIRMED]` (guides) |
+
+## 6.8 Usability and accessibility (USE / A11Y)
+
+| ID | Requirement | Status |
+|---|---|---|
+| NFR-USE-001 | UI in German and English, complete key parity (test-enforced). | `[CONFIRMED]` |
+| NFR-USE-002 | Responsive layout with side navigation on desktop and bottom navigation on mobile; pool-deck modes with enlarged buttons and hidden navigation. | `[CONFIRMED]` |
+| NFR-USE-003 | Connectivity status always visible; sync errors understandable (translated server messages). | `[CONFIRMED]` |
+| NFR-A11Y-001 | Interactive controls carry `aria-label`/`aria-pressed` where icon-only; document `lang` set. | `[CONFIRMED]` (partial, by inspection) |
+| NFR-A11Y-002 | Conformance target (e.g. WCAG 2.1 AA / BITV 2.0) and audit. | `[OPEN]` OQ-009 |

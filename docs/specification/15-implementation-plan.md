@@ -1,0 +1,201 @@
+# 15. Implementation Plan
+
+The product is implemented. This chapter therefore (1) maps the as-built
+system to epics so that changes can be located, (2) records the delivery
+history, (3) defines the remaining work as implementation units (IUs) ready
+for developers or AI coding agents, and (4) provides the agent context and
+prompt pattern.
+
+## 15.1 Delivery history (as built)
+
+| Phase | Content | Source | Status |
+|---|---|---|---|
+| 0 | Monorepo, shared packages, Fastify skeleton, CI | backend-plan §11 | done |
+| 1 | Auth: invitation-based registration, JWT, refresh rotation, superadmin | backend-plan | done |
+| 2 | Full Prisma data model, migrations, seed | backend-plan | done |
+| 3 | Generic sync API with conflict rules and tenant scoping | backend-plan | done |
+| 4 | Frontend wired to backend (login, sync, user management) | backend-plan | done |
+| + | Superadmin console, GDPR export/erasure, security hardening rounds | backend-plan §13–15 | done |
+| + | Club modules, comments, legal info, DSV7/8 import, multi-roles & referees, qualifications, push/announcements/parents, plan cycles/load/attendance, group trainers/audit log, TOTP MFA, manual required times, job scheduler | `docs/Plans/*` | done |
+| 5 | Load tests of sync API | backend-plan §12 | done (Dec 2026); findings open → IU-101, IU-103 |
+| 6 | Optional extensions (real-time sync etc.) | backend-plan | not started `[DEFERRED]` |
+
+## 15.2 Epic map (as built → code)
+
+| Epic | Capability | FRs | Main code paths |
+|---|---|---|---|
+| EP-01 | Access & account | FR-001..FR-017 | `apps/api/src/modules/auth`, `mfa`, `auth/*`, `mail/*`; `apps/web/js/modules/authScreens.js`, `profile.js`, `mfa.js`, `state.js`, `apiClient.js` |
+| EP-02 | Platform operation | FR-020..FR-025 | `modules/invitations`, `modules/jobs`; `apps/web/admin/*` |
+| EP-03 | Club administration | FR-030..FR-039 | `modules/invitations`, `auth`, `clubLegalInfo`, `auditLog`, `db/clubAdmins.ts`; `userManagement.js`, `clubForm.js`, `auditLog.js`, `info.js` |
+| EP-04 | Athletes & groups | FR-040..FR-043 | `athletes.js`, `athleteRequiredTimes.js`; sync stores |
+| EP-05 | Training planning | FR-050..FR-061 | `plans.js`, `setEditor.js`, `templates.js`, `sectionTemplates.js`, `catalog.js`, `planCycles.js`, `planLive.js`, `planPdfExport.js`, `planTransfer.js`, `libraryTransfer.js`, `comments.js`; `sync.comments.ts` |
+| EP-06 | Sessions & action items | FR-065..FR-068 | `sessions.js`, `actionItems.js`, `sync.athleteScope.ts` |
+| EP-07 | Competitions | FR-070..FR-081 | `competitions.js`, `competition*.js`, `requiredTime*.js`, `stopwatch.js`, `resultsImport/*`, `resultsImportUI.js` |
+| EP-08 | Performance & statistics | FR-085..FR-088 | `times.js`, `stats.js`, `attendanceStats.js`, `trainingLoad.js`, `attendanceOverview.js`, `dashboard.js`, `charts.js` |
+| EP-09 | Calendar | FR-090..FR-093 | `calendar.js`, `calendarEvents.js`, `calendarEntries.js`, `teamFilter.js` |
+| EP-10 | Communication & parents | FR-095..FR-099 | `announcements.js`, `push.js`, `parentView.js`; `modules/push`, `modules/parents`, `sync.announcementNotify.ts`, `push/*` |
+| EP-11 | Qualifications | FR-105..FR-109 | `modules/qualifications`, `jobs/notifyExpiringQualifications.ts`, `qualifications.js` |
+| EP-12 | Referees | FR-110..FR-113 | `modules/referees`, `kampfrichter.js`, `competitionReferees.js` |
+| EP-13 | Offline & sync | FR-120..FR-129 | `db.js`, `syncClient.js`, `syncQueue.js`, `sw.js`, `swUpdate.js`; `modules/sync/*`; `packages/sync-protocol` |
+| EP-14 | Privacy | FR-130..FR-135 | `auth.service.ts`, `profile.repository.ts`, `jobs/erasure.*`, `jobs/*Anonymization*`, `profile.js` |
+| EP-15 | Cross-cutting UI | FR-140..FR-145 | `i18n*`, `views.js`, `viewPicker.js`, `router.js`, `shell.js`, `demoMode.js`, `help/` |
+| EP-16 | Background jobs | FR-150, FR-151 | `jobs/scheduler/*` |
+
+## 15.3 Definition of Ready / Done
+
+**Ready:** objective, boundaries, completion criterion defined; all referenced
+IDs exist; no blocking `[OPEN]` item in scope; acceptance tests specified.
+
+**Done:**
+- Listed acceptance tests implemented and passing in CI; no regressions.
+- `npm run lint`, `npm test`, `cd apps/api && npm run typecheck`, and for DB
+  changes `npm run test:integration` pass.
+- Changes limited to declared modules (deviations justified in report).
+- Authorization changes include tests for denied cases.
+- Migrations committed; `CACHE_VERSION` bumped for shipped web changes.
+- This specification updated (affected chapters, Appendix A, Appendix C) and
+  German user docs (`docs/handbuch.md`) adjusted when behaviour changes.
+
+## 15.4 Backlog implementation units
+
+Ordered by risk. Dependencies: none of the IUs depend on each other unless
+stated; IU-112 can run in parallel with everything.
+
+| IU | Title | Prio | Status | Blocking OQ | Refs |
+|---|---|---|---|---|---|
+| IU-101 | Prevent lost updates in concurrent sync writes | Must | Ready | — | NFR-REL-002, RISK-001, TC-101 |
+| IU-102 | Keep ≥1 admin on account self-deletion | Must | Draft | OQ-006 | BR-013, Q-M04, TC-102 |
+| IU-103 | Initial pull not throttled for shared IPs / large clubs | Should | Draft | OQ-004 | RISK-002, TC-103 |
+| IU-104 | Remove legacy `User.role` column | Should | Ready | — | Ch. 7.11 |
+| IU-105 | Clean user references in groups/sessions on purge | Should | Ready | — | Ch. 8.6 |
+| IU-106 | Browser E2E smoke suite | Should | Ready | — | TC-104 |
+| IU-107 | Monitoring and alerting baseline | Should | Draft | OQ-002, OQ-013 | RISK-004 |
+| IU-108 | Remove remaining review markers from comments | Could | Ready | — | NFR-MAINT-006 |
+| IU-109 | Generate OpenAPI document from Zod schemas | Could | Draft | OQ-007 | Ch. 9.6 |
+| IU-110 | Validate remaining soft references on push | Should | Ready | — | Q-m07 |
+| IU-111 | Lenex result import parser | Could | Draft | OQ-001 | FR-080, `[DEFERRED]` |
+| IU-112 | Fix documentation drift | Should | Ready | — | Appendix D |
+| IU-113 | Course-aware PB detection | Could | Draft | OQ-011 | BR-024 |
+
+```mermaid
+flowchart LR
+  IU112[IU-112 docs drift] 
+  IU101[IU-101 lost update] --> IU106[IU-106 E2E]
+  IU110[IU-110 soft refs]
+  IU105[IU-105 purge refs] --> IU104[IU-104 drop User.role]
+  IU102[IU-102 last admin] -.OQ-006.-> X1(( ))
+  IU103[IU-103 pull rate] -.OQ-004.-> X2(( ))
+```
+
+### IU-101 Prevent lost updates in concurrent sync writes — Status: Ready · Spec v1.0 · EP-13
+
+| # | Field | Content |
+|---|---|---|
+| 1 | Objective | An update/delete event shall be applied only if, at commit time, the server row is not newer than the event's `clientUpdatedAt`; otherwise it yields `conflict` (LWW stores) or insert-as-new (`results`) exactly as BR-005/BR-006 define for the sequential case. |
+| 2 | Requirements | FR-124, NFR-REL-002, BR-005, BR-006 |
+| 3 | Architecture | Sync module; decision stays in `packages/sync-protocol` (`resolveConflict`); atomicity in the gateway transaction (`applyAndMarkProcessed`). ADR-007. |
+| 4 | Modules | modify `apps/api/src/modules/sync/sync.gateway.ts`, `sync.service.ts`, `sync.gateway.memory.ts`; tests in `apps/api/test/sync`, `test-integration/syncGateway.integration.test.ts`, `test-load/syncLoad.load.test.ts` |
+| 5 | Data | No schema change. Uses `updatedAt`. |
+| 6 | API | API-060 response contract unchanged. |
+| 7 | Rules | BR-005, BR-006, BR-008 |
+| 8 | Validation | Unchanged guard chain (Ch. 11.3). |
+| 9 | Errors | Lost race → `conflict` with current `serverVersion` (redacted for athletes), not `error`. |
+| 10 | Security | Row lookup inside the transaction must stay `clubId`-scoped. |
+| 11 | Behaviour | (1) In the transaction lock the target row (`SELECT … FOR UPDATE` by id + clubId) or use a conditional update on `updatedAt`. (2) Re-run `resolveConflict` against the locked row. (3) Apply or return conflict/insert-as-new. (4) Write ledger entry only when applied. |
+| 12 | Tests | TC-101 (new integration test with two concurrent transactions; extend load scenario "concurrent edits" to assert that the stored version equals the newest applied event); existing TC-011, TC-014, TC-018 stay green. |
+| 13 | Dependencies | none |
+| 14 | Boundaries | In: sync gateway/service. Out: client changes, new strategies. Must not change: wire schemas, guard order, ledger semantics for idempotent retries. |
+| | Completion criterion | CI green incl. integration + smoke load; new test fails on baseline and passes after the change; `full` load profile shows `applied` only for non-stale edits. |
+| | Fixed decisions | PostgreSQL row lock or conditional update; no optimistic version column; no change to `ConflictStrategy` set. |
+| | Developer discretion | Lock vs. conditional update; helper structure; in-memory gateway emulation approach. |
+| | Open items | none |
+
+### IU-105 Clean user references in groups/sessions on purge — Status: Ready · EP-14
+
+| # | Field | Content |
+|---|---|---|
+| 1 | Objective | When the purge job hard-deletes a user, remove the user ID from `Group.trainerIds` and `TrainingSession.coachIds` in that club and bump `updatedAt` so clients receive the change. |
+| 2 | Requirements | FR-133, NFR-PRIV-002 |
+| 3 | Architecture | Erasure repository (Prisma + memory), purge job; ADR-010 |
+| 4 | Modules | modify `apps/api/src/jobs/erasure.repository.ts`, `erasure.repository.memory.ts`, `purgeExpiredDeletions.ts` |
+| 5 | Data | ENT-Group.trainerIds, ENT-TrainingSession.coachIds; no migration |
+| 11 | Behaviour | Within the purge transaction for a user: `array_remove` (or equivalent) on both arrays for rows of the user's club; rows changed get new `updatedAt`. |
+| 12 | Tests | extend `test/jobs/purgeExpiredDeletions.test.ts` and `test-integration/profileErasure.integration.test.ts` |
+| 14 | Boundaries | Must not change: tombstone behaviour, order of purge steps for other entities. |
+| | Completion criterion | Tests prove IDs removed and pull delivers updated group/session; CI green. |
+| | Fixed decisions | Done inside existing purge job; no new job. |
+| | Developer discretion | SQL vs. Prisma array operations. |
+| | Open items | none |
+
+### IU-110 Validate remaining soft references on push — Status: Ready · EP-13
+
+| # | Field | Content |
+|---|---|---|
+| 1 | Objective | Reject sync events that reference athletes (session attendance), templates (plan cycles) or required-time sets (`manualRequirements.sourceSetId`) not existing in the requester's club. |
+| 2 | Requirements | NFR-SEC-001, FR-056, FR-065, FR-075 |
+| 4 | Modules | modify `apps/api/src/modules/sync/sync.foreignKeys.ts`; tests `test/sync/sync.service.test.ts` |
+| 9 | Errors | `foreign_entity` per event |
+| 11 | Behaviour | Add `nested` refs: `sessions.attendance[].athleteId → athletes`, `planCycles.weeks[].days[].templateId → templates`, `competitions.manualRequirements.sourceSetId → requiredTimeSets` (nullable). |
+| 14 | Boundaries | Consider existing data: soft-deleted referenced rows must not make historic sessions unpushable — **decision:** only active rows count, same as existing refs; behaviour for historic attendance of deleted athletes must be tested. Must not change: existing refs. |
+| | Completion criterion | New positive/negative tests pass; CI green. |
+| | Fixed decisions | Reuse `FOREIGN_KEY_REFS` mechanism. |
+| | Developer discretion | Extractor helpers. |
+| | Open items | none |
+
+### Compact IU definitions
+
+| IU | Objective | Modules | Completion criterion | Fixed decisions / notes |
+|---|---|---|---|---|
+| IU-102 | Apply the last-admin invariant (BR-013) to `DELETE /api/me` | `auth.service.ts`, `db/clubAdmins.ts`, `profile.js` | TC-102 passes; UI shows the 409 message | Behaviour depends on OQ-006 (block vs. allow with warning) |
+| IU-103 | Let devices complete initial pulls without hitting the global per-IP limit | `sync.route.ts`, `plugins/security.ts`, possibly client backoff | TC-103 passes with ≥10 devices behind one IP | Options per OQ-004: per-user key for sync routes, higher pull limit, or larger pages |
+| IU-104 | Drop `User.role`; read/write only `roles` | `schema.prisma` + migration, auth/invitation repos, scripts, seed | No reference to `.role` on users; migration applied in CI | Run after IU-105 only to avoid conflicting migrations in parallel branches |
+| IU-106 | Playwright suite for login, offline edit, reconnect, second device, role navigation | new `e2e/` workspace or `apps/web/test-e2e` | Runs in CI against Compose/stack with `--trace off` | Uses pre-installed Chromium; no new runtime deps |
+| IU-107 | Define health/uptime checks and alerts (job `stale`, 5xx rate, `auth.refreshTokenReuse`, backup failures) | ops docs, optional metrics endpoint | Documented runbook + alert rules | Tooling decided by OQ-002/OQ-013 |
+| IU-108 | Rewrite comments containing review references | repo-wide, no behaviour change | `check-review-markers.sh` against repo root clean | Comments only |
+| IU-109 | Produce OpenAPI 3.1 from Zod schemas and route table | `apps/api` build script | Generated file validates; CI check for drift | Depends on OQ-007 (publish or internal) |
+| IU-111 | Lenex parser feeding the existing import runner | `apps/web/js/resultsImport/lenexParser.js` | Parser tests with sample files; UI accepts `.lef/.lxf` | Deferred feature; confirm need (OQ-001) |
+| IU-112 | Align German docs with code (Appendix D, D-01..D-05) | `README.md`, `docs/Plans/backend-plan.md`, code comment in `sync.permissions.ts` | Each listed discrepancy resolved | Code is authoritative unless owner decides otherwise |
+| IU-113 | Compute PB per athlete, event **and course** and recompute flags on change | `swimTime.js`, callers, import runner | Unit tests for LCM vs SCM | Pending OQ-011 |
+
+## 15.5 Implementation prompt pattern
+
+```markdown
+# Task IU-xxx — <title>
+
+**Authoritative source:** docs/specification (spec version 1.0). If this prompt
+conflicts with the specification, the specification wins — report the conflict.
+
+**Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in
+15-implementation-plan.md; the FR/BR/API/ENT/TC IDs listed in the IU.
+
+**Scope:** only the modules listed in the IU. Do not modify anything under
+"Must not change".
+
+**Working method:** inspect existing code and follow its conventions; write the
+listed tests first; implement; run `npm run lint`, `npm test`,
+`cd apps/api && npm run typecheck` (and `npm run test:integration` for DB work).
+
+**Stop and ask instead of guessing** if an ID is missing or contradictory, an
+[OPEN] item affects the work, or the change needs files outside scope.
+
+**Done when:** the IU completion criterion holds.
+
+**Report:** files changed; tests added/results; deviations with reasons;
+spec ambiguities found; follow-up suggestions (not implemented).
+```
+
+## 15.6 Agent context (repository rules)
+
+A short context file for coding agents (e.g. `CLAUDE.md` / `AGENTS.md`) does
+not exist yet; recommended content `[PROPOSED]`:
+
+- Spec location and ID scheme (this folder).
+- Stack: Node ≥22.9, TypeScript, Fastify 5, Prisma 5/PostgreSQL 16, Zod 4;
+  web = vanilla JS ES modules, no build.
+- Commands: `npm install`; `npm test`; `npm run lint`;
+  `cd apps/api && npm run typecheck`; integration/load tests need an empty
+  PostgreSQL (`docker compose up -d postgres`, `npx prisma migrate deploy`).
+- Rules: Ch. 7.12 constraints 1–12; no secrets; no new runtime deps without
+  approval; no disabling tests; migrations only via Prisma; bump
+  `CACHE_VERSION`; i18n keys in both languages; comments in German, no review
+  references (project convention).

@@ -1,0 +1,105 @@
+# Appendix D — Quality Report
+
+Spec version 1.0 · 2026-12-09 · baseline commit 7b257a0 · reviewer: specification
+review against code, tests, migrations and `docs/` (checklist: completeness,
+consistency, unambiguity, testability, feasibility, security, operations, data,
+API, UI, error handling, implementation readiness).
+
+## D.1 Summary
+
+| Severity | Count | IDs |
+|---|---|---|
+| Critical | 0 | — |
+| Major | 5 | Q-M01 … Q-M05 |
+| Minor | 9 | Q-m01 … Q-m09 |
+| Improvement | 4 | Q-I01 … Q-I04 |
+
+**Verdict:** The as-built system is implementation-complete for its documented
+scope and the specification is usable as a baseline for change work by teams and
+AI coding agents. No Critical issue blocks use. The Major issues are operational
+and concurrency gaps, not missing features; IU-101 should be done before
+further sync-heavy features. The specification itself remains **Draft** until
+the owner ratifies it (AS-001).
+
+## D.2 Completed sections
+
+All chapters 1–17 and Appendices A–D exist. Every Must FR has acceptance
+criteria and at least one automated test (Appendix A); every endpoint maps to an
+FR and entities; every role-specific operation has an authorization rule
+(Ch. 12.3); every workflow defines failure behaviour (Ch. 5).
+
+## D.3 Findings
+
+### Major
+
+| ID | Finding | Evidence | Impact | Resolution |
+|---|---|---|---|---|
+| Q-M01 | Lost update: concurrent pushes to the same record are not serialised (no row lock / version check); last committed write may be based on stale state. | Load test, backend-plan §12; NFR-REL-002 | Silent data loss under concurrency (RISK-001) | IU-101 (Ready), TC-101 |
+| Q-M02 | Global rate limit 100/min/IP throttles initial pulls of large clubs and several devices behind one club Wi-Fi. | Load test; Ch. 9.4 rate-limit table | Slow/failed initial sync (RISK-002) | OQ-004 → IU-103 |
+| Q-M03 | Availability, RPO and RTO undefined; backups only on local disk, no restore test. | Ch. 13.5; NFR-AVAIL | Data loss on host failure (RISK-009) | OQ-002 → IU-107 |
+| Q-M04 | Last admin can delete own account; BR-013 / FR-033 invariant not enforced on self-deletion. | `auth.service.ts` `requestAccountDeletion` | Club without admin until superadmin re-invites (RISK-003) | OQ-006 → IU-102, TC-102 |
+| Q-M05 | No monitoring/alerting specification: job failures, backup failures, certificate expiry, error rates go unnoticed. | Ch. 13.5; no monitoring config in repo | Late detection of outages (RISK-004) | OQ-002, OQ-013 → IU-107 |
+
+### Minor
+
+| ID | Finding | Evidence | Resolution |
+|---|---|---|---|
+| Q-m01 | Documentation drift between German docs/code comments and code (D-01 … D-05, below). | D.4 | IU-112 |
+| Q-m02 | Athletes have store-level read access to `competitions`, `entries`, `requiredTimeSets` although no athlete screen uses them. | `sync.permissions.ts`; Ch. 12.3 | OQ-008 |
+| Q-m03 | PB detection ignores course (25 m / 50 m); a short-course time can count as PB for long course. | BR-024 | OQ-011 → IU-113 |
+| Q-m04 | LWW sensitive to client clock skew where client timestamps influence ordering. | ADR-007; RISK-005 | Monitor; server timestamps preferred |
+| Q-m05 | No OpenAPI / machine-readable API contract; Zod schemas are the only contract. | Ch. 9.6 | OQ-007 → IU-109 |
+| Q-m06 | Remaining review markers in code comments. | NFR-MAINT-006 | IU-108 |
+| Q-m07 | Some soft references are not validated on push (e.g. plan cycle, session/plan, required time set references). | Ch. 8.3 | IU-110 |
+| Q-m08 | Legacy `User.role` column still present beside role set. | Ch. 7.11 | IU-104 |
+| Q-m09 | `Group.trainerIds` / `TrainingSession.coachIds` not cleaned when an account is purged. | Ch. 8.6 | IU-105 |
+
+### Improvements
+
+| ID | Recommendation |
+|---|---|
+| Q-I01 | Add a browser E2E smoke suite (IU-106, TC-104). |
+| Q-I02 | Add `CLAUDE.md`/`AGENTS.md` with the binding constraints of Ch. 7.12 (Ch. 15.6). |
+| Q-I03 | Define performance targets for the reference workload (OQ-003). |
+| Q-I04 | Define accessibility target and browser matrix (OQ-009, TC-105). |
+
+## D.4 Conflicts (documentation drift)
+
+Code is treated as authoritative (AS-001) unless the owner decides otherwise.
+
+| ID | Document | States | Code / spec |
+|---|---|---|---|
+| D-01 | `README.md` | Rate limit for `/auth/register` 10/min | 20/min (Ch. 9.4) |
+| D-02 | `README.md` | Invitation preview `GET /api/invitations/:token` | `POST /api/invitations/preview` (API-030) |
+| D-03 | `docs/Plans/backend-plan.md` §16 | Plans `coachManaged`; admin may moderate comments | Plans trainer-only write; only trainer (and author) delete comments (ADR-013, ADR-014) |
+| D-04 | Code comment in `sync.permissions.ts` (`comments`) | Delete by trainer/admin | Delete by author or trainer |
+| D-05 | `docs/Plans/backend-plan.md` §12, §17 | Purge requires cron; legal notice per §5 TMG | In-process scheduler (ADR-010); §5 DDG |
+
+## D.5 Missing information
+
+Owner decisions are needed for OQ-001 … OQ-014 (Ch. 16.3). Information that
+cannot be derived from the repository: commercial model (OQ-010), legal
+assessment of health-related data (OQ-005), service levels (OQ-002), reference
+workload (OQ-003).
+
+## D.6 Unresolved decisions and implementation blockers
+
+| Blocks | Open item |
+|---|---|
+| IU-102 | OQ-006 |
+| IU-103 | OQ-004 |
+| IU-107 | OQ-002, OQ-013 |
+| IU-109 | OQ-007 |
+| IU-111 | OQ-001 |
+| IU-113 | OQ-011 |
+| Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
+
+Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112.
+
+## D.7 Recommendations
+
+1. Owner ratifies the baseline (→ v1.1) and answers blocking OQ-001/002/005.
+2. Implement IU-101 first (data integrity), then IU-102 after OQ-006.
+3. Define operations baseline (OQ-002/013) and implement IU-107 with off-site
+   backups.
+4. Run IU-112 in parallel to remove documentation drift.

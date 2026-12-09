@@ -1,0 +1,106 @@
+# 14. Testing and Quality Assurance
+
+## 14.1 Strategy
+
+| Level | Scope | Tooling | Runs |
+|---|---|---|---|
+| Contract / schema | Zod schemas, roles, module packages, required-time rules | Vitest (`packages/shared-types/test`) | `npm test`, CI |
+| Domain unit | Conflict strategies | Vitest (`packages/sync-protocol/test`) | CI |
+| API unit + HTTP | Services with in-memory repositories; routes via `app.inject` incl. guards, rate limits, error mapping | Vitest (`apps/api/test`) | CI |
+| API integration | Prisma repositories/gateways against PostgreSQL (tenant scoping, erasure, job leases, audit) | Vitest (`apps/api/test-integration`) | CI (Postgres service), opt-in locally |
+| Load | Sync push/pull under concurrency, correctness + latency report | Vitest harness spawning real API (`apps/api/test-load`) | CI profile `smoke`; `full` manual |
+| Frontend unit/DOM | Modules, state, db/outbox, sync client, parsers, i18n parity, SW precache, render guards | Vitest + jsdom + fake-indexeddb (`apps/web/test`) | CI |
+| Mail snapshots | Every e-mail template | Vitest snapshots | CI |
+| Static | Typecheck incl. tests/scripts; ESLint all workspaces | tsc, ESLint | CI |
+| Manual | Role-based exploratory tests in Codespaces with test accounts | `create-test-accounts.sh` | ad hoc |
+
+Baseline inventory (2026-12-09): 169 test files, **1 961 test cases**
+(api unit 927, api integration 92, web 672, shared-types 260,
+sync-protocol 10) plus the load scenarios.
+
+**Not present:** browser end-to-end tests against a running stack (e.g.
+Playwright), visual regression, automated accessibility checks, security
+scanning beyond `npm audit` → recommendations in 14.5.
+
+## 14.2 Entry/exit criteria
+
+- Every PR: CI pipeline green (Ch. 13.4); no new review markers; shipped web
+  changes bump `CACHE_VERSION`.
+- New synced field: entity-vs-Prisma consistency test green; permission tests
+  for new stores/rules including **denied** cases.
+- New tenant-scoped query: integration test proving foreign-club rows are
+  invisible/unmodifiable.
+
+## 14.3 Test case catalogue
+
+TCs are defined at suite level and reference the existing automated tests.
+Status: all exist and pass at baseline unless marked `[PROPOSED]`.
+
+| TC | Title | Level | Test file(s) | Covers |
+|---|---|---|---|---|
+| TC-001 | Invitation acceptance, register, login, refresh rotation & reuse, logout, profile | unit/HTTP | `apps/api/test/auth/auth.service.test.ts`, `auth.route.test.ts` | FR-001..FR-009 |
+| TC-002 | Auth repositories against PostgreSQL | integration | `test-integration/authRepository.integration.test.ts`, `authService.integration.test.ts` | FR-001..FR-006 |
+| TC-003 | Token signing/verification, purpose tokens, keys | unit | `test/auth/tokens.test.ts`, `tokenPurposes.test.ts`, `keys.test.ts` | FR-004, NFR-SEC-004 |
+| TC-004 | Password hashing, worker pool saturation, password policy | unit | `test/auth/password.test.ts`, `passwordHasherPool.test.ts`, `passwordPolicy.test.ts` | FR-017, BR-010 |
+| TC-005 | TOTP, secret box, MFA service, enforcement, lockout, operator reset, routes | unit/HTTP | `test/auth/totp.test.ts`, `secretBox.test.ts`, `test/mfa/*` | FR-010..FR-014, BR-012 |
+| TC-006 | MFA persistence | integration | `test-integration/mfa.integration.test.ts` | FR-010..FR-014 |
+| TC-007 | Clubs, invitations, authorization matrix, athlete invitation rules | unit/HTTP | `test/invitations/*` | FR-020..FR-025, FR-030, FR-031, BR-011, BR-014, BR-015 |
+| TC-008 | Invitation repository scoping | integration | `test-integration/invitationsRepository.integration.test.ts` | FR-030, NFR-SEC-001 |
+| TC-009 | Club legal info access and update | unit/HTTP | `test/clubLegalInfo/*` | FR-035 |
+| TC-010 | Audit log service, routes, pseudonymisation, purge | unit/HTTP/integration | `test/auditLog/*`, `test/jobs/auditLogPseudonymization.test.ts`, `purgeAuditLog.test.ts`, `test-integration/auditLog.integration.test.ts` | FR-036, FR-039, FR-134 |
+| TC-011 | Sync push guard chain, conflict handling, idempotency, athlete scoping, comments, announcements | unit | `test/sync/sync.service.test.ts` | FR-122..FR-125, FR-043, FR-061, FR-067, FR-077, BR-005..BR-009, BR-017..BR-019 |
+| TC-012 | Store permission matrix incl. packages | unit | `test/sync/sync.permissions.test.ts` | BR-003, BR-004, BR-016 |
+| TC-013 | Sync routes, guards, superadmin rejection | HTTP | `test/sync/sync.route.test.ts` | API-060, API-061 |
+| TC-014 | Sync gateway tenant scoping, pagination, tombstones | integration | `test-integration/syncGateway.integration.test.ts`, `syncBookkeeping.integration.test.ts` | NFR-SEC-001, FR-123, FR-125 |
+| TC-015 | Conflict strategies per store | unit | `packages/sync-protocol/test/conflictResolution.test.ts` | FR-124 |
+| TC-016 | Entity schemas valid/invalid payloads, registry completeness | contract | `packages/shared-types/test/entities.test.ts`, `syncEvent.test.ts` | Ch. 8 |
+| TC-017 | Entity schema ↔ Prisma model consistency | unit | `apps/api/test/db/entityRegistry.test.ts` | NFR-MAINT-005 |
+| TC-018 | Load: steady push, max batches, cold pull, pull while pushing, retry storm, concurrent edits | load | `apps/api/test-load/syncLoad.load.test.ts` | NFR-PERF-004, NFR-REL-001 |
+| TC-019 | Erasure request, export, purge, anonymisation | unit/integration | `test/profile/profile.repository.test.ts`, `test/jobs/purgeExpiredDeletions.test.ts`, `purgeSyncBookkeeping.test.ts`, `test-integration/profileErasure.integration.test.ts` | FR-131..FR-134 |
+| TC-020 | Scheduler: schedule, lease, run, CLI; job status route; health | unit/integration | `test/jobs/scheduler/*`, `test/jobs/jobs.route.test.ts`, `test/health.test.ts`, `test-integration/jobState.integration.test.ts` | FR-145, FR-150, FR-151, FR-023 |
+| TC-021 | Qualifications service/routes, reminder job | unit/HTTP | `test/qualifications/*`, `test/jobs/notifyExpiringQualifications.test.ts` | FR-105..FR-109 |
+| TC-022 | Referee assignments service/routes | unit/HTTP | `test/referees/*` | FR-110..FR-113 |
+| TC-023 | Parents service, allowlist, calendar, routes, overview queries | unit/HTTP/integration | `test/parents/*`, `test-integration/parentsOverview.integration.test.ts` | FR-098, FR-099, BR-025 |
+| TC-024 | Push routes, sending, announcement notification, session reminders | unit/HTTP | `test/push/*`, `test/sync/sync.announcementNotify.test.ts`, `test/jobs/notifyUpcomingSessions.test.ts` | FR-096, FR-097 |
+| TC-025 | Security plugins (headers, CORS), env validation, club module gating | unit | `test/plugins/security.test.ts`, `test/env.test.ts`, `test/plugins/clubModules.test.ts` | NFR-SEC-007, FR-142 |
+| TC-026 | Mail templates and security notices | snapshot | `test/mail/*` | FR-016 |
+| TC-027 | Seed data referential integrity; operator scripts | unit | `test/prisma/seedData.test.ts`, `test/scripts/*` | FR-015, FR-143 |
+| TC-028 | IndexedDB wrapper, outbox, club scoping | web unit | `apps/web/test/db.test.js` | FR-120, FR-121 |
+| TC-029 | Sync client push/pull loop, cursor, insert-as-new adoption, 429 handling | web unit | `apps/web/test/syncClient.test.js` | FR-122, FR-123, FR-127 |
+| TC-030 | Session state, restore, local store owner, module deprovisioning, shared-device wipe | web unit | `state*.test.js`, `h1.replay.test.js` | FR-005, FR-022, FR-129 |
+| TC-031 | API client token handling | web unit | `apiClient.test.js` | FR-004 |
+| TC-032 | Auth screens incl. MFA, forced setup, reset; consent version | web DOM | `authScreens.*.test.js`, `mfa.module.test.js`, `consentVersion.test.js` | FR-002..FR-013, FR-130 |
+| TC-033 | Router, shell, views, render guards | web DOM | `router.test.js`, `shell.*.test.js`, `views*.test.js`, `renderGuard.*.test.js` | FR-141, FR-142 |
+| TC-034 | Plans editor, set editor, cycles, live mode, transfer, library transfer | web DOM | `setEditor*.test.js`, `planCycles.test.js`, `planLive.test.js`, `planTransfer.test.js`, `libraryTransfer.test.js`, `plans.nextSessionDay.test.js`, `templates.module.test.js`, `duplicate.test.js` | FR-050..FR-060 |
+| TC-035 | Comments widget | web DOM | `comments.module.test.js` | FR-061 |
+| TC-036 | Sessions, attendance stats, training load, stats | web unit | `sessions.planLink.test.js`, `attendanceStats.test.js`, `trainingLoad.test.js`, `charts.test.js` | FR-065, FR-066, FR-086, FR-087 |
+| TC-037 | Competitions: deadlines, disciplines, required times, rules, suggestions, live mode, referees | web unit | `competition*.test.js`, `requiredTime*.test.js`, `liveLayout.test.js` | FR-070..FR-079, FR-081, BR-020, BR-021, BR-023 |
+| TC-038 | DSV parsers, matching, import runner, import UI, validation | web unit | `dsv7*.test.js`, `resultsImport*.test.js`, `importValidation.test.js`, `refdata.dsv7EventLabel.test.js` | FR-071, FR-080 |
+| TC-039 | Calendar and events | web DOM | `calendar.module.test.js`, `calendarEvents.test.js`, `teamFilter.lists.test.js` | FR-090..FR-093 |
+| TC-040 | Parent view, qualifications, referees, user management helpers, audit log UI, background jobs UI | web DOM | `parentView.test.js`, `qualifications.module.test.js`, `kampfrichter.module.test.js`, `referee.responses.test.js`, `athleteAccount.test.js`, `auditLog.*.test.js`, `backgroundJobs.module.test.js` | FR-099, FR-105..FR-112, FR-038, FR-036, FR-023 |
+| TC-041 | i18n parity and document language | web unit | `i18n*.test.js` | FR-140 |
+| TC-042 | Service worker precache and update flow | web unit | `sw.precache.test.js`, `swUpdate.test.js` | FR-128 |
+| TC-043 | Admin console login role check | web DOM | `admin.login.test.js`, `admin.roleCheck.test.js` | FR-024 |
+| TC-044 | Demo mode guards | web unit | `demoMode.moduleGuards.test.js` | FR-143 |
+| TC-045 | Swim time parsing/PB, dates, forms, modal, wake lock | web unit | `swimTime.test.js`, `dates.test.js`, `forms.test.js`, `modal.test.js`, `wakeLock.test.js` | BR-024, FR-057 |
+| TC-101 | Concurrent updates of the same record never let an older version win | integration/load | `[PROPOSED]` extend `syncLoad` "concurrent edits" to assert newest wins | NFR-REL-002, IU-101 |
+| TC-102 | Last admin cannot delete own account | unit/HTTP | `[PROPOSED]` | IU-102 |
+| TC-103 | Initial pull of >20 000 rows completes for devices sharing one IP | load | `[PROPOSED]` | IU-103 |
+| TC-104 | Browser E2E: login → offline edit → reconnect → data visible on second device | E2E | `[PROPOSED]` (Playwright) | US-039, IU-106 |
+| TC-105 | Accessibility smoke (axe) on main screens | E2E | `[PROPOSED]` | NFR-A11Y-002 |
+
+## 14.4 Requirements coverage
+
+Every Must FR is covered by at least one TC (Appendix A). Should/Could UI
+features (e.g. FR-058 print view, FR-093 create plan from calendar day,
+FR-144 help pages) are covered only indirectly or manually.
+
+## 14.5 Recommendations `[RECOMMENDATION]`
+
+1. Add a small browser E2E suite (TC-104) for the offline round trip and the
+   role-based navigation; it is the main uncovered integration seam
+   (IndexedDB ↔ SW ↔ API).
+2. Turn load test reporting into thresholds once NFR-PERF-005 targets are
+   agreed (OQ-003).
+3. Add an accessibility smoke check (TC-105) after deciding the target (OQ-009).
+4. Add a regression test for each Major finding before fixing it (TC-101..103).
