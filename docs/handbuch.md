@@ -258,6 +258,9 @@ und entfernen. Zyklen pflegen und anwenden nur Trainer:innen.
 - Umfang in Metern: aus dem verknüpften Plan berechnet oder von Hand
   eingetragen.
 - Athlet:innen sehen nur die Einheiten, an denen sie teilgenommen haben.
+- **CSV-Export** der Anwesenheit (Einheiten der gewählten Teams): eine Zeile
+  je Athlet:in und Einheit mit Datum, Gruppe, Name, anwesend und RPE, ohne
+  Notizen.
 
 ### 7.2 Handlungsfelder
 Dokumentierte Beobachtungen und Entwicklungsziele je Athlet:in:
@@ -324,6 +327,14 @@ Zeiten aus Training und Wettkampf erfassen (Athlet:in, Disziplin, Zeit, Datum,
 Bahnlänge, PB), filtern nach Athlet:in und Disziplin, Verlaufsdiagramm je
 Disziplin. Athlet:innen sehen ihre eigenen Zeiten.
 
+**CSV-Export** der angezeigten Auswahl für Excel/Google Sheets: eine Zeile je
+Ergebnis mit Datum, Name, Disziplin, Bahn, Zeit (auch in Sekunden), Bestzeit,
+Kontext, Wettkampf, Platz und Status. Format nach Spracheinstellung: Deutsch
+mit Semikolon und Dezimalkomma, Englisch mit Komma und Punkt; UTF-8 mit BOM,
+Datum als YYYY-MM-DD. Text, der mit `=`, `+`, `-` oder `@` beginnt, wird mit
+vorangestelltem Apostroph als reiner Text geschrieben, damit die
+Tabellenkalkulation ihn nicht als Formel ausführt.
+
 ### 9.2 Statistiken (Trainer:innen/Admins, inkl. RPE)
 - **Anwesenheit:** Quote je Gruppe, Trend über die Zeit, **Frühindikator** für
   Athlet:innen mit deutlich gesunkener Anwesenheit.
@@ -336,6 +347,9 @@ Disziplin. Athlet:innen sehen ihre eigenen Zeiten.
 Übersicht für die Vereinsverwaltung: Einheiten, Ø anwesende Athlet:innen,
 Anwesenheitsquote je Athlet:in und Trainer:innen im Einsatz — nach Gruppe und
 Zeitraum (4 Wochen, 12 Wochen, 12 Monate, gesamt). Ohne RPE und Notizen.
+Der **CSV-Export** enthält die Einheiten derselben Auswahl, eine Zeile je
+Athlet:in und Einheit (Datum, Gruppe, Name, anwesend), ebenfalls ohne RPE und
+Notizen.
 
 ## 10. Kommunikation: Ankündigungen, Push, Eltern-Zugang
 
@@ -494,7 +508,8 @@ Raspberry Pi, macOS oder GitHub Codespaces: siehe
 | Push bei neuen Kommentaren und neuen Startlisten | bewusst zurückgestellt (nur zeitgesteuerte Push-Auslöser umgesetzt) |
 | Normzeiten-Tracker | umgesetzt (Pflichtzeiten aus DSV-Dateien, von Hand und aus Normtabellen, Meldevorschläge, Übersicht je Athlet:in); offen: Ansicht für Athlet:innen selbst |
 | Kampfrichter-Einsatzplanung mit Vorschlägen | offen; manuelle Einteilung je Wettkampf ist umgesetzt |
-| Bestenlisten/Vereinsrekorde, CSV-/Excel-Export | als Nächstes geplant |
+| Bestenlisten/Vereinsrekorde | als Nächstes geplant |
+| CSV-Export | umgesetzt für Ergebnisse und Anwesenheiten; offen: weitere Daten (z. B. Bestenlisten, Startlisten) |
 | Vereins-Branding, Startlisten-Export, World-Aquatics-Punkte, Pacing-Analyse, Staffel-Aufstellung, Leistungstests, persönliche Ziele, Vorab-Abmeldung, Kalender-Abo (iCal), Echtzeit-Sync, Vereins-Backup, weitere Sprachen | Ideen, noch nicht terminiert — siehe [`future-features-brainstorm.md`](./future-features-brainstorm.md) |
 
 ## 16. Anhang: Umsetzungsstand der Pläne
