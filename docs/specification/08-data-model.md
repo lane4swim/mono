@@ -173,14 +173,14 @@ UI preferences. Access token is in memory only.
 
 | Entity | User-initiated delete | Erasure purge (account) | Automatic retention |
 |---|---|---|---|
-| Domain synced entities | Soft delete via sync (`delete` event) | Results, entries, action items and the athlete of the purged user hard-deleted (tombstones created); attendance entries removed from sessions | Soft-deleted rows are kept (no automatic purge of non-personal soft-deleted rows) `[OPEN]` OQ-014 |
+| Domain synced entities | Soft delete via sync (`delete` event) | Results, entries, action items and the athlete of the purged user hard-deleted (tombstones created); attendance entries removed from sessions | Today kept indefinitely. Decided: hard-deleted 180 days after `deletedAt`, with a tombstone created at purge time (OQ-014 → IU-118) |
 | Comment | Soft delete | Anonymised (`authorId=null`, `authorName="__deleted_account__"`) | — |
 | User | `DELETE /api/me` → soft delete | Hard delete after `purgeAfter` (cascade: tokens, recovery codes, qualifications, assignments, push subscriptions, parent links, deletion request) | 30 d grace |
-| Invitation | Revoke (`revokedAt`) | E-mail anonymised (`geloeschtes-konto@geloescht.invalid`) | Expired/used invitations kept `[OPEN]` OQ-014 |
+| Invitation | Revoke (`revokedAt`) | E-mail anonymised (`geloeschtes-konto@geloescht.invalid`) | Today kept. Decided: deleted 180 days after expiry, use or revocation (IU-118) |
 | AuditLogEntry | — | Actor/target labels and e-mail metadata pseudonymised (`__deleted_account__#…`) | Deleted after 365 d |
 | SyncedEvent | — | — | 90 d |
 | SyncTombstone | — | Created | 180 d |
-| RefreshToken, PasswordResetToken | Revoked/used | Deleted (cascade) | Expired tokens not purged `[OPEN]` OQ-014 |
+| RefreshToken, PasswordResetToken | Revoked/used | Deleted (cascade) | Today kept. Decided: deleted 180 days after expiry, use or revocation (IU-118) |
 | ActionItem.assignedTrainer, Invitation.invitedBy, RefereeAssignment.createdByAdmin, Announcement.author | — | `SetNull` | — |
 | Group.trainerIds, Session.coachIds | — | **Not cleaned** (dangling IDs) | IU-105 |
 

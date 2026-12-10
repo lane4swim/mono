@@ -33,7 +33,7 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-032 | BO-06 | US-011 | SCR-032 | API-041 | User | TC-001 | EP-03 |
 | FR-033 | BO-06 | US-011 | SCR-032 | API-042 | User | TC-001 | EP-03 |
 | FR-034 | BO-02 | US-031 | SCR-032 | API-034 | Club | TC-007 | EP-03 |
-| FR-035 | BO-05 | US-012 | SCR-032, SCR-006 | API-035, API-036 | Club | TC-009 | EP-03 |
+| FR-035 | BO-05 | US-012 | SCR-032, SCR-006 | API-035, API-036 | Club | TC-009, TC-110 | EP-03, IU-117 |
 | FR-036 | BO-06 | US-013 | SCR-033 | API-045 | AuditLogEntry | TC-010, TC-040 | EP-03 |
 | FR-037 | BO-04 | US-014 | SCR-032 | API-037 | Club | TC-005 | EP-03 |
 | FR-038 | BO-05 | US-015 | SCR-012, SCR-032 | sync athletes, API-038 | Athlete | TC-007, TC-040 | EP-03 |
@@ -71,11 +71,11 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-079 | BO-02 | US-030 | SCR-020a | sync results, actionItems | Result, ActionItem | TC-037 | EP-07 |
 | FR-080 | BO-02 | US-031 | SCR-020c | sync results, competitions | Result, Competition, Club | TC-038 | EP-07, IU-111 |
 | FR-081 | BO-06 | US-038 | SCR-020 | sync competitions, API-086 | Competition, RefereeAssignment | TC-037 | EP-07 |
-| FR-085 | BO-03 | US-032 | SCR-021 | sync results | Result | TC-045 | EP-08 |
+| FR-085 | BO-03 | US-032 | SCR-021 | sync results | Result | TC-045, TC-108 | EP-08, IU-116 |
 | FR-086 | BO-03 | US-033 | SCR-022 | — | TrainingSession, Result | TC-036 | EP-08 |
 | FR-087 | BO-03 | US-033, US-045 | SCR-023 | — | TrainingSession | TC-036, TC-046 | EP-08 |
 | FR-088 | BO-03 | US-033 | SCR-010 | — | several | TC-033 | EP-08 |
-| FR-089 | BO-03 | US-044 | SCR-021 | — (client-side) | Result, Athlete, Competition | TC-046 | EP-08 |
+| FR-089 | BO-03 | US-044 | SCR-021 | — (client-side) | Result, Athlete, Competition | TC-046, TC-108 | EP-08, IU-116 |
 | FR-090 | BO-01 | US-034 | SCR-011 | sync + API-070, API-080 | several | TC-039 | EP-09 |
 | FR-091 | BO-01 | US-034 | SCR-011 | sync calendarEntries | CalendarEntry | TC-039, TC-016 | EP-09 |
 | FR-092 | BO-01 | US-016, US-034 | SCR-011 | — | Group | TC-039 | EP-09 |
@@ -116,9 +116,11 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-143 | BO-07 | US-043 | SCR-060 | — | — | TC-044, TC-027 | EP-15 |
 | FR-144 | BO-03 | — | SCR-070 | — | — | manual | EP-15 |
 | FR-145 | BO-07 | US-009 | — | API-047 | ScheduledJobState | TC-020 | EP-15 |
-| FR-146 | BO-03 | US-044, US-045 | SCR-017, SCR-021, SCR-023 | — | — | TC-046 | EP-15 |
+| FR-146 | BO-03 | US-044, US-045 | SCR-017, SCR-021, SCR-023 | API-113 | AuditLogEntry | TC-046, TC-109 | EP-15, IU-117 |
 | FR-150 | BO-07 | US-009 | — | — | ScheduledJobState | TC-020 | EP-16, IU-107 |
 | FR-151 | BO-07 | — | — | CLI | ScheduledJobState | TC-020 | EP-16 |
+
+Retention rule BR-037 / NFR-PRIV-002 → TC-111 → IU-118. Availability targets NFR-AVAIL-002 → IU-119 (restore drill).
 
 ## Reverse checks
 

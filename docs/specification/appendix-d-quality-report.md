@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.6 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.7 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -11,7 +11,7 @@ API, UI, error handling, implementation readiness).
 |---|---|---|
 | Critical | 0 | — |
 | Major | 6 | Q-M01 … Q-M06 |
-| Minor | 11 | Q-m01 … Q-m11 |
+| Minor | 11 (10 open) | Q-m01 … Q-m11; Q-m02 closed (accepted) |
 | Improvement | 4 | Q-I01 … Q-I04 |
 
 **Verdict:** The as-built system is implementation-complete for its documented
@@ -36,7 +36,7 @@ FR and entities; every role-specific operation has an authorization rule
 |---|---|---|---|---|
 | Q-M01 | Lost update: concurrent pushes to the same record are not serialised (no row lock / version check); last committed write may be based on stale state. | Load test, backend-plan §12; NFR-REL-002 | Silent data loss under concurrency (RISK-001) | IU-101 (Ready), TC-101 |
 | Q-M02 | Global rate limit 100/min/IP throttles initial pulls of large clubs and several devices behind one club Wi-Fi. | Load test; Ch. 9.4 rate-limit table | Slow/failed initial sync (RISK-002) | OQ-004 → IU-103 |
-| Q-M03 | Availability, RPO and RTO undefined; backups only on local disk, no restore test. | Ch. 13.5; NFR-AVAIL | Data loss on host failure (RISK-009) | OQ-002 → IU-107 |
+| Q-M03 | No availability, RPO or RTO were defined; backups only on local disk, no restore test. Owner set internal targets on 2026-12-10 (RTO ≤ 24 h, availability > 95 %; AS-009, AS-010), but backups on the same host cannot meet the RTO after host loss. | Ch. 13.5; NFR-AVAIL-002 | Data loss and long outage on host failure (RISK-009) | IU-119 (off-site backups, restore test), IU-107; still open: RPO, off-site location (OQ-002) |
 | Q-M04 | Last admin can delete own account; BR-013 / FR-033 invariant not enforced on self-deletion. | `auth.service.ts` `requestAccountDeletion` | Club without admin until superadmin re-invites (RISK-003) | OQ-006 → IU-102, TC-102 |
 | Q-M05 | No monitoring/alerting specification: job failures, backup failures, certificate expiry, error rates go unnoticed. | Ch. 13.5; no monitoring config in repo | Late detection of outages (RISK-004) | OQ-002, OQ-013 → IU-107 |
 | Q-M06 | Account deletion needs no re-authentication: anyone using an open session (unattended or shared device, stolen access token) can trigger erasure; the account is unusable at once and purged after 30 days, with no self-service undo. Password and e-mail changes already require the current password. | `auth.route.ts` `DELETE /api/me`, `profile.js` (only a typed confirmation word) | Irreversible loss of account and athlete data | Decided: require current password, plus second factor if MFA is enabled (OQ-017) → IU-114, TC-106 |
@@ -46,7 +46,7 @@ FR and entities; every role-specific operation has an authorization rule
 | ID | Finding | Evidence | Resolution |
 |---|---|---|---|
 | Q-m01 | Documentation drift between German docs/code comments and code (D-01 … D-05, below). | D.4 | IU-112 |
-| Q-m02 | Athletes have store-level read access to `competitions`, `entries`, `requiredTimeSets` although no athlete screen uses them. | `sync.permissions.ts`; Ch. 12.3 | OQ-008 |
+| Q-m02 | Athletes have store-level read access to `competitions`, `entries`, `requiredTimeSets` although no athlete screen uses them. | `sync.permissions.ts`; Ch. 12.3 | Accepted by owner (OQ-008, 2026-12-10): an athlete view of required times may follow. Closed — no change. |
 | Q-m03 | PB detection ignores course (25 m / 50 m); a short-course time can count as PB for long course. | BR-024 | OQ-011 → IU-113 |
 | Q-m04 | LWW sensitive to client clock skew where client timestamps influence ordering. | ADR-007; RISK-005 | Monitor; server timestamps preferred |
 | Q-m05 | No OpenAPI / machine-readable API contract; Zod schemas are the only contract. | Ch. 9.6 | OQ-007 → IU-109 |
@@ -54,7 +54,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-m07 | Some soft references are not validated on push (e.g. plan cycle, session/plan, required time set references). | Ch. 8.3 | IU-110 |
 | Q-m08 | Legacy `User.role` column still present beside role set. | Ch. 7.11 | IU-104 |
 | Q-m09 | `Group.trainerIds` / `TrainingSession.coachIds` not cleaned when an account is purged. | Ch. 8.6 | IU-105 |
-| Q-m10 | Athletes see all club results in the times list (help text and handbook say "own times"), and since v1.1 can download them with names as CSV. The `results` store is not row-scoped on pull, so this is a data-minimisation question, not a UI bug only. | `times.js`; `sync.athleteScope.ts` (no `results` case); FR-085 | OQ-015 |
+| Q-m10 | Athletes see all club results in the times list (help text and handbook say "own times"), and since v1.1 can download them with names as CSV. The `results` store is not row-scoped on pull, so this is a data-minimisation question, not a UI bug only. | `times.js`; `sync.athleteScope.ts` (no `results` case); FR-085 | Decided: own results only (OQ-015) → IU-116, TC-108 |
 | Q-m11 | Account deletion discards unsynchronised local changes without warning (the client wipes IndexedDB after logout), unlike the normal logout, which syncs first and asks for confirmation. | `profile.js` vs `app.js` `handleLogoutClick` | Decided: announce and confirm (OQ-018) → IU-115, TC-107 |
 
 ### Improvements
@@ -92,12 +92,14 @@ workload (OQ-003).
 | IU-102 | OQ-006 |
 | IU-103 | OQ-004 |
 | IU-107 | OQ-002, OQ-013 |
+| IU-117 | OQ-019, OQ-020 |
+| IU-119 | OQ-002 (off-site location) |
 | IU-109 | OQ-007 |
 | IU-111 | OQ-001 |
 | IU-113 | OQ-011 |
 | Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
 
-Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-114, IU-115.
+Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-114, IU-115, IU-116, IU-118.
 
 ## D.7 Recommendations
 
@@ -125,3 +127,14 @@ The use-case review (UC-004) found Q-M06 and Q-m11. The owner decided both on
 2026-12-10 (OQ-017, OQ-018); the target behaviour is specified in FR-132 AC3/AC4,
 UC-004 and API-015 and planned as IU-114 and IU-115. Both findings stay open
 until implemented.
+
+## D.10 Owner decisions 2026-12-10 (v1.7)
+
+Decided: OQ-008 (keep athlete access; Q-m02 closed), OQ-014 (6-month retention
+→ IU-118), OQ-015 (athletes see own results only → IU-116), OQ-016 (audit CSV
+exports, privacy notice section → IU-117). OQ-002 partly decided: internal
+targets RTO ≤ 24 h and availability > 95 % recorded as AS-009/AS-010; Q-M03
+stays Major until off-site backups exist (IU-119). New questions raised by
+the decisions: OQ-019 (CSV export offline vs. audit) and OQ-020 (renewed
+consent after the privacy notice change). Finding counts are unchanged except
+that Q-m02 is closed; Q-m10 and Q-M03 stay open until implemented.

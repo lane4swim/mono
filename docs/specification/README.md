@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **System** | Lane 1 — training management for swimming clubs (offline-first PWA + Node.js backend) |
-| **Spec version** | 1.6 (as-built baseline + CSV export; decided changes to account deletion) |
+| **Spec version** | 1.7 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft — in review (reconstructed from the implementation; awaiting owner ratification, see AS-001) |
 | **Baseline** | Repository `lane4swim/mono`, commit `bec4d2f` (branch `main`, merge of PR #178); initial baseline v1.0 at `7b257a0` (PR #177) |
@@ -92,18 +92,20 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.6 — 2026-12-10
+PROJECT STATUS — Lane 1 — spec v1.7 — 2026-12-10
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.
 Chapters: 1 🟡 2 🟡 3 🟡 4 🟡 5 🟡 6 🟡 7 🟡 8 🟡 9 🟡 10 🟡 11 🟡 12 🟡 13 🟡 14 🟡 15 🟡 16 🟡 17 🟡
           (complete for as-built scope; pending owner ratification)
 Confirmed decisions: 14 ADRs (ADR-001 … ADR-014), all reconstructed from code/plans
-Open questions: 18, 2 decided (blocking for backlog IUs: OQ-001, OQ-002, OQ-005)
-Assumptions awaiting validation: 8 (key: AS-001 "as-built = as-intended")
+Open questions: 20 — 6 decided, OQ-002 partly decided, 13 open
+                (blocking for backlog IUs: OQ-001, OQ-002, OQ-005, OQ-019, OQ-020)
+Assumptions awaiting validation: 10 (key: AS-001 "as-built = as-intended";
+                AS-009/AS-010 RTO 24 h, availability > 95 %)
 Top risks: RISK-001 sync lost update under concurrency, RISK-002 rate limit on shared IP,
            RISK-004 no defined RPO/RTO / monitoring
-Quality: 0 Critical, 6 Major, 11 Minor findings (Appendix D)
+Quality: 0 Critical, 6 Major, 11 Minor findings, 1 Minor closed (Appendix D)
 Next step: owner reviews Ch. 16.3 open questions and Appendix D, ratifies the baseline
            (→ next minor version), then prioritises backlog IUs in Ch. 15.4.
 ```

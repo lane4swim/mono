@@ -89,11 +89,11 @@ Release versioning/tagging is not practised (`package.json` 0.1.0) → OQ-007.
 |---|---|
 | Health | `GET /health` (status, uptime, job health) |
 | Job monitoring | `/api/admin/jobs`, superadmin UI |
-| Backups | Daily `pg_dump` via cron to local disk (guides §12); off-site copy, encryption, restore tests not specified → OQ-002 |
+| Backups | Daily `pg_dump` via cron to local disk (guides §12). To meet the assumed RTO of 24 h (AS-009) also after host loss, an encrypted off-site copy and a regular restore test are needed (IU-119); location still open → OQ-002 |
 | Logs | PM2 logs; no central logging / retention policy → OQ-013 |
 | Monitoring & alerting | Not specified (no uptime checks, no alerting on `stale` jobs or auth anomalies) → RISK-004, IU-107 |
 | Scaling | Vertical; multiple instances possible (job lease) but rate limits and module cache per instance |
-| Disaster recovery | Restore DB from dump; clients re-sync; RPO/RTO undefined → OQ-002 |
+| Disaster recovery | Restore DB from dump; clients re-sync. Targets: RTO ≤ 24 h, availability ≥ 95 % (AS-009, AS-010, NFR-AVAIL-002); RPO ≤ 24 h proposed. Not achievable after host loss while backups stay on the same host (RISK-009) |
 | Updates of clients | Service Worker version bump; clients update on next start |
 
 ## 13.6 Operator commands (`apps/api`)

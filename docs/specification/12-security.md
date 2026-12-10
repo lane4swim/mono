@@ -61,7 +61,7 @@ R = may pull, W = may push. Superadmin, referee and parent have no sync access.
 | competitions | competitions | R W | R W | R |
 | entries | competitions | R W | R W | R |
 | requiredTimeSets | competitions | R W | R W | R |
-| results | times or competitions | R W | R W | R W (own only) |
+| results | times or competitions | R W | R W | R W (own only; decided: read also own only, IU-116) |
 | plans | plans | R | R W | R |
 | planCycles | plans | – | R W | R |
 | sessions | sessions | R | R W | R (own attendance only) |
@@ -137,8 +137,10 @@ access (FR-131), erasure (FR-132), rectification via profile/admin, consent
 standard format beyond JSON, objection workflow → OQ-005. CSV exports of
 results and attendance (FR-069, FR-087, FR-089) are staff/analysis tools, not
 an Art. 20 portability feature; they are generated in the browser from the
-local, already-authorised data set, are not audit-logged and leave the
-platform's erasure scope once downloaded (NFR-PRIV-006, OQ-016).
+local, already-authorised data set and leave the platform's erasure scope
+once downloaded (NFR-PRIV-006). Decided (OQ-016 → IU-117): each export is
+recorded in the audit log, and the privacy notice states that authorised club
+personnel may export times and attendance statistics.
 
 ## 12.7 Logging and audit
 

@@ -31,7 +31,7 @@ reference instead of an invented value.
 | ID | Requirement | Status |
 |---|---|---|
 | NFR-AVAIL-001 | Core training functions shall remain usable during server outages (offline-first). | `[CONFIRMED]` |
-| NFR-AVAIL-002 | Service availability target, maintenance windows, RPO and RTO. | `[OPEN]` OQ-002 |
+| NFR-AVAIL-002 | Service availability ≥ 95 % (measured per calendar month `[PROPOSED]`; ≈ 36 h downtime per month allowed) and recovery time objective (RTO) ≤ 24 h after an outage or host loss. No service level is promised to clubs; these are internal operating targets. Recovery point objective (RPO): ≤ 24 h `[PROPOSED]`, matching the daily backup. | `[ASSUMPTION]` AS-009, AS-010; RPO, staging and off-site backup location `[OPEN]` OQ-002 |
 | NFR-REL-001 | Synchronisation shall be idempotent and loss-free: each event applied at most once (atomic data write + ledger entry), retries return `applied`, no row lost/duplicated/misassigned under the load-test scenarios. | `[CONFIRMED]` (load test "retry storm", "pull while pushing") |
 | NFR-REL-002 | Concurrent updates of the same record shall not let an older version overwrite a newer one. **Currently violated under true concurrency** (conflict check without row lock: 3 736 of 3 750 concurrent edits reported `applied`). | `[CONFIRMED]` gap → RISK-001, IU-101 |
 | NFR-REL-003 | Missed background job runs shall be caught up after restarts; a crashed run is released after 1 h. | `[CONFIRMED]` |
@@ -58,12 +58,12 @@ reference instead of an invented value.
 
 | ID | Requirement | Status |
 |---|---|---|
-| NFR-PRIV-001 | Data minimisation per role (athlete field allowlist, session/action item scoping, parent allowlist). | `[CONFIRMED]` |
-| NFR-PRIV-002 | Retention: soft-deleted accounts purged after 30 days (configurable); sync ledger 90 d; tombstones 180 d; audit log 365 d with pseudonymisation of purged actors. | `[CONFIRMED]` |
+| NFR-PRIV-001 | Data minimisation per role (athlete field allowlist, session/action item scoping, parent allowlist). Decided addition: results scoped to the athlete's own (OQ-015 → IU-116). Accepted exception: athletes keep read access to `competitions`, `entries` and `requiredTimeSets` because an athlete view of required times may follow (OQ-008, decided). | `[CONFIRMED]`; results scoping decided, not yet implemented |
+| NFR-PRIV-002 | Retention: soft-deleted accounts purged after 30 days (configurable); sync ledger 90 d; tombstones 180 d; audit log 365 d with pseudonymisation of purged actors (kept longer for security accountability). Decided: soft-deleted non-personal domain rows, expired or used invitations and expired or revoked tokens are kept **at most 6 months (180 days)**, unless another requirement demands longer (OQ-014 → IU-118). | `[CONFIRMED]`; 6-month rule decided, not yet implemented |
 | NFR-PRIV-003 | No cookies, no third-party trackers, no external CDNs; only `localStorage` (refresh token, settings) and IndexedDB. | `[CONFIRMED]` |
 | NFR-PRIV-004 | Exports for sharing (plans, library) carry no personal data. | `[CONFIRMED]` |
 | NFR-PRIV-005 | Parental consent for minors and data processing agreements with hosters are organisational duties outside the software. | `[ASSUMPTION]` AS-004 |
-| NFR-PRIV-006 | CSV exports contain personal data (names, times, attendance, for trainers RPE) but never trainer or athlete notes; the admin attendance export omits RPE (BR-036). Exports are generated client-side and are **not** audit-logged; once downloaded, the file is outside the platform's retention and erasure controls (RISK-012, OQ-016). | `[CONFIRMED]` |
+| NFR-PRIV-006 | CSV exports contain personal data (names, times, attendance, for trainers RPE) but never trainer or athlete notes; the admin attendance export omits RPE (BR-036). Exports are generated client-side and are currently **not** audit-logged; once downloaded, the file is outside the platform's retention and erasure controls (RISK-012). Decided: exports are audit-logged and the privacy notice says that authorised club personnel may export times and attendance statistics (OQ-016 → IU-117). | `[CONFIRMED]`; audit and notice decided, not yet implemented |
 
 ## 6.6 Maintainability (MAINT)
 

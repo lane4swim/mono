@@ -93,6 +93,10 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-105 | Accessibility smoke (axe) on main screens | E2E | `[PROPOSED]` | NFR-A11Y-002 |
 | TC-106 | Account deletion requires the current password (missing → 400, wrong → 401) and, with MFA enabled, a valid TOTP or recovery code (missing → 400 `mfa_code_required`, wrong → 400 `invalid_mfa_code`); nothing is deleted on any failure; correct input → 200; without MFA no code is needed | unit/HTTP | `[PROPOSED]` | FR-132 AC3, IU-114 |
 | TC-107 | Account deletion with pending changes: sync attempted first; if changes remain, the dialog shows their number and deletion runs only after confirmation; cancel leaves account and data untouched | web DOM | `[PROPOSED]` | FR-132 AC4, IU-115 |
+| TC-108 | Athlete-scoped pull delivers only own results; staff and athlete+trainer accounts receive all; times view and CSV export of an athlete contain only own results; other athletes' results already on a device are removed after the update | unit/HTTP + web DOM | `[PROPOSED]` | FR-085, FR-089 AC4, IU-116 |
+| TC-109 | CSV export writes audit `export.csv` (kind, row count, actor) before download; failed audit call → no download, error shown | unit/HTTP + web DOM | `[PROPOSED]` | FR-146 AC2, IU-117 |
+| TC-110 | Privacy section contains the CSV export notice in both languages (i18n parity) | web unit | `[PROPOSED]` | FR-035, IU-117 |
+| TC-111 | Retention job: rows soft-deleted > 180 d, invitations and tokens expired/used/revoked > 180 d are deleted; younger ones kept; purged synced rows get tombstones and disappear on an offline device after its next pull | integration | `[PROPOSED]` | BR-037, IU-118 |
 
 ## 14.4 Requirements coverage
 
