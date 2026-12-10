@@ -31,7 +31,7 @@ Auth column: P = public, A = authenticated. Roles: any of the listed roles.
 | API-005 | `POST /auth/logout` | P (+refresh token) | `{refreshToken}` → 204 | — | FR-005 |
 | API-006 | `POST /auth/forgot-password` | P | `{email}` → 200 neutral message | 429 | FR-006 |
 | API-007 | `POST /auth/reset-password` | P (+reset token) | `{token, newPassword, code?, recoveryCode?}` → 200 | 410 `invalid_reset_token`, 400 `mfa_code_required`/`invalid_mfa_code`/policy | FR-006 |
-| API-008 | `POST /auth/mfa-setup` | P (+setupToken) | `{setupToken}` → 200 `{secret, otpauthUri}` | 401 `invalid_mfa_setup_token` | FR-013 |
+| API-008 | `POST /auth/mfa-setup` | P (+setupToken) | `{setupToken}` → 200 `{secret, otpauthUri, qrSvg}` | 401 `invalid_mfa_setup_token` | FR-013 |
 | API-009 | `POST /auth/mfa-setup/confirm` | P (+setupToken) | `{setupToken, code}` → 200 `{recoveryCodes, …tokens}` | 400 `invalid_mfa_code` | FR-013 |
 | API-010 | `GET /api/me` | A | → 200 `User` | 404 | FR-009 |
 | API-011 | `PATCH /api/me` | A | `UpdateMeRequest {name?, locale?}` → 200 `User` | 400 | FR-009 |

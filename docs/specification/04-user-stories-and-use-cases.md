@@ -135,19 +135,36 @@ FRs; selected stories carry additional Given/When/Then criteria below the table.
 
 ### UC-006 Forced MFA setup
 
-Superadmin (or admin of a club with MFA policy) without MFA logs in → server
-answers 401 `mfa_setup_required` with a setup token (15 min) → client shows
-QR code from `/auth/mfa-setup` → user confirms code via
-`/auth/mfa-setup/confirm` → receives recovery codes and a session. FRs: FR-013.
+| Field | Content |
+|---|---|
+| Actors | Superadmin, or admin of a club whose MFA policy is on (primary); backend; authenticator app |
+| Trigger | The user logs in with a correct password but has no MFA set up although it is mandatory for them |
+| Preconditions | MFA is mandatory for the user: superadmin with `MFA_ENFORCE` on, or admin of a club with the MFA policy (FR-037); `TOTP_ENCRYPTION_KEY` is configured |
+| Main flow | 1. `POST /auth/login` with correct credentials → 401 `mfa_setup_required` with a setup token (15 min). 2. Client calls `POST /auth/mfa-setup` with the setup token; server stores a pending encrypted secret and returns secret, `otpauth` URI and QR code. 3. User scans the QR code (or types the secret) into an authenticator app. 4. User enters the first code; client calls `POST /auth/mfa-setup/confirm`. 5. Server verifies the code, enables TOTP, generates 10 recovery codes, revokes all other sessions, writes audit `mfa.enabled` and sends a security notification e-mail. 6. Server returns the recovery codes and a fresh token pair; client shows the codes once and starts the session. |
+| Alternative flows | 2a/4a. Setup token expired or invalid → 401 `invalid_mfa_setup_token`; user logs in again. 2b. Server lacks TOTP configuration → 503 `mfa_not_configured`. 4b. Wrong code → 400 `invalid_mfa_code`; user retries with a new code. 4c. Confirm without a started setup → 409 `mfa_setup_not_started`. 4d. MFA was already enabled meanwhile (e.g. second device) → 409 `mfa_already_enabled`. |
+| Postconditions | TOTP enabled for the account; recovery codes stored as hashes; all previous sessions revoked; future logins follow UC-005 |
+| FRs | FR-013, FR-010, FR-037 |
 
 ### UC-007 Apply plan cycle
 
-Trainer selects cycle, start date (week start) and group → client generates
-one plan per cycle week with the templates' entries copied into the days →
-plans saved locally and synced. FRs: FR-056.
+| Field | Content |
+|---|---|
+| Actors | Trainer (primary) |
+| Trigger | Trainer chooses "apply" on a plan cycle |
+| Preconditions | Package `plans` enabled; the cycle exists with at least one week; the club has at least one group; templates referenced by the cycle are available locally |
+| Main flow | 1. Trainer opens the apply dialog of a cycle. 2. Trainer picks a start date (default today) and a target group. 3. Client normalises the start date to the Monday of its week. 4. Client builds one plan per cycle week (`weekStart` = start week + week offset): days Monday=0…Sunday=6, each day gets a copy of the assigned template's sets and pool length; name "<cycle> — <week label>"; status "aktiv". 5. Plans are written to IndexedDB and queued for sync (UC-002). 6. Toast shows the number of plans created; the plans list opens. |
+| Alternative flows | 1a. Club has no groups → error toast, dialog not opened. 2a. No group selected → validation message, nothing created. 4a. A template referenced by a day no longer exists → that day is created without sets. 5a. Offline → plans are created locally and synchronised later. |
+| Postconditions | New, independent plans exist (snapshots; later changes to cycle or templates do not affect them); existing plans for the same weeks are not changed or replaced |
+| FRs | FR-056, FR-050, FR-053 |
 
 ### UC-008 Staff a competition with referees
 
-Admin sets "referees required" on the competition → creates assignment
-requests for referees → referees receive push and confirm/decline → competition
-shows "n of m confirmed". FRs: FR-081, FR-111..FR-113.
+| Field | Content |
+|---|---|
+| Actors | Admin (primary), trainer (sets the required number), referee, push service |
+| Trigger | The club must provide referees for a competition (stated in the invitation to tender) |
+| Preconditions | Packages `competitions` and `kampfrichter` enabled; the competition belongs to the club; the members to be assigned are club members; the UI offers only members with the `referee` role (the server checks club membership, not the role) |
+| Main flow | 1. Trainer or admin enters "referees required" on the competition (synced field). 2. Admin opens the competition's referee section and creates an assignment for a member (`POST /api/users/:userId/referee-assignments`) with function, date and optional note. 3. Server checks that the competition belongs to the club, stores the assignment as `requested`, writes audit `refereeAssignment.created` and pushes a request to the referee. 4. Referee opens the request and confirms or declines with an optional note (`POST /api/me/referee-assignments/:id/response`). 5. Server stores the answer and pushes it to the admin who created the assignment. 6. The competition shows the staffing state ("2 of 3 confirmed") and how many referees are still missing. |
+| Alternative flows | 2a. Admin assigns themself (holding the referee role) → stored directly as `confirmed`, no push. 3a. Competition of another club → 400 `foreign_competition`. 3b. Push fails or the referee has no subscription → assignment is stored anyway; the referee sees it in "Referees". 4a. Referee later changes the answer (e.g. short-notice cancellation) → admin is notified again. 4b. Admin changes competition (name, place or link), date or function of the assignment → status resets to `requested` and a new request is pushed (BR-026). |
+| Postconditions | The competition's referee staffing is documented with the status of each assignment; all changes by admins are audit-logged |
+| FRs | FR-081, FR-111, FR-112, FR-113 |
