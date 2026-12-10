@@ -107,7 +107,7 @@ sequenceDiagram
   end
   loop every request
     W->>API: Bearer access token (15 min)
-    Note over W,API: refresh 10 s before expiry; reuse of old refresh token revokes all sessions
+    Note over W,API: Refresh 10 s before expiry. Reuse of an old refresh token revokes all sessions.
   end
 ```
 

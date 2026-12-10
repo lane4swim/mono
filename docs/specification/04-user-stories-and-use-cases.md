@@ -109,29 +109,37 @@ FRs; selected stories carry additional Given/When/Then criteria below the table.
 
 | Field | Content |
 |---|---|
-| Actors | Trainer/admin |
-| Preconditions | Packages `competitions` (or `times`) enabled; athletes carry national IDs for automatic matching |
-| Main flow | 1. Upload DSV7/DSV8 result list. 2. Parser extracts competition(s), clubs, athletes, results with splits and statuses. 3. Own club detected via club identity or chosen manually. 4. Unknown competitions mapped (assign / create / ignore). 5. Preview lists new, overwritten and skipped results. 6. On confirm, results are written locally (enqueued for sync), comments on overwritten results preserved. |
-| Alternative flows | 2a. Malformed file → error list, nothing written. 3a. Club not identifiable → manual selection. 5a. Athlete without matching ID → skipped and listed. |
-| FRs | FR-080, FR-034, FR-077 |
+| Actors | Trainer or admin (primary), backend |
+| Trigger | User chooses "import results" in the results section of a competition and selects a DSV7/DSV8 result list |
+| Preconditions | Package `competitions` enabled; the competition exists in the club; user is online (the import pulls first and pushes right after writing); athletes exist locally, ideally with national IDs |
+| Main flow | 1. Client reads and parses the file (competition data, clubs, athletes, results with splits, place and status). 2. Own club is detected from the club identity (FR-034). 3. If imported races do not match a known event, the user maps each one to an existing event, creates a new event or ignores it. 4. Client pulls the latest server state, then builds the import plan: athletes matched by national ID, otherwise by name (and birth year when names are ambiguous); one row per athlete and event (the best result if several), marked new or update (an update keeps the existing result's ID and creation date). 5. Preview lists new, updated and unmatched rows. 6. On confirm, rows are written one by one through the normal store (each with its own sync event), PB flags recomputed across all of the athlete's results, and the client pushes immediately. 7. Toast reports the numbers of new and updated results. |
+| Alternative flows | 1a. File unreadable or malformed → error toast with the parser message, nothing written. 1b. File contains no results → error toast. 2a. Own club not identifiable → user selects the club from the list in the file. 4a. Server state cannot be loaded (e.g. offline) → error toast, import stops. 5a. Athlete without a unique match → row listed as unmatched and skipped (no profile is created). 5b. Race mapped to "ignore" → its results are skipped. 6a. Writing fails → error toast; rows already written stay and sync normally. |
+| Postconditions | Results of the club's athletes are stored for the competition and synchronised; existing results for the same athlete, event and competition are updated, not duplicated; PB flags are current |
+| FRs | FR-080, FR-034, FR-077, FR-085 |
 
 ### UC-004 Delete own account
 
 | Field | Content |
 |---|---|
-| Actors | Any user; scheduler |
-| Main flow | 1. User confirms deletion in "My profile". 2. `DELETE /api/me` soft-deletes account and linked data, revokes sessions, creates deletion request with `purgeAfter`. 3. Client clears local cache only after success and logs out. 4. After `purgeAfter`, the daily job hard-deletes and anonymises (FR-133). |
-| Alternative flows | 2a. Server unreachable → nothing is deleted locally; error shown. 2b. Already requested → 409. |
+| Actors | Any logged-in user (primary), backend, scheduler |
+| Trigger | User chooses "delete account" in "My profile" |
+| Preconditions | User is logged in and online; no deletion request exists yet |
+| Main flow | 1. Dialog explains the consequences; user types the confirmation word ("LÖSCHEN"/"DELETE"). 2. Client calls `DELETE /api/me`. 3. Server soft-deletes the account and, for an account linked to an athlete profile, that profile (notes cleared), its results, start list entries and action items; creates a deletion request with `purgeAfter` = now + retention (default 30 days); revokes all sessions; writes audit `user.deletionRequested`. 4. Server returns `purgeAfter`; client shows the purge date, logs out and wipes the local database. 5. After `purgeAfter`, the daily purge job hard-deletes the data, anonymises the user's comments and pseudonymises audit entries (FR-133, FR-134). |
+| Alternative flows | 1a. Confirmation word wrong → error, nothing sent. 2a. Server unreachable or error → message shown, nothing deleted locally, user stays logged in. 3a. Deletion already requested → 409 `erasure_already_requested`. 3b. The user is the last admin of the club → deletion proceeds anyway; the club has no admin until a superadmin invites one (Q-M04, OQ-006). 4a. Unsynchronised local changes are discarded with the local wipe. |
+| Postconditions | Account can no longer log in; linked personal data is hidden immediately and removed after the retention period; local data on the device is erased |
 | FRs | FR-132, FR-133, FR-134 |
 
 ### UC-005 Log in with second factor
 
 | Field | Content |
 |---|---|
-| Actors | User with MFA |
-| Main flow | 1. `POST /auth/login` with correct password → MFA token (5 min). 2. User enters TOTP code or recovery code → `POST /auth/login/mfa`. 3. Server verifies (step window ±1, replay protection) and issues tokens. |
-| Alternative flows | 2a. Wrong code: retry up to 5 per challenge; 10 failures in 15 min lock MFA for the account (423) with escalating duration. 1a. MFA mandatory but not set up → forced setup flow (UC-006). |
-| FRs | FR-011, FR-013 |
+| Actors | User with MFA enabled (primary), backend, authenticator app |
+| Trigger | User submits e-mail and password on the login screen |
+| Preconditions | Account active with TOTP enabled; MFA not locked |
+| Main flow | 1. `POST /auth/login` with correct credentials → MFA token (5 min) instead of a session. 2. Client shows the code step; user enters the 6-digit TOTP code or a recovery code. 3. Client calls `POST /auth/login/mfa`. 4. Server checks the MFA token, verifies the code (±1 time step, a code is not accepted twice) and resets the failure counter. 5. Server issues an access and refresh token; client starts the session and pulls data. |
+| Alternative flows | 1a. MFA mandatory but not set up → UC-006. 1b. Wrong password → 401 `invalid_credentials` (UC ends). 4a. Wrong code → 400 `invalid_mfa_code`, audit `auth.mfaFailed`; retry with the same MFA token, up to 5 attempts per token, then 401 `invalid_mfa_token` and a new login is needed. 4b. 10 failures within 15 min → 423 `mfa_locked` for 15 min, doubling up to 24 h, audit `auth.mfaLocked`; no code is checked during the lock. 4c. MFA token expired or already used → 401 `invalid_mfa_token`. 4d. Recovery code used → code consumed, audit `auth.recoveryCodeUsed` and a security e-mail to the user. |
+| Postconditions | User logged in with a fresh token pair, or no session after a failure |
+| FRs | FR-011, FR-012, FR-013 |
 
 ### UC-006 Forced MFA setup
 
