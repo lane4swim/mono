@@ -80,7 +80,7 @@ stated; IU-112 can run in parallel with everything.
 | IU-114 | Require current password (and second factor if MFA is on) for account deletion | Must | Ready | — | FR-132 AC3, Q-M06, OQ-017, TC-106 |
 | IU-115 | Warn and confirm before deletion discards unsynced changes | Should | Ready | — | FR-132 AC4, Q-m11, OQ-018, TC-107 |
 | IU-116 | Athletes see only their own results | Must | Ready | — | FR-085, FR-089, BR-017, OQ-015, Q-m10, TC-108 |
-| IU-117 | Audit CSV exports and extend the privacy notice | Should | Draft | OQ-019, OQ-020 | FR-146 AC2, FR-035, OQ-016, RISK-012, TC-109, TC-110 |
+| IU-117 | Audit CSV exports and extend the privacy notice | Should | Ready | — | FR-146 AC2, FR-035 AC3/AC4, API-113, OQ-016, OQ-019, OQ-020, RISK-012, TC-109, TC-110 |
 | IU-118 | Enforce 6-month retention for soft-deleted rows, invitations and tokens | Should | Ready | — | NFR-PRIV-002, BR-037, OQ-014, TC-111 |
 | IU-119 | Off-site encrypted backups and restore test | Must | Draft | OQ-002 (location) | NFR-AVAIL-002, AS-009, RISK-009, Q-M03 |
 
@@ -166,7 +166,7 @@ flowchart LR
 | IU-114 | `DELETE /api/me` verifies `currentPassword`, then the second factor if MFA is enabled, before soft delete; profile dialog adds a password field and, for MFA users, a code field (TOTP or recovery code) and shows errors inline | `packages/shared-types` (request schema), `auth.route.ts`, `auth.service.ts`, `apiClient.js`, `profile.js`, i18n | TC-106 passes; existing erasure tests (TC-019) green; audit `user.deletionRequested` unchanged | Password check as API-012; second factor checked exactly like MFA disable (`requireOwnSecondFactor` in `mfa.service.ts`, request schema with `atMostOneSecondFactor`); password before code; a used recovery code is consumed; combine with IU-102 if done together |
 | IU-115 | Before `DELETE /api/me`, run sync if changes are pending; if `pendingSyncCount() > 0` afterwards, show count and require explicit confirmation | `profile.js`, i18n (reuse wording of `topbar.logoutPendingSync*`) | TC-107 passes | Reuse the logout pattern in `app.js` `handleLogoutClick`; confirmation is part of the same dialog flow, before the server call |
 | IU-116 | Add a `results` case to `scopeChangeForAthlete` (own `athleteId` only, tombstones unchanged); times view hides the athlete filter for athlete-scoped users; one-time client cleanup removes other athletes' results already stored on athlete devices (e.g. clear the `results` store and its cursor once after the update) | `sync.athleteScope.ts`, `times.js`, `db.js`/`syncClient.js`, `sw.js` (`CACHE_VERSION`) | TC-108 passes; TC-011, TC-015 green | Scoping only for accounts with `athlete` and without staff role (BR-017); writes stay own-only; no change for trainers/admins |
-| IU-117 | New endpoint API-113 writing audit `export.csv`; `downloadCsv` calls it first and downloads only on success; new privacy paragraph in `legal.*` i18n texts (DE/EN) | `auditLog` module, new route, shared-types schema, `csv.js`, `i18n/*`, `info.js` | TC-109, TC-110 pass; audit log UI shows the new action | Offline behaviour (block vs. queue) per OQ-019; whether the notice change needs renewed consent per OQ-020 (FR-130) |
+| IU-117 | New endpoint API-113 (audit `export.csv`); `downloadCsv` receives kind and filter, calls API-113 first and downloads only on success; export buttons disabled while offline; approved privacy paragraph in `legal.*` (DE/EN); `PRIVACY_NOTICE_VERSION` and a one-time update notice with link to "Legal & privacy"; audit log UI label for the new action | `auditLog` module + new route, shared-types schema, `csv.js`, `times.js`, `sessions.js`, `attendanceOverview.js`, `i18n/*`, `info.js`, `app.js` (notice), `sw.js` | TC-109, TC-110 pass; TC-046 green | No offline queue; all roles audited; filter stored as IDs/dates only; consent version unchanged (FR-130) |
 | IU-118 | Extend the daily purge job: hard-delete rows with `deletedAt` older than 180 d (creating a tombstone with the purge time), invitations and refresh/password-reset tokens expired, used or revoked more than 180 d ago; configurable via env with 180 d as maximum default | `jobs/*`, `jobDefinitions.ts`, `env.ts`, repositories | TC-111 passes; job health stays `ok` | Retention limit 180 d (owner decision); audit log keeps 365 d; tombstones keep their own 180 d after creation |
 | IU-119 | Encrypted daily backup copied off the host; documented and tested restore within 24 h | ops scripts, `docs/deployment/*` | Restore drill on a fresh host completes within 24 h and is documented | Off-site target per OQ-002; RTO 24 h (AS-009) |
 
@@ -175,7 +175,7 @@ flowchart LR
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.8). If this prompt
+**Authoritative source:** docs/specification (spec version 1.9). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in

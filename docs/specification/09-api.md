@@ -115,7 +115,7 @@ Auth column: P = public, A = authenticated. Roles: any of the listed roles.
 | API-110 | `GET /api/push/public-key` | trainer, admin, athlete, parent, referee | → `{publicKey | null}` | FR-096 |
 | API-111 | `POST /api/push/subscriptions` | same | `{endpoint, keys{p256dh, auth}}` → 204 (upsert) | FR-096 |
 | API-112 | `DELETE /api/push/subscriptions` | same | `{endpoint}` → 204 | FR-096 |
-| API-113 | `POST /api/audit/csv-exports` `[PROPOSED]` | trainer, admin, athlete | `{kind: results\|attendance, rowCount}` → 204; writes audit `export.csv` | 400, 401 | FR-146 AC2, IU-117 |
+| API-113 | `POST /api/audit/csv-exports` (decided, IU-117) | trainer, admin, athlete (requires the module of the exported data: `times`/`competitions` for results, `sessions` for attendance) | `{kind: results\|attendance, rowCount: int 0…100000, filter: {teamIds?: uuid[], groupId?: uuid, from?: date, athleteId?: uuid, event?: string}}` (strict) → 204; writes audit `export.csv` with these fields as metadata | 400 `validation_failed`, 401, 403 (module disabled) | FR-146 AC2, IU-117 |
 
 Not exposed as HTTP: club creation of the first superadmin, MFA reset of
 superadmins, job execution, seeding — these are CLI scripts in `apps/api/scripts`

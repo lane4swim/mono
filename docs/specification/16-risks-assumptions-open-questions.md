@@ -23,7 +23,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.8) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.9) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
@@ -56,8 +56,8 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | OQ-016 | Should CSV exports be audit-logged, and should the privacy notice mention them? **Decided 2026-12-10 (owner): record every export in the audit log; the privacy notice gets a section stating that times and attendance statistics may be exported by authorised club personnel.** | GDPR accountability, RISK-012 | IU-117 |
 | OQ-017 | Should account deletion require re-authentication? **Decided 2026-12-10 (owner): yes — current password, plus a TOTP or recovery code when MFA is enabled.** | Irreversible action reachable from any open session | IU-114 |
 | OQ-018 | Should users be warned before account deletion discards unsynced local changes? **Decided 2026-12-10 (owner): announce the loss and require confirmation.** | Silent data loss | IU-115 |
-| OQ-019 | CSV exports are built in the browser and work offline, but an audit entry needs the server. Should export require a connection (proposed: audit call first, no file if it fails), or should exports offline be allowed and the audit entry sent later? | Completeness of the audit trail vs. offline use | IU-117 |
-| OQ-020 | Does adding the CSV export section to the privacy notice require renewed consent (new consent version, FR-130, BR-031), or is informing users enough? | Legal; every user would have to consent again | IU-117 |
+| OQ-019 | CSV export offline vs. audit? **Decided 2026-12-10 (owner): export requires a connection; audit entry first, no file if it fails; all roles audited, including the filter used.** | Completeness of the audit trail | IU-117 |
+| OQ-020 | Renewed consent after the privacy notice change? **Decided 2026-12-10 (owner): no renewed consent; one-time update notice with link; wording approved (FR-035 AC3).** Legal confirmation advisable. | Legal | IU-117 |
 
 ## 16.4 Deferred decisions
 

@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.8 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.9 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -91,14 +91,13 @@ workload (OQ-003).
 |---|---|
 | IU-103 | OQ-004 |
 | IU-107 | OQ-002, OQ-013 |
-| IU-117 | OQ-019, OQ-020 |
 | IU-119 | OQ-002 (off-site location) |
 | IU-109 | OQ-007 |
 | IU-111 | OQ-001 |
 | IU-113 | OQ-011 |
 | Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
 
-Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-102, IU-114, IU-115, IU-116, IU-118.
+Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-102, IU-114, IU-115, IU-116, IU-117, IU-118.
 
 ## D.7 Recommendations
 

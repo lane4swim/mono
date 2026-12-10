@@ -63,7 +63,7 @@ reference instead of an invented value.
 | NFR-PRIV-003 | No cookies, no third-party trackers, no external CDNs; only `localStorage` (refresh token, settings) and IndexedDB. | `[CONFIRMED]` |
 | NFR-PRIV-004 | Exports for sharing (plans, library) carry no personal data. | `[CONFIRMED]` |
 | NFR-PRIV-005 | Parental consent for minors and data processing agreements with hosters are organisational duties outside the software. | `[ASSUMPTION]` AS-004 |
-| NFR-PRIV-006 | CSV exports contain personal data (names, times, attendance, for trainers RPE) but never trainer or athlete notes; the admin attendance export omits RPE (BR-036). Exports are generated client-side and are currently **not** audit-logged; once downloaded, the file is outside the platform's retention and erasure controls (RISK-012). Decided: exports are audit-logged and the privacy notice says that authorised club personnel may export times and attendance statistics (OQ-016 → IU-117). | `[CONFIRMED]`; audit and notice decided, not yet implemented |
+| NFR-PRIV-006 | CSV exports contain personal data (names, times, attendance, for trainers RPE) but never trainer or athlete notes; the admin attendance export omits RPE (BR-036). Exports are generated client-side; once downloaded, the file is outside the platform's retention and erasure controls (RISK-012). Decided: every export is audit-logged before download (online only), and the privacy notice states that authorised club personnel may export times and attendance statistics; users are informed once, no renewed consent (OQ-016, OQ-019, OQ-020 → IU-117). | `[CONFIRMED]`; audit and notice decided, not yet implemented |
 
 ## 6.6 Maintainability (MAINT)
 
