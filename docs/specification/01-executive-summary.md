@@ -97,10 +97,11 @@ SLA towards clubs) are not documented in the repository → OQ-010.
 
 The system is functionally complete for its documented scope; 1 973 automated
 test cases exist across workspaces (Ch. 14). The quality review (Appendix D)
-found **no Critical** issues, **5 Major** issues (mainly: lost-update risk in
+found **no Critical** issues, **6 Major** issues (mainly: lost-update risk in
 concurrent sync writes, rate limiting during initial pull from shared IPs,
 undefined availability/recovery targets, missing monitoring/alerting
-specification, and a missing last-admin check on account self-deletion), and
-ten Minor ones (including documentation drift between older docs and code and
+specification, a missing last-admin check on account self-deletion, and account
+deletion without password re-entry — the latter now decided for change), and
+eleven Minor ones (including documentation drift between older docs and code and
 club-wide result visibility for athletes, now also exportable as CSV). The recommended next step is owner ratification of the
 baseline and decisions on the open questions in Ch. 16.3.

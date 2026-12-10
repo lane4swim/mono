@@ -77,6 +77,8 @@ stated; IU-112 can run in parallel with everything.
 | IU-111 | Lenex result import parser | Could | Draft | OQ-001 | FR-080, `[DEFERRED]` |
 | IU-112 | Fix documentation drift | Should | Ready | — | Appendix D |
 | IU-113 | Course-aware PB detection | Could | Draft | OQ-011 | BR-024 |
+| IU-114 | Require current password for account deletion | Must | Ready | — | FR-132 AC3, Q-M06, OQ-017, TC-106 |
+| IU-115 | Warn and confirm before deletion discards unsynced changes | Should | Ready | — | FR-132 AC4, Q-m11, OQ-018, TC-107 |
 
 ```mermaid
 flowchart LR
@@ -157,13 +159,15 @@ flowchart LR
 | IU-111 | Lenex parser feeding the existing import runner | `apps/web/js/resultsImport/lenexParser.js` | Parser tests with sample files; UI accepts `.lef/.lxf` | Deferred feature; confirm need (OQ-001) |
 | IU-112 | Align German docs with code (Appendix D, D-01..D-05) | `README.md`, `docs/Plans/backend-plan.md`, code comment in `sync.permissions.ts` | Each listed discrepancy resolved | Code is authoritative unless owner decides otherwise |
 | IU-113 | Compute PB per athlete, event **and course** and recompute flags on change | `swimTime.js`, callers, import runner | Unit tests for LCM vs SCM | Pending OQ-011 |
+| IU-114 | `DELETE /api/me` verifies `currentPassword` before soft delete; profile dialog adds a password field and shows 401 inline | `packages/shared-types` (request schema), `auth.route.ts`, `auth.service.ts`, `apiClient.js`, `profile.js`, i18n | TC-106 passes; existing erasure tests (TC-019) green; audit `user.deletionRequested` unchanged | Same verification and error code as API-012 (`invalid_current_password`); no MFA code required (not decided); combine with IU-102 if done together |
+| IU-115 | Before `DELETE /api/me`, run sync if changes are pending; if `pendingSyncCount() > 0` afterwards, show count and require explicit confirmation | `profile.js`, i18n (reuse wording of `topbar.logoutPendingSync*`) | TC-107 passes | Reuse the logout pattern in `app.js` `handleLogoutClick`; confirmation is part of the same dialog flow, before the server call |
 
 ## 15.5 Implementation prompt pattern
 
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.3). If this prompt
+**Authoritative source:** docs/specification (spec version 1.4). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in

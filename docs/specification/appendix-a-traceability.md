@@ -106,7 +106,7 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-129 | BO-05 | US-041 | — | — | IndexedDB meta | TC-030 | EP-13 |
 | FR-130 | BO-05 | US-001 | SCR-002 | API-001 | User | TC-032 | EP-14 |
 | FR-131 | BO-05 | US-040 | SCR-005 | API-014 | many | TC-019 | EP-14 |
-| FR-132 | BO-05 | US-040 | SCR-005 | API-015 | User, DataDeletionRequest | TC-019 | EP-14, IU-102 |
+| FR-132 | BO-05 | US-040 | SCR-005 | API-015 | User, DataDeletionRequest | TC-019, TC-106, TC-107 | EP-14, IU-102, IU-114, IU-115 |
 | FR-133 | BO-05 | US-040 | — | (job) | many, SyncTombstone | TC-019 | EP-14, IU-105 |
 | FR-134 | BO-05 | US-040 | — | (job) | AuditLogEntry, SyncedEvent, SyncTombstone | TC-010, TC-019 | EP-14 |
 | FR-135 | BO-05 | US-022 | SCR-013..016 | — | — | TC-034 | EP-14 |

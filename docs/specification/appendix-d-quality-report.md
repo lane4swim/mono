@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.1 · 2026-12-09 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.4 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -10,8 +10,8 @@ API, UI, error handling, implementation readiness).
 | Severity | Count | IDs |
 |---|---|---|
 | Critical | 0 | — |
-| Major | 5 | Q-M01 … Q-M05 |
-| Minor | 10 | Q-m01 … Q-m10 |
+| Major | 6 | Q-M01 … Q-M06 |
+| Minor | 11 | Q-m01 … Q-m11 |
 | Improvement | 4 | Q-I01 … Q-I04 |
 
 **Verdict:** The as-built system is implementation-complete for its documented
@@ -39,6 +39,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-M03 | Availability, RPO and RTO undefined; backups only on local disk, no restore test. | Ch. 13.5; NFR-AVAIL | Data loss on host failure (RISK-009) | OQ-002 → IU-107 |
 | Q-M04 | Last admin can delete own account; BR-013 / FR-033 invariant not enforced on self-deletion. | `auth.service.ts` `requestAccountDeletion` | Club without admin until superadmin re-invites (RISK-003) | OQ-006 → IU-102, TC-102 |
 | Q-M05 | No monitoring/alerting specification: job failures, backup failures, certificate expiry, error rates go unnoticed. | Ch. 13.5; no monitoring config in repo | Late detection of outages (RISK-004) | OQ-002, OQ-013 → IU-107 |
+| Q-M06 | Account deletion needs no re-authentication: anyone using an open session (unattended or shared device, stolen access token) can trigger erasure; the account is unusable at once and purged after 30 days, with no self-service undo. Password and e-mail changes already require the current password. | `auth.route.ts` `DELETE /api/me`, `profile.js` (only a typed confirmation word) | Irreversible loss of account and athlete data | Decided: require current password (OQ-017) → IU-114, TC-106 |
 
 ### Minor
 
@@ -54,6 +55,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-m08 | Legacy `User.role` column still present beside role set. | Ch. 7.11 | IU-104 |
 | Q-m09 | `Group.trainerIds` / `TrainingSession.coachIds` not cleaned when an account is purged. | Ch. 8.6 | IU-105 |
 | Q-m10 | Athletes see all club results in the times list (help text and handbook say "own times"), and since v1.1 can download them with names as CSV. The `results` store is not row-scoped on pull, so this is a data-minimisation question, not a UI bug only. | `times.js`; `sync.athleteScope.ts` (no `results` case); FR-085 | OQ-015 |
+| Q-m11 | Account deletion discards unsynchronised local changes without warning (the client wipes IndexedDB after logout), unlike the normal logout, which syncs first and asks for confirmation. | `profile.js` vs `app.js` `handleLogoutClick` | Decided: announce and confirm (OQ-018) → IU-115, TC-107 |
 
 ### Improvements
 
@@ -95,12 +97,12 @@ workload (OQ-003).
 | IU-113 | OQ-011 |
 | Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
 
-Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112.
+Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-114, IU-115.
 
 ## D.7 Recommendations
 
 1. Owner ratifies the baseline (→ next minor version) and answers blocking OQ-001/002/005.
-2. Implement IU-101 first (data integrity), then IU-102 after OQ-006.
+2. Implement IU-101 first (data integrity), then IU-114/IU-115 (account deletion safeguards, decided) and IU-102 after OQ-006 — IU-102 and IU-114 touch the same endpoint and can be done together.
 3. Define operations baseline (OQ-002/013) and implement IU-107 with off-site
    backups.
 4. Run IU-112 in parallel to remove documentation drift.
@@ -116,3 +118,10 @@ Worker precache (`csv.js`, `csvExports.js`, `CACHE_VERSION` lane1-v116), tests
 (TC-046, web suite green), user docs (`handbuch.md`, help pages) consistent with
 code. No new Critical/Major findings; one Minor (Q-m10, pre-existing visibility
 made more relevant by the export) and RISK-012 recorded.
+
+## D.9 Review v1.4 (account deletion)
+
+The use-case review (UC-004) found Q-M06 and Q-m11. The owner decided both on
+2026-12-10 (OQ-017, OQ-018); the target behaviour is specified in FR-132 AC3/AC4,
+UC-004 and API-015 and planned as IU-114 and IU-115. Both findings stay open
+until implemented.

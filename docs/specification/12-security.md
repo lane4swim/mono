@@ -33,6 +33,7 @@ marked handled. This chapter states the resulting controls as requirements.
 | Password reset | Random token, hash stored, 60 min, single use; requires second factor if MFA enabled; revokes all sessions |
 | MFA | TOTP SHA-1/6 digits/30 s/±1 step, 160-bit secret encrypted with AES-256-GCM (`TOTP_ENCRYPTION_KEY`), last used step stored (no replay), 10 recovery codes (hashed) |
 | Session invalidation | On logout, password/e-mail change, role change, MFA reset/disable, account deletion, refresh token reuse |
+| Re-authentication | Current password required for password change (API-012) and e-mail change (API-013); MFA disable and recovery-code regeneration require password and a code. Account deletion (API-015) requires only an authenticated session today — decided to require the current password (Q-M06, IU-114) |
 | Transport | HTTPS only (Let's Encrypt via Nginx); HSTS 1 year incl. subdomains |
 | No cookies | Tokens in JSON bodies; CSRF not applicable to bearer auth |
 
