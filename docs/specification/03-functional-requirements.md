@@ -170,7 +170,7 @@ criteria (AC) · main source. Business rules (BR-…) are defined in Ch. 11.4.
 | FR-106 | Every member with admin, trainer, athlete or referee role shall see their own qualifications. | Should | own | — | `GET /api/me/qualifications` |
 | FR-107 | The system shall derive a status per qualification: valid, expiring soon, expired, unlimited, renewal planned. | Should | system | AC1 "Expiring soon" uses the club's largest reminder threshold for that type (BR-022). | `qualifications.js` |
 | FR-108 | Admins shall set reminder thresholds (days before expiry) per qualification type; default 60 and 14 days. | Could | admin | — | `PUT /api/qualification-settings/:type` |
-| FR-109 | A daily job shall e-mail (and push) the member and the club admins when a qualification reaches a threshold or expires, each threshold at most once per qualification. | Should | system | AC1 Logged in `QualificationReminderLog (qualificationId, thresholdDays)` unique; expiry uses threshold 0. | `notifyExpiringQualifications.ts` |
+| FR-109 | A daily job shall e-mail the member and the club admins, and push to the member, when a qualification reaches a threshold or expires, each threshold at most once per qualification. No reminders while a renewal course is scheduled for today or later. | Should | system | AC1 Logged in `QualificationReminderLog (qualificationId, thresholdDays)` unique; expiry uses threshold 0. AC2 All due, unlogged thresholds are sent in one run. AC3 A failed e-mail to the member leaves the threshold unlogged (retried next day); a failed admin e-mail is not retried. See WF-08. | `notifyExpiringQualifications.ts` |
 
 ## 3.12 M12 — Referees (package `kampfrichter`)
 

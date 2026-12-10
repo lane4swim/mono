@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **System** | Lane 1 — training management for swimming clubs (offline-first PWA + Node.js backend) |
-| **Spec version** | 1.5 (as-built baseline + CSV export; decided changes to account deletion) |
+| **Spec version** | 1.6 (as-built baseline + CSV export; decided changes to account deletion) |
 | **Date** | 2026-12-10 |
 | **Status** | Draft — in review (reconstructed from the implementation; awaiting owner ratification, see AS-001) |
 | **Baseline** | Repository `lane4swim/mono`, commit `bec4d2f` (branch `main`, merge of PR #178); initial baseline v1.0 at `7b257a0` (PR #177) |
@@ -92,7 +92,7 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.5 — 2026-12-10
+PROJECT STATUS — Lane 1 — spec v1.6 — 2026-12-10
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.

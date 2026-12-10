@@ -160,26 +160,90 @@ risk RISK-006).
 
 ## WF-08 Qualification expiry reminder
 
-Daily 03:00 UTC: for every non-deleted qualification with expiry date, compute
-days to expiry; for each club threshold (default 60, 14) and for expiry (0)
-not yet logged, send e-mail + push to the member and to the club admins, then
-log `(qualificationId, thresholdDays)`. Failure: mail error for one recipient
-is logged and does not stop the run; un-logged thresholds are retried the next
-day.
+```mermaid
+flowchart TD
+  T[Scheduler: daily 03:00 UTC] --> Q[Load active qualifications with expiry date<br/>of clubs with package qualifications]
+  Q --> L{Next qualification}
+  L -->|none left| Z[Run finished:<br/>job state + result recorded]
+  L --> R{Renewal course scheduled<br/>today or later?}
+  R -->|yes| L
+  R -->|no| M[Due markers = club thresholds for this type<br/>default 60, 14 days, plus 0 = expired<br/>where days to expiry ≤ marker]
+  M --> N{Next due marker}
+  N -->|none left| L
+  N --> S{Already in<br/>QualificationReminderLog?}
+  S -->|yes| N
+  S -->|no| E1[E-mail to the member]
+  E1 -->|fails| F1[Record failure, marker not logged<br/>→ retried next day]
+  F1 --> N
+  E1 -->|sent| E2[E-mail to every club admin]
+  E2 -.->|single admin fails| F2[Record failure, no retry]
+  E2 --> P[Push to the member<br/>errors ignored]
+  P --> G[Log qualificationId + marker]
+  G --> N
+```
+
+Every marker that is due and not yet logged is sent, so a qualification found
+late (e.g. created 10 days before expiry) receives the 60- and 14-day reminders
+in the same run. Thresholds are configured per club and qualification type
+(FR-108). E-mails go to the member and all club admins; push only to the member.
+Failure behaviour: if the e-mail to the member fails, the marker is not logged
+and the reminder is retried the next day. A failed e-mail to a single admin is
+recorded in the run result but not retried. Push errors are ignored.
 
 ## WF-09 Session reminder
 
-Every 6 h: non-deleted `sessions` records of clubs with the `sessions`
-package, dated within the next 20 h and without `SessionReminderLog` → push to
-**all trainers and admins of the club** plus the **athlete accounts listed in
-the session's attendance** → log. Note: planned training days in plans that
-have no session record yet do not trigger reminders. Failure: push endpoint
-gone (404/410) → subscription removed. Recipient breadth (all club staff rather
-than the group's trainers) → OQ-012.
+```mermaid
+flowchart TD
+  T[Scheduler: every 6 h] --> W[Find sessions dated now … now + 20 h<br/>not deleted, club has package sessions,<br/>no SessionReminderLog entry]
+  W --> L{Next session}
+  L -->|none left| Z[Run finished:<br/>job state + result recorded]
+  L --> R[Recipients: all trainers and admins of the club<br/>+ athlete accounts in the session's attendance]
+  R --> P[Push to all subscriptions of the recipients]
+  P -.->|endpoint answers 404/410| D[Delete that subscription]
+  P -->|delivered| G[Log session in SessionReminderLog]
+  P -->|error| F[Record failure, not logged<br/>→ retried next run while still in window]
+  G --> L
+  F --> L
+```
+
+Planned training days in plans that have no session record yet do not trigger
+reminders. With a 6-hour interval and a 20-hour window, every session is
+covered by at least three runs. Failure behaviour: a gone push endpoint
+(404/410) removes the subscription. Any other error leaves the session
+unlogged, so a later run retries it while the session is still in the window.
+Recipient breadth (all club staff rather than the group's trainers) → OQ-012.
 
 ## WF-10 Referee assignment request
 
-Admin creates assignment for a member (`requested`) → push to referee →
-referee confirms or declines with note (`respondedAt`) → admin and competition
-view show counts. Changing key fields (competition, place, date, function)
-of an admin-created assignment resets status to `requested`.
+```mermaid
+sequenceDiagram
+  actor A as Admin
+  participant API
+  participant Push as Push service
+  actor R as Referee
+  A->>API: POST /api/users/:userId/referee-assignments
+  API->>API: check competition belongs to club, audit refereeAssignment.created
+  alt admin assigns themself
+    API-->>A: 201 status confirmed (no push)
+  else other member
+    API-->>A: 201 status requested
+    API->>Push: request to referee
+    Push-->>R: Anfrage: Kampfrichtereinsatz
+    R->>API: POST /api/me/referee-assignments/:id/response (confirmed or declined, note)
+    API->>API: store status, responseNote, respondedAt
+    API->>Push: answer to creating admin
+    Push-->>A: Kampfrichtereinsatz zugesagt / abgesagt
+  end
+  opt admin changes competition, place, date or function
+    A->>API: PATCH /api/users/:userId/referee-assignments/:id
+    API->>API: status reset to requested, audit
+    API->>Push: new request to referee
+  end
+  Note over A,R: Competition view shows confirmed of required referees
+```
+
+Failure behaviour: a competition of another club → 400 `foreign_competition`,
+nothing stored. Push errors never fail the request; the referee still sees the
+assignment in "Referees", and the admin sees answers in the competition view.
+A referee may change the answer later; the admin is notified again if status or
+note changed.

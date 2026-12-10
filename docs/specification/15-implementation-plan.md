@@ -167,7 +167,7 @@ flowchart LR
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.5). If this prompt
+**Authoritative source:** docs/specification (spec version 1.6). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in
