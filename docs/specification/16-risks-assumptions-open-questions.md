@@ -8,7 +8,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 |---|---|---|---|---|---|
 | RISK-001 | Lost update: concurrent sync updates of the same record can let an older version win because the conflict check runs without a row lock (measured in load test). | M (multi-coach clubs) | M | IU-101 | dev |
 | RISK-002 | Global rate limit (100/min/IP) throttles initial pulls >~20 000 rows and multiple devices behind one club Wi-Fi; sync slows and shows errors. Limits are per instance. | M | M | Client resumes from cursor (implemented); IU-103 after OQ-004 | dev |
-| RISK-003 | Last admin deletes own account → club without admin until a superadmin issues a new admin invitation. | L | M | IU-102, OQ-006 | product |
+| RISK-003 | Last admin deletes own account → club without admin until a superadmin issues a new admin invitation. | L | M | Decided: deletion refused for the last admin (IU-102, OQ-006) | product |
 | RISK-004 | No defined monitoring/alerting: failing jobs, backups (cron with local log) or certificate renewals can go unnoticed. | M | H | IU-107, OQ-002, OQ-013 | operator |
 | RISK-005 | LWW compares the client's clock (`clientUpdatedAt`) with server time (`updatedAt`); devices with wrong clocks can lose all conflicts (clock behind) or always win (clock ahead). | M | M | Consider server-assigned base version per record `[PROPOSED]`; AS-007 | dev |
 | RISK-006 | If `JOB_SCHEDULER_ENABLED=false` without cron, erasure requests are never purged → GDPR non-compliance. | L | H | `/health` job status; IU-107 alert on `stale`/`unknown` | operator |
@@ -23,7 +23,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.7) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.8) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
@@ -43,7 +43,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | OQ-003 | What is the reference workload (clubs per installation, devices, data volume) and what p95 targets apply to push/pull and to UI responsiveness on mid-range phones? | NFR-PERF-005/007, NFR-SCAL-003 | NFR targets |
 | OQ-004 | How should rate limiting treat sync traffic (per user instead of per IP, separate higher limit, shared store for multiple instances)? | RISK-002 | IU-103 |
 | OQ-005 | Legal assessment: are RPE, absence reasons and health-related action items Art. 9 data? Are restriction-of-processing and objection rights needed as features? How is parental consent for minors documented? | RISK-007 | possibly new FRs |
-| OQ-006 | Should the last admin be blocked from deleting their account, or allowed with a warning that the superadmin must re-invite an admin? | BR-013 consistency | IU-102 |
+| OQ-006 | Should the last admin be blocked from deleting their account? **Decided 2026-12-10 (owner): block with 409 `last_admin`; the user promotes another member first or contacts the platform operator (`OPERATOR_CONTACT_EMAIL`); pending invitations do not count; the dialog warns before the password step; the rule applies to all present and future functions, including superadmin ones; closing a club stays a manual operator task.** | BR-013 consistency | IU-102 |
 | OQ-007 | Versioning policy: release tags, API compatibility window for cached clients, publish an OpenAPI document? | RISK-010 | IU-109 |
 | OQ-008 | Should athletes lose read access to `competitions`, `entries` and `requiredTimeSets`? **Decided 2026-12-10 (owner): no — an athlete view of required times may be implemented in the future; access stays.** | NFR-PRIV-001 | — |
 | OQ-009 | Supported browser/OS matrix and accessibility target (WCAG 2.1 AA / BITV 2.0)? | NFR-COMP-001, NFR-A11Y-002 | TC-105 |
@@ -68,6 +68,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | Athlete view of required times | handbook §15 | May be implemented later; athletes keep read access to the required data (OQ-008 decided) |
 | Referee scheduling suggestions | handbook §15 | — |
 | Excel (.xlsx) export, further CSV exports (best lists, start lists) | brainstorm 6.3, handbook §15 | CSV for results/attendance done |
+| Closing a club (superadmin function) | OQ-006 decision 2026-12-10 | Out of scope; handled manually by the operator on request |
 | Leaderboards/club records, CSV/Excel export | handbook §15 ("next") | candidates for next release |
 | Branding, iCal, real-time sync, club backup, more languages, etc. | `docs/future-features-brainstorm.md` | ideas |
 | Turborepo | backend-plan | deliberately not introduced |

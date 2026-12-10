@@ -245,3 +245,6 @@ Full records in Appendix B.
     justification (supply-chain audit in CI).
 12. Comments describe the current rule, no review references
     (`check-review-markers.sh`).
+13. Every function that deletes or deactivates members or changes their roles
+    enforces the last-admin rule BR-013 (409 `last_admin`, per-club lock),
+    also when called by a superadmin.

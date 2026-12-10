@@ -57,6 +57,7 @@ configuration aborts start.
 | `SYNC_EVENT_RETENTION_DAYS`, `SYNC_TOMBSTONE_RETENTION_DAYS`, `AUDIT_LOG_RETENTION_DAYS` | 90, 180, 365 | |
 | `TOTP_ENCRYPTION_KEY` | — | required when `MFA_ENFORCE=true` |
 | `MFA_ENFORCE` | true | superadmin MFA mandatory |
+| `OPERATOR_CONTACT_EMAIL` (decided, IU-102) | — (unset) | Platform operator contact shown to a last admin who wants to delete their account; optional, generic text if unset; valid e-mail address if set |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | — | empty → push only logged |
 | `JOB_SCHEDULER_ENABLED`, `JOB_SCHEDULER_TICK_SECONDS` | true, 300 (min 10) | |
 

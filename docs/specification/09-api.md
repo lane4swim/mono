@@ -33,12 +33,12 @@ Auth column: P = public, A = authenticated. Roles: any of the listed roles.
 | API-007 | `POST /auth/reset-password` | P (+reset token) | `{token, newPassword, code?, recoveryCode?}` → 200 | 410 `invalid_reset_token`, 400 `mfa_code_required`/`invalid_mfa_code`/policy | FR-006 |
 | API-008 | `POST /auth/mfa-setup` | P (+setupToken) | `{setupToken}` → 200 `{secret, otpauthUri, qrSvg}` | 401 `invalid_mfa_setup_token` | FR-013 |
 | API-009 | `POST /auth/mfa-setup/confirm` | P (+setupToken) | `{setupToken, code}` → 200 `{recoveryCodes, …tokens}` | 400 `invalid_mfa_code` | FR-013 |
-| API-010 | `GET /api/me` | A | → 200 `User` | 404 | FR-009 |
+| API-010 | `GET /api/me` | A | → 200 `User`; decided (IU-102): plus `operatorContactEmail: string \| null` | 404 | FR-009 |
 | API-011 | `PATCH /api/me` | A | `UpdateMeRequest {name?, locale?}` → 200 `User` | 400 | FR-009 |
 | API-012 | `POST /api/me/password` | A | `{currentPassword, newPassword}` → 200 new token pair + user (all other sessions revoked) | 401 `invalid_current_password`, 400 policy | FR-007 |
 | API-013 | `POST /api/me/email` | A | `{currentPassword, newEmail}` → 200 new token pair + user (all other sessions revoked) | 401, 409 `email_taken` | FR-008 |
 | API-014 | `GET /api/me/export` | A | → 200 JSON bundle (profile, athlete, results, entries, action items, attendance, qualifications, referee assignments) | 404 | FR-131 |
-| API-015 | `DELETE /api/me` | A | → 200 `{message, purgeAfter}`. **Decided (IU-114):** body `{currentPassword, code?, recoveryCode?}`; password always required, one second factor required if MFA is enabled (at most one of `code`/`recoveryCode`) | 409 `erasure_already_requested`; decided: 401 `invalid_current_password`, 400 `validation_failed`, 400 `mfa_code_required`, 400 `invalid_mfa_code` | FR-132 |
+| API-015 | `DELETE /api/me` | A | → 200 `{message, purgeAfter}`. **Decided (IU-114):** body `{currentPassword, code?, recoveryCode?}`; password always required, one second factor required if MFA is enabled (at most one of `code`/`recoveryCode`) | 409 `erasure_already_requested`; decided: 401 `invalid_current_password`, 400 `validation_failed`, 400 `mfa_code_required`, 400 `invalid_mfa_code`, 409 `last_admin` with `operatorContactEmail` (IU-102; checked after password and code) | FR-132 |
 | API-016 | `GET /api/me/mfa` | A | → 200 MFA status (enabled, remaining recovery codes, required) | — | FR-010 |
 | API-017 | `POST /api/me/mfa/totp/setup` | A | → 200 `{secret, otpauthUri}` | 409 `mfa_already_enabled` | FR-010 |
 | API-018 | `POST /api/me/mfa/totp/confirm` | A | `{code, currentPassword}` → 200 `{recoveryCodes, …tokens}` | 400, 401, 409 `mfa_setup_not_started` | FR-010 |

@@ -87,7 +87,7 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-045 | Swim time parsing/PB, dates, forms, modal, wake lock | web unit | `swimTime.test.js`, `dates.test.js`, `forms.test.js`, `modal.test.js`, `wakeLock.test.js` | BR-024, FR-057 |
 | TC-046 | CSV format, formula-injection guard, results and attendance tables, session selection | web unit | `csvExport.test.js` (12 cases) | FR-069, FR-087, FR-089, FR-146, BR-034..BR-036 |
 | TC-101 | Concurrent updates of the same record never let an older version win | integration/load | `[PROPOSED]` extend `syncLoad` "concurrent edits" to assert newest wins | NFR-REL-002, IU-101 |
-| TC-102 | Last admin cannot delete own account | unit/HTTP | `[PROPOSED]` | IU-102 |
+| TC-102 | Last-admin rule on deletion: last active admin → 409 `last_admin` after correct password/code, nothing deleted; wrong password with last admin → 401 (password checked first); second active admin present → deletion succeeds; pending admin invitation does not count; two admins deleting concurrently → exactly one succeeds; dialog shows the hint with `operatorContactEmail` before the password step; generic text when unset | unit/HTTP + integration + web DOM | `[PROPOSED]` | FR-132 AC5/AC6, BR-013, IU-102 |
 | TC-103 | Initial pull of >20 000 rows completes for devices sharing one IP | load | `[PROPOSED]` | IU-103 |
 | TC-104 | Browser E2E: login → offline edit → reconnect → data visible on second device | E2E | `[PROPOSED]` (Playwright) | US-039, IU-106 |
 | TC-105 | Accessibility smoke (axe) on main screens | E2E | `[PROPOSED]` | NFR-A11Y-002 |
