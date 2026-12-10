@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.4 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.5 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -39,7 +39,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-M03 | Availability, RPO and RTO undefined; backups only on local disk, no restore test. | Ch. 13.5; NFR-AVAIL | Data loss on host failure (RISK-009) | OQ-002 → IU-107 |
 | Q-M04 | Last admin can delete own account; BR-013 / FR-033 invariant not enforced on self-deletion. | `auth.service.ts` `requestAccountDeletion` | Club without admin until superadmin re-invites (RISK-003) | OQ-006 → IU-102, TC-102 |
 | Q-M05 | No monitoring/alerting specification: job failures, backup failures, certificate expiry, error rates go unnoticed. | Ch. 13.5; no monitoring config in repo | Late detection of outages (RISK-004) | OQ-002, OQ-013 → IU-107 |
-| Q-M06 | Account deletion needs no re-authentication: anyone using an open session (unattended or shared device, stolen access token) can trigger erasure; the account is unusable at once and purged after 30 days, with no self-service undo. Password and e-mail changes already require the current password. | `auth.route.ts` `DELETE /api/me`, `profile.js` (only a typed confirmation word) | Irreversible loss of account and athlete data | Decided: require current password (OQ-017) → IU-114, TC-106 |
+| Q-M06 | Account deletion needs no re-authentication: anyone using an open session (unattended or shared device, stolen access token) can trigger erasure; the account is unusable at once and purged after 30 days, with no self-service undo. Password and e-mail changes already require the current password. | `auth.route.ts` `DELETE /api/me`, `profile.js` (only a typed confirmation word) | Irreversible loss of account and athlete data | Decided: require current password, plus second factor if MFA is enabled (OQ-017) → IU-114, TC-106 |
 
 ### Minor
 

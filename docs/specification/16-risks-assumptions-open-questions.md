@@ -23,7 +23,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.4) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.5) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
@@ -52,7 +52,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | OQ-014 | Retention for soft-deleted non-personal domain rows, expired/used invitations and expired tokens? | Storage growth, minimisation | — |
 | OQ-015 | Should athletes see (and export) only their own results in the times view, as the help text and handbook say, or all club results as implemented? If own only, should the `results` pull be row-scoped? | Data minimisation, Q-m10, RISK-012 | possibly new IU |
 | OQ-016 | Should CSV exports be audit-logged (e.g. via a lightweight REST call) or limited by role, and should the privacy notice mention them? | GDPR accountability, RISK-012 | — |
-| OQ-017 | Should account deletion require re-authentication? **Decided 2026-12-10 (owner): yes, current password.** | Irreversible action reachable from any open session | IU-114 |
+| OQ-017 | Should account deletion require re-authentication? **Decided 2026-12-10 (owner): yes — current password, plus a TOTP or recovery code when MFA is enabled.** | Irreversible action reachable from any open session | IU-114 |
 | OQ-018 | Should users be warned before account deletion discards unsynced local changes? **Decided 2026-12-10 (owner): announce the loss and require confirmation.** | Silent data loss | IU-115 |
 
 ## 16.4 Deferred decisions

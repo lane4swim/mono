@@ -91,7 +91,7 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-103 | Initial pull of >20 000 rows completes for devices sharing one IP | load | `[PROPOSED]` | IU-103 |
 | TC-104 | Browser E2E: login → offline edit → reconnect → data visible on second device | E2E | `[PROPOSED]` (Playwright) | US-039, IU-106 |
 | TC-105 | Accessibility smoke (axe) on main screens | E2E | `[PROPOSED]` | NFR-A11Y-002 |
-| TC-106 | Account deletion requires the current password: missing → 400, wrong → 401 and nothing deleted, correct → 200 | unit/HTTP | `[PROPOSED]` | FR-132 AC3, IU-114 |
+| TC-106 | Account deletion requires the current password (missing → 400, wrong → 401) and, with MFA enabled, a valid TOTP or recovery code (missing → 400 `mfa_code_required`, wrong → 400 `invalid_mfa_code`); nothing is deleted on any failure; correct input → 200; without MFA no code is needed | unit/HTTP | `[PROPOSED]` | FR-132 AC3, IU-114 |
 | TC-107 | Account deletion with pending changes: sync attempted first; if changes remain, the dialog shows their number and deletion runs only after confirmation; cancel leaves account and data untouched | web DOM | `[PROPOSED]` | FR-132 AC4, IU-115 |
 
 ## 14.4 Requirements coverage
