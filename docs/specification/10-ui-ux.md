@@ -40,7 +40,7 @@ Default start module depends on role (`shell.defaultModuleFor`).
 | SCR-002 | Accept invitation | `#/accept-invite/<token>` | public | See e-mail/role/club; set name, password, consent | FR-002, FR-130 |
 | SCR-003 | Reset password | `#/reset-password/<token>` | public | New password (+ MFA code) | FR-006 |
 | SCR-004 | MFA challenge / forced setup | `authScreens.js`, `mfa.js` | all | Enter code or recovery code; scan QR, confirm, store recovery codes | FR-011, FR-013 |
-| SCR-005 | My profile | `profile` (`profile.js`, `mfa.js`) | all | Name, language, e-mail, password, push toggle, MFA management, export data, delete account | FR-007..FR-012, FR-096, FR-131, FR-132 |
+| SCR-005 | My profile | `profile` (`profile.js`, `mfa.js`) | all | Name, language, e-mail, password, push toggle, MFA management, export data, delete account; decided: notification settings per type (FR-101) | FR-007..FR-012, FR-096, FR-131, FR-132 |, FR-101
 | SCR-006 | Legal & privacy | `info` (`info.js`) | all (generic before login) | Read club imprint, privacy notice, cookie notice, terms | FR-035 |
 | SCR-007 | View picker | `viewPicker.js` | all | Choose view, "always start in this view" | FR-141 |
 | SCR-010 | Dashboard | `dashboard` | admin, trainer, athlete | Overview tiles; navigate to details | FR-088 |
@@ -67,7 +67,8 @@ Default start module depends on role (`shell.defaultModuleFor`).
 | SCR-033 | Audit log | `auditlog` | admin, superadmin | Read, load more | FR-036 |
 | SCR-034 | Sync queue | `syncqueue` | admin, trainer | Pending/failed events, sync now, clean up | FR-126 |
 | SCR-040 | Announcements | `announcements` | admin, trainer (write), athlete | Create/edit/delete, target group | FR-095 |
-| SCR-041 | My child | `parent` | parent | Overview per child, child calendar | FR-099 |
+| SCR-041 | My child | `parent` | parent | Overview per child, child calendar; decided: announcements section (FR-100) | FR-099, FR-100 |
+| SCR-042 | Announcements (read-only) — decided, IU-120 | `announcementFeed` | referee (without trainer/admin/athlete role) | Read club-wide announcements, load more; online only | FR-100 |
 | SCR-050 | Superadmin console | `/admin/` | superadmin | Create club, club list with counts, modules, invitations and members of any club, job status | FR-020..FR-025 |
 | SCR-060 | Demo | `/demo.html`, `/admin/admindemo.html` | anyone | Switch demo account; all modules locally | FR-143 |
 | SCR-070 | Help | `/help/*.html` | anyone | Static help: overview, training, competitions, admin, FAQ | FR-144 |

@@ -16,14 +16,14 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | RISK-008 | Documentation drift (German docs vs code) misleads developers and AI agents. | H | L | IU-112; this spec as single source of truth | dev |
 | RISK-009 | Backups stored on the same host as the database; host loss = data loss beyond device caches and the assumed 24 h RTO (AS-009) cannot be met. | M | H | Off-site encrypted backups and restore test (IU-119; location OQ-002) | operator |
 | RISK-010 | No API versioning: strict schemas reject unknown fields, so long-offline old clients may fail to push after schema changes (and vice versa). | L | M | Legacy stripping exists for comments; define compatibility policy (OQ-007) | dev |
-| RISK-011 | Club-wide announcements push to every club account including parents and referees; may be perceived as spam/oversharing. | L | L | OQ-012 | product |
+| RISK-011 | Club-wide announcements push to every club account including parents and referees, who today cannot open them. | L | L | Decided: parents/referees get a read-only announcement view (IU-120) and per-type push settings (IU-121) | product |
 | RISK-012 | CSV exports move personal data of (mostly minor) athletes — for trainers including RPE, a possible Art. 9 category (RISK-007) — into files outside the platform: not covered by erasure/retention, easily forwarded. | M | M | Notes excluded, admin export without RPE (BR-036); decided: athletes export only own results (IU-116), exports audit-logged and mentioned in the privacy notice (IU-117) | product / club |
 
 ## 16.2 Assumptions
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.9) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.10) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |

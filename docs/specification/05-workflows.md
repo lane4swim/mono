@@ -197,8 +197,9 @@ flowchart TD
   T[Scheduler: every 6 h] --> W[Find sessions dated now … now + 20 h<br/>not deleted, club has package sessions,<br/>no SessionReminderLog entry]
   W --> L{Next session}
   L -->|none left| Z[Run finished:<br/>job state + result recorded]
-  L --> R[Recipients: all trainers and admins of the club<br/>+ athlete accounts in the session's attendance]
-  R --> P[Push to all subscriptions of the recipients]
+  L --> R[Recipients today: all trainers and admins of the club<br/>+ athlete accounts in the session's attendance<br/>decided: BR-039 coaches → group trainers → all trainers,<br/>+ attendance athletes + their parents under 18]
+  R --> F0[Decided: drop recipients who switched off<br/>session reminders, BR-040]
+  F0 --> P[Push to all subscriptions of the recipients]
   P -.->|endpoint answers 404/410| D[Delete that subscription]
   P -->|delivered| G[Log session in SessionReminderLog]
   P -->|error| F[Record failure, not logged<br/>→ retried next run while still in window]
@@ -211,7 +212,8 @@ reminders. With a 6-hour interval and a 20-hour window, every session is
 covered by at least three runs. Failure behaviour: a gone push endpoint
 (404/410) removes the subscription. Any other error leaves the session
 unlogged, so a later run retries it while the session is still in the window.
-Recipient breadth (all club staff rather than the group's trainers) → OQ-012.
+Decided 2026-12-11 (OQ-012 → IU-120/IU-121): recipients per BR-039, filtered by
+the users' push settings (BR-040).
 
 ## WF-10 Referee assignment request
 

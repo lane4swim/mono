@@ -83,6 +83,8 @@ stated; IU-112 can run in parallel with everything.
 | IU-117 | Audit CSV exports and extend the privacy notice | Should | Ready | — | FR-146 AC2, FR-035 AC3/AC4, API-113, OQ-016, OQ-019, OQ-020, RISK-012, TC-109, TC-110 |
 | IU-118 | Enforce 6-month retention for soft-deleted rows, invitations and tokens | Should | Ready | — | NFR-PRIV-002, BR-037, OQ-014, TC-111 |
 | IU-119 | Off-site encrypted backups and restore test | Must | Draft | OQ-002 (location) | NFR-AVAIL-002, AS-009, RISK-009, Q-M03 |
+| IU-120 | Notification recipients and announcements for parents/referees | Should | Ready | — | FR-097, FR-100, BR-038, BR-039, OQ-012, RISK-011, TC-112, TC-113 |
+| IU-121 | Push settings per notification type | Should | Ready | — | FR-101, BR-040, API-115, API-116, TC-114 |
 
 ```mermaid
 flowchart LR
@@ -169,13 +171,15 @@ flowchart LR
 | IU-117 | New endpoint API-113 (audit `export.csv`); `downloadCsv` receives kind and filter, calls API-113 first and downloads only on success; export buttons disabled while offline; approved privacy paragraph in `legal.*` (DE/EN); `PRIVACY_NOTICE_VERSION` and a one-time update notice with link to "Legal & privacy"; audit log UI label for the new action | `auditLog` module + new route, shared-types schema, `csv.js`, `times.js`, `sessions.js`, `attendanceOverview.js`, `i18n/*`, `info.js`, `app.js` (notice), `sw.js` | TC-109, TC-110 pass; TC-046 green | No offline queue; all roles audited; filter stored as IDs/dates only; consent version unchanged (FR-130) |
 | IU-118 | Extend the daily purge job: hard-delete rows with `deletedAt` older than 180 d (creating a tombstone with the purge time), invitations and refresh/password-reset tokens expired, used or revoked more than 180 d ago; configurable via env with 180 d as maximum default | `jobs/*`, `jobDefinitions.ts`, `env.ts`, repositories | TC-111 passes; job health stays `ok` | Retention limit 180 d (owner decision); audit log keeps 365 d; tombstones keep their own 180 d after creation |
 | IU-119 | Encrypted daily backup copied off the host; documented and tested restore within 24 h | ops scripts, `docs/deployment/*` | Restore drill on a fresh host completes within 24 h and is documented | Off-site target per OQ-002; RTO 24 h (AS-009) |
+| IU-120 | Rewrite recipient selection for announcements (BR-038) and session reminders (BR-039); new API-114 feed with parent/referee scoping; announcements section in parent view; new referee screen SCR-042; push URLs per role (parent view / SCR-042) | `announcementRecipients.repository.ts`, `sessionReminder.repository.ts`, `db/clubStaff.ts`, new announcements feed route + service, `parentView.js`, new `announcementFeed.js`, `views.js`/navigation, i18n, `sw.js` | TC-112, TC-113 pass; TC-024 green | Parent links follow BR-025 (under 18, missing birthdate = effective); read-only, no comments; online only; no sync access for parents/referees |
+| IU-121 | `User.pushPreferences` (migration, default `{}`); API-115/116; filter in `sendPushToUsers` by type (all four push call sites pass their type); settings section in "My profile" | `schema.prisma` + migration, shared-types, `push/sendToUsers.ts` and callers (announcements, session reminders, referees, qualifications), `profile.js`, i18n | TC-114 passes; existing push tests green | Push only; e-mails unaffected; per user, all devices; default on |
 
 ## 15.5 Implementation prompt pattern
 
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.9). If this prompt
+**Authoritative source:** docs/specification (spec version 1.10). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in

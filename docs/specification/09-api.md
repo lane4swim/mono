@@ -116,6 +116,9 @@ Auth column: P = public, A = authenticated. Roles: any of the listed roles.
 | API-111 | `POST /api/push/subscriptions` | same | `{endpoint, keys{p256dh, auth}}` → 204 (upsert) | FR-096 |
 | API-112 | `DELETE /api/push/subscriptions` | same | `{endpoint}` → 204 | FR-096 |
 | API-113 | `POST /api/audit/csv-exports` (decided, IU-117) | trainer, admin, athlete (requires the module of the exported data: `times`/`competitions` for results, `sessions` for attendance) | `{kind: results\|attendance, rowCount: int 0…100000, filter: {teamIds?: uuid[], groupId?: uuid, from?: date, athleteId?: uuid, event?: string}}` (strict) → 204; writes audit `export.csv` with these fields as metadata | 400 `validation_failed`, 401, 403 (module disabled) | FR-146 AC2, IU-117 |
+| API-114 | `GET /api/announcements/feed?before=&limit=` (decided, IU-120) | parent, referee | → 200 `{announcements: [{id, title, body, groupId, groupName?, authorName, createdAt}], nextBefore}`; `limit` default and max 20; cursor = `createdAt` of the last item | 401, 403 (other roles) | FR-100 |
+| API-115 | `GET /api/me/notification-preferences` (decided, IU-121) | all club roles | → 200 `{announcements, sessionReminders, refereeAssignments, qualificationReminders}` (booleans) | 401 | FR-101 |
+| API-116 | `PATCH /api/me/notification-preferences` (decided, IU-121) | all club roles | partial object of the four booleans (strict) → 200 full object | 400 `validation_failed`, 401 | FR-101 |
 
 Not exposed as HTTP: club creation of the first superadmin, MFA reset of
 superadmins, job execution, seeding — these are CLI scripts in `apps/api/scripts`

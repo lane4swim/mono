@@ -97,6 +97,9 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-109 | CSV export: audit `export.csv` with kind, row count and filter written before download for every role; failed audit call → no download, error shown; offline → button disabled with tooltip; API-113 rejects unknown fields, rowCount > 100000 and disabled modules | unit/HTTP + web DOM | `[PROPOSED]` | FR-146 AC2, IU-117 |
 | TC-110 | Privacy section contains the approved export paragraph in DE and EN (i18n parity); one-time update notice appears once per user and device after `PRIVACY_NOTICE_VERSION` changes and not again after dismissal; no consent prompt | web unit/DOM | `[PROPOSED]` | FR-035 AC3/AC4, IU-117 |
 | TC-111 | Retention job: rows soft-deleted > 180 d, invitations and tokens expired/used/revoked > 180 d are deleted; younger ones kept; purged synced rows get tombstones and disappear on an offline device after its next pull | integration | `[PROPOSED]` | BR-037, IU-118 |
+| TC-112 | Announcement recipients: club-wide → all active club accounts incl. parents/referees except author; group → group trainers, all admins, group athletes, parents of group athletes under 18 (not of adults); session reminders → coaches, else group trainers, else all trainers; no admin-only accounts; attendance athletes and their parents under 18 | unit + integration | `[PROPOSED]` | BR-038, BR-039, IU-120 |
+| TC-113 | Announcement feed: parent sees club-wide + children's groups only, referee club-wide only, other roles 403; paging by 20; no comments or e-mails in response; parent view and SCR-042 render it | unit/HTTP + web DOM | `[PROPOSED]` | FR-100, IU-120 |
+| TC-114 | Notification settings: defaults on; switching a type off stops that push on all devices while e-mails continue; unknown type → 400 | unit/HTTP + web DOM | `[PROPOSED]` | FR-101, BR-040, IU-121 |
 
 ## 14.4 Requirements coverage
 

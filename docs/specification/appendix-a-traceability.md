@@ -82,9 +82,11 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-093 | BO-01 | US-034 | SCR-011 | sync plans | Plan | manual | EP-09 |
 | FR-095 | BO-06 | US-035 | SCR-040, SCR-010 | sync announcements | Announcement | TC-011, TC-024 | EP-10 |
 | FR-096 | BO-06 | US-035 | SCR-005 | API-110..112 | PushSubscription | TC-024 | EP-10 |
-| FR-097 | BO-06 | US-035 | — | (jobs, push) | SessionReminderLog | TC-024 | EP-10 |
+| FR-097 | BO-06 | US-035 | — | (jobs, push) | SessionReminderLog | TC-024, TC-112 | EP-10, IU-120 |
 | FR-098 | BO-06 | US-036 | SCR-032 | API-102..104 | ParentLink | TC-023 | EP-10 |
 | FR-099 | BO-05 | US-036 | SCR-041 | API-100, API-101 | ParentLink, Athlete | TC-023, TC-040 | EP-10 |
+| FR-100 | BO-06 | US-035, US-036 | SCR-041, SCR-042 | API-114 | Announcement, ParentLink | TC-113 | EP-10, IU-120 |
+| FR-101 | BO-06 | US-035 | SCR-005 | API-115, API-116 | User.pushPreferences | TC-114 | EP-10, IU-121 |
 | FR-105 | BO-06 | US-037 | SCR-030 | API-071..074 | UserQualification | TC-021 | EP-11 |
 | FR-106 | BO-06 | US-037 | SCR-030, SCR-031 | API-070 | UserQualification | TC-021 | EP-11 |
 | FR-107 | BO-06 | US-037 | SCR-030 | — | UserQualification | TC-040 | EP-11 |

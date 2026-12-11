@@ -89,7 +89,10 @@ R = may pull, W = may push. Superadmin, referee and parent have no sync access.
 Only group name, coach names, upcoming sessions (date, group), upcoming
 competitions with own entries (event number, heat, lane, seed time), recent
 results/PBs, own attendance (present/absent), calendar. Never RPE, notes,
-action items, comments, other children.
+action items, comments, other children. Decided (FR-100, IU-120): plus
+announcements (club-wide and of the children's groups) with title, text, group
+name, author name and date. Referees without other roles read club-wide
+announcements through the same endpoint (API-114).
 
 ## 12.4 Tenant isolation requirements
 
