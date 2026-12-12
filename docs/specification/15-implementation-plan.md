@@ -70,7 +70,8 @@ stated; IU-112 can run in parallel with everything.
 | IU-104 | Remove legacy `User.role` column | Should | Ready | — | Ch. 7.11 |
 | IU-105 | Clean user references in groups/sessions on purge | Should | Ready | — | Ch. 8.6 |
 | IU-106 | Browser E2E smoke suite | Should | Ready | — | TC-104 |
-| IU-107 | Monitoring and alerting baseline | Should | Draft | OQ-002, OQ-013 | RISK-004 |
+| IU-107 | Monitoring and alerting baseline (operations) | Should | Ready | — | NFR-OPS-001, NFR-OPS-002, RISK-004, Q-M05, TC-118 |
+| IU-123 | In-app security alerts and log hygiene | Should | Ready | — | NFR-OPS-001, NFR-OPS-002 (f), TC-119 |
 | IU-108 | Remove remaining review markers from comments | Could | Ready | — | NFR-MAINT-006 |
 | IU-109 | Generate OpenAPI document from Zod schemas | Could | Draft | OQ-007 | Ch. 9.6 |
 | IU-110 | Validate remaining soft references on push | Should | Ready | — | Q-m07 |
@@ -160,7 +161,8 @@ flowchart LR
 | IU-103 | Per-user rate limiting for authenticated requests: key generator verifies the bearer token and uses `sub` (fallback IP); route-specific limits for sync pull (600/min) and push (120/min); 100/min for other authenticated routes; additional per-IP ceiling 3 000/min for authenticated traffic | `plugins/security.ts`, `sync.route.ts`, shared auth helper | TC-103 passes (load profile `smoke` in CI, `full` manually); existing rate-limit tests adjusted | In-memory store (single instance); page size 200 unchanged; unauthenticated limits unchanged |
 | IU-104 | Drop `User.role`; read/write only `roles` | `schema.prisma` + migration, auth/invitation repos, scripts, seed | No reference to `.role` on users; migration applied in CI | Run after IU-105 only to avoid conflicting migrations in parallel branches |
 | IU-106 | Playwright suite for login, offline edit, reconnect, second device, role navigation | new `e2e/` workspace or `apps/web/test-e2e` | Runs in CI against Compose/stack with `--trace off` | Uses pre-installed Chromium; no new runtime deps |
-| IU-107 | Define health/uptime checks and alerts (job `stale`, 5xx rate, `auth.refreshTokenReuse`, backup failures) | ops docs, optional metrics endpoint | Documented runbook + alert rules | Tooling decided by OQ-002/OQ-013 |
+| IU-107 | `npm run alert -- --subject --body` CLI using the existing mailer and `OPERATOR_ALERT_EMAIL`; cron scripts for certificate expiry (< 14 d) and disk usage (> 80 %); backup script (IU-119) calls the alert CLI on failure; `pm2-logrotate` set to daily/14 files; deployment guides: external uptime check (every 5 min, content check `status`/`jobs` = ok), alert setup, monthly uptime review | `apps/api` (alert CLI), `scripts/`, `docs/deployment/*.md`, `env.ts` | TC-118 passes; runbook documented | E-mail only; no central logging; uptime service chosen per installation |
+| IU-123 | API alert service: on audit actions `auth.refreshTokenReuse`, `auth.mfaLocked` and on > 20 `auth.loginFailed` per rolling hour installation-wide, send an e-mail to `OPERATOR_ALERT_EMAIL`, throttled to one per type per hour (in memory), IDs only; pino configuration with redaction (authorization header, bodies, query strings with tokens) and request serializer limited to method/path/status/duration/IP; replace e-mail addresses in job failure messages (`notifyExpiringQualifications`) and other log lines by user IDs; startup warning if `OPERATOR_ALERT_EMAIL` unset in production | `auditLog.service.ts` (hook), new `alerts` module, `app.ts` (logger options), `jobs/notifyExpiringQualifications.ts`, `env.ts` | TC-119 passes; existing tests green | Alert failures never fail the triggering request; throttle per instance |
 | IU-108 | Rewrite comments containing review references | repo-wide, no behaviour change | `check-review-markers.sh` against repo root clean | Comments only |
 | IU-109 | Produce OpenAPI 3.1 from Zod schemas and route table | `apps/api` build script | Generated file validates; CI check for drift | Depends on OQ-007 (publish or internal) |
 | IU-111 | Lenex parser feeding the existing import runner | `apps/web/js/resultsImport/lenexParser.js` | Parser tests with sample files; UI accepts `.lef/.lxf` | Deferred feature; confirm need (OQ-001) |
@@ -181,7 +183,7 @@ flowchart LR
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.13). If this prompt
+**Authoritative source:** docs/specification (spec version 1.14). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in

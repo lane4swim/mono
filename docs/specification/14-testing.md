@@ -103,6 +103,8 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-115 | PB calculation: per athlete, event and course; competition results only; invalid statuses and missing times ignored; equal time → earlier result; deleting or correcting a result changes the PB immediately; same result in client and server (parent view); no manual PB checkbox in the UI | unit (shared package) + web DOM + HTTP | `[PROPOSED]` | BR-024, FR-085, FR-099, IU-113 |
 | TC-116 | Early-warning settings: defaults 50/30; valid values saved and used by the warning list; out-of-range or off-step → 400; athlete → 403; reset restores defaults; audit entry with old/new values; offline uses cached values | unit/HTTP + web DOM | `[PROPOSED]` | FR-102, BR-041, IU-122 |
 | TC-117 | Backup script: produces an encrypted dump, uploads it off-site, deletes local and remote copies older than 30 days, exits non-zero and writes the error log on any failure; restore drill from the off-site copy on a fresh host completes within 24 h | ops script test + manual drill | `[PROPOSED]` | NFR-AVAIL-002/003, IU-119 |
+| TC-118 | Ops alerts: `npm run alert` sends to `OPERATOR_ALERT_EMAIL`; certificate check alerts at < 14 days; disk check alerts at > 80 %; backup failure triggers an alert; pm2-logrotate config keeps 14 files | ops script test | `[PROPOSED]` | NFR-OPS-001/002, IU-107 |
+| TC-119 | Security alerts: refresh-token reuse and MFA lockout send one e-mail per type per hour with IDs only; 21 failed logins within an hour trigger one alert; log output contains no e-mail addresses, tokens or bodies (incl. qualification-reminder failure messages, which now name the user ID) | unit | `[PROPOSED]` | NFR-OPS-001/002, IU-123 |
 
 ## 14.4 Requirements coverage
 

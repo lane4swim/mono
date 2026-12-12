@@ -58,6 +58,7 @@ configuration aborts start.
 | `TOTP_ENCRYPTION_KEY` | — | required when `MFA_ENFORCE=true` |
 | `MFA_ENFORCE` | true | superadmin MFA mandatory |
 | `OPERATOR_CONTACT_EMAIL` (decided, IU-102) | — (unset) | Platform operator contact shown to a last admin who wants to delete their account; optional, generic text if unset; valid e-mail address if set |
+| `OPERATOR_ALERT_EMAIL` (decided, IU-107/IU-123) | — (unset) | Receives operational and security alerts; may equal `OPERATOR_CONTACT_EMAIL`; if unset, alerts are only logged and the API warns at start in production |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | — | empty → push only logged |
 | `JOB_SCHEDULER_ENABLED`, `JOB_SCHEDULER_TICK_SECONDS` | true, 300 (min 10) | |
 
@@ -91,8 +92,8 @@ Release versioning/tagging is not practised (`package.json` 0.1.0) → OQ-007.
 | Health | `GET /health` (status, uptime, job health) |
 | Job monitoring | `/api/admin/jobs`, superadmin UI |
 | Backups | Today: daily `pg_dump` via cron to local disk (guides §12), never deleted, no off-site copy. Decided (IU-119, NFR-AVAIL-003): encrypted with a public key, copied off-site (other provider/data centre, EU, SFTP/rsync), local and off-site copies deleted after 30 days, quarterly restore drill |
-| Logs | PM2 logs; no central logging / retention policy → OQ-013 |
-| Monitoring & alerting | Not specified (no uptime checks, no alerting on `stale` jobs or auth anomalies) → RISK-004, IU-107 |
+| Logs | PM2 logs, today without rotation. Decided: `pm2-logrotate` daily, 14 days, content per NFR-OPS-001 (IU-107, IU-123) |
+| Monitoring & alerting | Today none. Decided (NFR-OPS-002): external uptime check of `/health` every 5 min; cron checks for certificate expiry (< 14 d) and disk usage (> 80 %); backup failures; security-event alerts from the API; all alerts by e-mail to `OPERATOR_ALERT_EMAIL` via `npm run alert` (scripts) or the API mailer (IU-107, IU-123) |
 | Scaling | Vertical; multiple instances possible (job lease) but rate limits and module cache per instance |
 | Disaster recovery | Restore DB from dump; clients re-sync. Targets: RTO ≤ 24 h, availability ≥ 95 % (AS-009, AS-010, NFR-AVAIL-002); RPO ≤ 24 h. Not achievable after host loss until off-site backups exist (RISK-009, IU-119). No permanent staging; the restore host is used for upgrade tests |
 | Updates of clients | Service Worker version bump; clients update on next start |

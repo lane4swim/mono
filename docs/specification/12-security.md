@@ -149,7 +149,9 @@ personnel may export times and attendance statistics.
 
 - Audit log: BR-030 actions, actor label "Name <e-mail>", no IP addresses.
 - Application log: Fastify/pino; errors of mail/push/jobs logged; no defined
-  policy for PII in logs or log retention → OQ-013.
+  policy for PII in logs or log retention today. Decided: NFR-OPS-001 (log
+  content and 14-day retention) and security-event alerts NFR-OPS-002 (f)
+  → IU-123.
 
 ## 12.8 Mandatory vs. recommended controls
 

@@ -163,7 +163,7 @@ Full records in Appendix B.
 | Validation | Zod schemas in shared-types, `.strict()` entity schemas; `parseInput` returns 400 `validation_failed` with issues |
 | Errors | Error classes mapped centrally to `{ error: <code>, message }` (Ch. 9.3) |
 | i18n | Frontend dictionaries; server messages in German, client translates by `error` code where available |
-| Logging | Fastify/pino logger; no PII-specific log policy documented → OQ-013 |
+| Logging | Fastify/pino logger. Decided log policy NFR-OPS-001 (no e-mails, names, tokens or bodies; 14-day rotation) → IU-123 |
 | Configuration | Environment variables validated at start (`config/env.ts`); fail fast on invalid production config |
 
 ## 7.8 Technology stack and versions

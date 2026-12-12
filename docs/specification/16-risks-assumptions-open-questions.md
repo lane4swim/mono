@@ -9,7 +9,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | RISK-001 | Lost update: concurrent sync updates of the same record can let an older version win because the conflict check runs without a row lock (measured in load test). | M (multi-coach clubs) | M | IU-101 | dev |
 | RISK-002 | Global rate limit (100/min/IP) throttles initial pulls >~20 000 rows and multiple devices behind one club Wi-Fi; sync slows and shows errors. Limits are per instance. | M | M | Client resumes from cursor (implemented); decided per-user limits (IU-103) | dev |
 | RISK-003 | Last admin deletes own account → club without admin until a superadmin issues a new admin invitation. | L | M | Decided: deletion refused for the last admin (IU-102, OQ-006) | product |
-| RISK-004 | No defined monitoring/alerting: failing jobs, backups (cron with local log) or certificate renewals can go unnoticed. | M | H | IU-107, OQ-002, OQ-013 | operator |
+| RISK-004 | No defined monitoring/alerting: failing jobs, backups (cron with local log) or certificate renewals can go unnoticed. | M | H | Decided: alerting per NFR-OPS-002 (IU-107, IU-123) | operator |
 | RISK-005 | LWW compares the client's clock (`clientUpdatedAt`) with server time (`updatedAt`); devices with wrong clocks can lose all conflicts (clock behind) or always win (clock ahead). | M | M | Consider server-assigned base version per record `[PROPOSED]`; AS-007 | dev |
 | RISK-006 | If `JOB_SCHEDULER_ENABLED=false` without cron, erasure requests are never purged → GDPR non-compliance. | L | H | `/health` job status; IU-107 alert on `stale`/`unknown` | operator |
 | RISK-007 | Health-related data of minors (RPE, absence reasons, "health/load" action items) may qualify as special-category data (GDPR Art. 9) requiring explicit consent / extra safeguards. | M | H | OQ-005 legal assessment | club / operator |
@@ -23,7 +23,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.13) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.14) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
@@ -50,7 +50,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | OQ-010 | Commercial model: are packages billed, by whom, and does the software need licensing/billing features? | Scope | — |
 | OQ-011 | PBs per course and recomputation; early-warning threshold? **Decided 2026-12-12 (owner):** PB calculated per course from competition results only, earlier result wins on ties, manual checkbox removed (BR-024); early-warning thresholds stay at 50 % / 30 points by default and can be set per club by trainers and admins (FR-102). | BR-024, FR-086 | IU-113, IU-122 |
 | OQ-012 | Who should receive club-wide announcement pushes and session reminders (all club accounts / all staff vs. group trainers and parents)? | Notification relevance | — |
-| OQ-013 | Logging policy: what may be logged (PII), retention, central log/metrics tooling? | Privacy, operations | IU-107 |
+| OQ-013 | Logging policy and monitoring? **Decided 2026-12-12 (owner):** log content and 14-day rotation per NFR-OPS-001; no central tooling; alerts by e-mail to `OPERATOR_ALERT_EMAIL` per NFR-OPS-002 (uptime, jobs, backups, certificates, disk, security events throttled hourly); uptime reviewed monthly from the external service. | Privacy, operations | IU-107, IU-123 |
 | OQ-014 | Retention for soft-deleted non-personal domain rows, expired/used invitations and expired tokens? **Decided 2026-12-10 (owner): at most 6 months, unless other requirements demand a longer period.** | Storage growth, minimisation | IU-118 |
 | OQ-015 | Should athletes see (and export) only their own results? **Decided 2026-12-10 (owner): yes — own results only; the server scopes the `results` pull.** | Data minimisation, Q-m10, RISK-012 | IU-116 |
 | OQ-016 | Should CSV exports be audit-logged, and should the privacy notice mention them? **Decided 2026-12-10 (owner): record every export in the audit log; the privacy notice gets a section stating that times and attendance statistics may be exported by authorised club personnel.** | GDPR accountability, RISK-012 | IU-117 |

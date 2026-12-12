@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.13 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.14 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -38,7 +38,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-M02 | Global rate limit 100/min/IP throttles initial pulls of large clubs and several devices behind one club Wi-Fi. | Load test; Ch. 9.4 rate-limit table | Slow/failed initial sync (RISK-002) | Decided (OQ-004): per-user limits → IU-103 (Ready), TC-103 |
 | Q-M03 | No availability, RPO or RTO were defined; backups only on local disk, no restore test. Owner set internal targets on 2026-12-10 (RTO ≤ 24 h, availability > 95 %; AS-009, AS-010), but backups on the same host cannot meet the RTO after host loss. | Ch. 13.5; NFR-AVAIL-002 | Data loss and long outage on host failure (RISK-009) | Decided (OQ-002): RPO 24 h, encrypted off-site backups, 30-day retention, restore drills → IU-119 (Ready), TC-117; alerting → IU-107 |
 | Q-M04 | Last admin can delete own account; BR-013 / FR-033 invariant not enforced on self-deletion. | `auth.service.ts` `requestAccountDeletion` | Club without admin until superadmin re-invites (RISK-003) | Decided: block (OQ-006) → IU-102 (Ready), TC-102 |
-| Q-M05 | No monitoring/alerting specification: job failures, backup failures, certificate expiry, error rates go unnoticed. | Ch. 13.5; no monitoring config in repo | Late detection of outages (RISK-004) | OQ-002, OQ-013 → IU-107 |
+| Q-M05 | No monitoring/alerting specification: job failures, backup failures, certificate expiry, error rates go unnoticed. | Ch. 13.5; no monitoring config in repo | Late detection of outages (RISK-004) | Decided (OQ-013): NFR-OPS-001/002 → IU-107, IU-123 (Ready), TC-118, TC-119 |
 | Q-M06 | Account deletion needs no re-authentication: anyone using an open session (unattended or shared device, stolen access token) can trigger erasure; the account is unusable at once and purged after 30 days, with no self-service undo. Password and e-mail changes already require the current password. | `auth.route.ts` `DELETE /api/me`, `profile.js` (only a typed confirmation word) | Irreversible loss of account and athlete data | Decided: require current password, plus second factor if MFA is enabled (OQ-017) → IU-114, TC-106 |
 
 ### Minor
@@ -89,12 +89,11 @@ workload (OQ-003).
 
 | Blocks | Open item |
 |---|---|
-| IU-107 | OQ-013 |
 | IU-109 | OQ-007 |
 | IU-111 | OQ-001 |
 | Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
 
-Ready without decisions: IU-101, IU-102, IU-103, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-113, IU-114, IU-115, IU-116, IU-117, IU-118, IU-119, IU-120, IU-121, IU-122.
+Ready without decisions: IU-101, IU-102, IU-103, IU-104, IU-105, IU-106, IU-107, IU-108, IU-110, IU-112, IU-113, IU-114, IU-115, IU-116, IU-117, IU-118, IU-119, IU-120, IU-121, IU-122, IU-123.
 
 ## D.7 Recommendations
 
