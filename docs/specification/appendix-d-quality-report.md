@@ -95,7 +95,7 @@ workload (OQ-003).
 | IU-111 | OQ-001 |
 | Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
 
-Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-102, IU-114, IU-115, IU-113, IU-116, IU-117, IU-118, IU-120, IU-121, IU-122.
+Ready without decisions: IU-101, IU-102, IU-103, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-113, IU-114, IU-115, IU-116, IU-117, IU-118, IU-120, IU-121, IU-122.
 
 ## D.7 Recommendations
 
