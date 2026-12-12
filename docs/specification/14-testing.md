@@ -102,6 +102,7 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-114 | Notification settings: defaults on; switching a type off stops that push on all devices while e-mails continue; unknown type → 400 | unit/HTTP + web DOM | `[PROPOSED]` | FR-101, BR-040, IU-121 |
 | TC-115 | PB calculation: per athlete, event and course; competition results only; invalid statuses and missing times ignored; equal time → earlier result; deleting or correcting a result changes the PB immediately; same result in client and server (parent view); no manual PB checkbox in the UI | unit (shared package) + web DOM + HTTP | `[PROPOSED]` | BR-024, FR-085, FR-099, IU-113 |
 | TC-116 | Early-warning settings: defaults 50/30; valid values saved and used by the warning list; out-of-range or off-step → 400; athlete → 403; reset restores defaults; audit entry with old/new values; offline uses cached values | unit/HTTP + web DOM | `[PROPOSED]` | FR-102, BR-041, IU-122 |
+| TC-117 | Backup script: produces an encrypted dump, uploads it off-site, deletes local and remote copies older than 30 days, exits non-zero and writes the error log on any failure; restore drill from the off-site copy on a fresh host completes within 24 h | ops script test + manual drill | `[PROPOSED]` | NFR-AVAIL-002/003, IU-119 |
 
 ## 14.4 Requirements coverage
 
