@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.10 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.11 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -47,7 +47,7 @@ FR and entities; every role-specific operation has an authorization rule
 |---|---|---|---|
 | Q-m01 | Documentation drift between German docs/code comments and code (D-01 … D-05, below). | D.4 | IU-112 |
 | Q-m02 | Athletes have store-level read access to `competitions`, `entries`, `requiredTimeSets` although no athlete screen uses them. | `sync.permissions.ts`; Ch. 12.3 | Accepted by owner (OQ-008, 2026-12-10): an athlete view of required times may follow. Closed — no change. |
-| Q-m03 | PB detection ignores course (25 m / 50 m); a short-course time can count as PB for long course. | BR-024 | OQ-011 → IU-113 |
+| Q-m03 | PB detection ignores course (25 m / 50 m), is never recomputed and can be set manually, so several PBs per event are possible. | BR-024 | Decided (OQ-011): calculated per course → IU-113 (Ready), TC-115 |
 | Q-m04 | LWW sensitive to client clock skew where client timestamps influence ordering. | ADR-007; RISK-005 | Monitor; server timestamps preferred |
 | Q-m05 | No OpenAPI / machine-readable API contract; Zod schemas are the only contract. | Ch. 9.6 | OQ-007 → IU-109 |
 | Q-m06 | Remaining review markers in code comments. | NFR-MAINT-006 | IU-108 |
@@ -94,10 +94,9 @@ workload (OQ-003).
 | IU-119 | OQ-002 (off-site location) |
 | IU-109 | OQ-007 |
 | IU-111 | OQ-001 |
-| IU-113 | OQ-011 |
 | Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
 
-Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-102, IU-114, IU-115, IU-116, IU-117, IU-118.
+Ready without decisions: IU-101, IU-104, IU-105, IU-106, IU-108, IU-110, IU-112, IU-102, IU-114, IU-115, IU-113, IU-116, IU-117, IU-118, IU-120, IU-121, IU-122.
 
 ## D.7 Recommendations
 

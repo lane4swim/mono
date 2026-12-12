@@ -75,6 +75,7 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-086 | BO-03 | US-033 | SCR-022 | — | TrainingSession, Result | TC-036 | EP-08 |
 | FR-087 | BO-03 | US-033, US-045 | SCR-023 | — | TrainingSession | TC-036, TC-046 | EP-08 |
 | FR-088 | BO-03 | US-033 | SCR-010 | — | several | TC-033 | EP-08 |
+| FR-102 | BO-03 | US-033 | SCR-022 | API-117, API-118 | Club | TC-116 | EP-08, IU-122 |
 | FR-089 | BO-03 | US-044 | SCR-021 | — (client-side) | Result, Athlete, Competition | TC-046, TC-108 | EP-08, IU-116 |
 | FR-090 | BO-01 | US-034 | SCR-011 | sync + API-070, API-080 | several | TC-039 | EP-09 |
 | FR-091 | BO-01 | US-034 | SCR-011 | sync calendarEntries | CalendarEntry | TC-039, TC-016 | EP-09 |

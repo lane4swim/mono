@@ -100,6 +100,8 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-112 | Announcement recipients: club-wide → all active club accounts incl. parents/referees except author; group → group trainers, all admins, group athletes, parents of group athletes under 18 (not of adults); session reminders → coaches, else group trainers, else all trainers; no admin-only accounts; attendance athletes and their parents under 18 | unit + integration | `[PROPOSED]` | BR-038, BR-039, IU-120 |
 | TC-113 | Announcement feed: parent sees club-wide + children's groups only, referee club-wide only, other roles 403; paging by 20; no comments or e-mails in response; parent view and SCR-042 render it | unit/HTTP + web DOM | `[PROPOSED]` | FR-100, IU-120 |
 | TC-114 | Notification settings: defaults on; switching a type off stops that push on all devices while e-mails continue; unknown type → 400 | unit/HTTP + web DOM | `[PROPOSED]` | FR-101, BR-040, IU-121 |
+| TC-115 | PB calculation: per athlete, event and course; competition results only; invalid statuses and missing times ignored; equal time → earlier result; deleting or correcting a result changes the PB immediately; same result in client and server (parent view); no manual PB checkbox in the UI | unit (shared package) + web DOM + HTTP | `[PROPOSED]` | BR-024, FR-085, FR-099, IU-113 |
+| TC-116 | Early-warning settings: defaults 50/30; valid values saved and used by the warning list; out-of-range or off-step → 400; athlete → 403; reset restores defaults; audit entry with old/new values; offline uses cached values | unit/HTTP + web DOM | `[PROPOSED]` | FR-102, BR-041, IU-122 |
 
 ## 14.4 Requirements coverage
 

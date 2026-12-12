@@ -119,6 +119,8 @@ Auth column: P = public, A = authenticated. Roles: any of the listed roles.
 | API-114 | `GET /api/announcements/feed?before=&limit=` (decided, IU-120) | parent, referee | → 200 `{announcements: [{id, title, body, groupId, groupName?, authorName, createdAt}], nextBefore}`; `limit` default and max 20; cursor = `createdAt` of the last item | 401, 403 (other roles) | FR-100 |
 | API-115 | `GET /api/me/notification-preferences` (decided, IU-121) | all club roles | → 200 `{announcements, sessionReminders, refereeAssignments, qualificationReminders}` (booleans) | 401 | FR-101 |
 | API-116 | `PATCH /api/me/notification-preferences` (decided, IU-121) | all club roles | partial object of the four booleans (strict) → 200 full object | 400 `validation_failed`, 401 | FR-101 |
+| API-117 | `GET /api/club/attendance-warning-settings` (decided, IU-122) | trainer, admin (package `stats`) | → 200 `{ratePct, dropPts, isDefault}` | 401, 403 | FR-102 |
+| API-118 | `PUT /api/club/attendance-warning-settings` (decided, IU-122) | trainer, admin (package `stats`) | `{ratePct: 10…90 step 5, dropPts: 10…60 step 5}` or `{reset: true}` (strict) → 200 as GET; audit `club.attendanceWarningChanged` | 400 `validation_failed`, 401, 403 | FR-102 |
 
 Not exposed as HTTP: club creation of the first superadmin, MFA reset of
 superadmins, job execution, seeding — these are CLI scripts in `apps/api/scripts`

@@ -76,7 +76,7 @@ stated; IU-112 can run in parallel with everything.
 | IU-110 | Validate remaining soft references on push | Should | Ready | — | Q-m07 |
 | IU-111 | Lenex result import parser | Could | Draft | OQ-001 | FR-080, `[DEFERRED]` |
 | IU-112 | Fix documentation drift | Should | Ready | — | Appendix D |
-| IU-113 | Course-aware PB detection | Could | Draft | OQ-011 | BR-024 |
+| IU-113 | Calculated PB per course (competition results only) | Should | Ready | — | BR-024, FR-085, FR-089, FR-099, OQ-011, Q-m03, TC-115 |
 | IU-114 | Require current password (and second factor if MFA is on) for account deletion | Must | Ready | — | FR-132 AC3, Q-M06, OQ-017, TC-106 |
 | IU-115 | Warn and confirm before deletion discards unsynced changes | Should | Ready | — | FR-132 AC4, Q-m11, OQ-018, TC-107 |
 | IU-116 | Athletes see only their own results | Must | Ready | — | FR-085, FR-089, BR-017, OQ-015, Q-m10, TC-108 |
@@ -85,6 +85,7 @@ stated; IU-112 can run in parallel with everything.
 | IU-119 | Off-site encrypted backups and restore test | Must | Draft | OQ-002 (location) | NFR-AVAIL-002, AS-009, RISK-009, Q-M03 |
 | IU-120 | Notification recipients and announcements for parents/referees | Should | Ready | — | FR-097, FR-100, BR-038, BR-039, OQ-012, RISK-011, TC-112, TC-113 |
 | IU-121 | Push settings per notification type | Should | Ready | — | FR-101, BR-040, API-115, API-116, TC-114 |
+| IU-122 | Club setting for early-warning thresholds | Could | Ready | — | FR-102, BR-041, API-117, API-118, TC-116 |
 
 ```mermaid
 flowchart LR
@@ -164,7 +165,7 @@ flowchart LR
 | IU-109 | Produce OpenAPI 3.1 from Zod schemas and route table | `apps/api` build script | Generated file validates; CI check for drift | Depends on OQ-007 (publish or internal) |
 | IU-111 | Lenex parser feeding the existing import runner | `apps/web/js/resultsImport/lenexParser.js` | Parser tests with sample files; UI accepts `.lef/.lxf` | Deferred feature; confirm need (OQ-001) |
 | IU-112 | Align German docs with code (Appendix D, D-01..D-05) | `README.md`, `docs/Plans/backend-plan.md`, code comment in `sync.permissions.ts` | Each listed discrepancy resolved | Code is authoritative unless owner decides otherwise |
-| IU-113 | Compute PB per athlete, event **and course** and recompute flags on change | `swimTime.js`, callers, import runner | Unit tests for LCM vs SCM | Pending OQ-011 |
+| IU-113 | Move PB logic into a shared function (e.g. `packages/shared-types` or a new small package) implementing BR-024; use it in times view, competitions, live mode, dashboard, CSV export and the server-side parent overview; stop writing and reading `isPB`; remove the manual PB checkboxes | `swimTime.js`, `times.js`, `competitions.js`, `competitionLive.js`, `dashboard.js`, `csvExports.js`, `resultsImport/importRunner.js`, `parents.overview.repository.ts`, shared package, `sw.js` | TC-115 passes; TC-045, TC-046, TC-023 adjusted and green | `isPB` stays in schema and sync payloads (not removed, not written); no migration |
 | IU-114 | `DELETE /api/me` verifies `currentPassword`, then the second factor if MFA is enabled, before soft delete; profile dialog adds a password field and, for MFA users, a code field (TOTP or recovery code) and shows errors inline | `packages/shared-types` (request schema), `auth.route.ts`, `auth.service.ts`, `apiClient.js`, `profile.js`, i18n | TC-106 passes; existing erasure tests (TC-019) green; audit `user.deletionRequested` unchanged | Password check as API-012; second factor checked exactly like MFA disable (`requireOwnSecondFactor` in `mfa.service.ts`, request schema with `atMostOneSecondFactor`); password before code; a used recovery code is consumed; combine with IU-102 if done together |
 | IU-115 | Before `DELETE /api/me`, run sync if changes are pending; if `pendingSyncCount() > 0` afterwards, show count and require explicit confirmation | `profile.js`, i18n (reuse wording of `topbar.logoutPendingSync*`) | TC-107 passes | Reuse the logout pattern in `app.js` `handleLogoutClick`; confirmation is part of the same dialog flow, before the server call |
 | IU-116 | Add a `results` case to `scopeChangeForAthlete` (own `athleteId` only, tombstones unchanged); times view hides the athlete filter for athlete-scoped users; one-time client cleanup removes other athletes' results already stored on athlete devices (e.g. clear the `results` store and its cursor once after the update) | `sync.athleteScope.ts`, `times.js`, `db.js`/`syncClient.js`, `sw.js` (`CACHE_VERSION`) | TC-108 passes; TC-011, TC-015 green | Scoping only for accounts with `athlete` and without staff role (BR-017); writes stay own-only; no change for trainers/admins |
@@ -173,13 +174,14 @@ flowchart LR
 | IU-119 | Encrypted daily backup copied off the host; documented and tested restore within 24 h | ops scripts, `docs/deployment/*` | Restore drill on a fresh host completes within 24 h and is documented | Off-site target per OQ-002; RTO 24 h (AS-009) |
 | IU-120 | Rewrite recipient selection for announcements (BR-038) and session reminders (BR-039); new API-114 feed with parent/referee scoping; announcements section in parent view; new referee screen SCR-042; push URLs per role (parent view / SCR-042) | `announcementRecipients.repository.ts`, `sessionReminder.repository.ts`, `db/clubStaff.ts`, new announcements feed route + service, `parentView.js`, new `announcementFeed.js`, `views.js`/navigation, i18n, `sw.js` | TC-112, TC-113 pass; TC-024 green | Parent links follow BR-025 (under 18, missing birthdate = effective); read-only, no comments; online only; no sync access for parents/referees |
 | IU-121 | `User.pushPreferences` (migration, default `{}`); API-115/116; filter in `sendPushToUsers` by type (all four push call sites pass their type); settings section in "My profile" | `schema.prisma` + migration, shared-types, `push/sendToUsers.ts` and callers (announcements, session reminders, referees, qualifications), `profile.js`, i18n | TC-114 passes; existing push tests green | Push only; e-mails unaffected; per user, all devices; default on |
+| IU-122 | Club columns + migration; API-117/118 with validation and audit; settings section with reset in the Statistics screen; client caches values (e.g. IndexedDB meta) and `flagLowAttendance` takes thresholds as parameters | `schema.prisma`, new club settings route/service, shared-types, `stats.js`, `attendanceStats.js`, `db.js`, i18n | TC-116 passes; existing attendance tests green | Only the two thresholds configurable; per club; trainers and admins |
 
 ## 15.5 Implementation prompt pattern
 
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.10). If this prompt
+**Authoritative source:** docs/specification (spec version 1.11). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in

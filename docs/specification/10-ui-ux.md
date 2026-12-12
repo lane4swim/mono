@@ -59,7 +59,7 @@ Default start module depends on role (`shell.defaultModuleFor`).
 | SCR-020b | Required-time sets | `requiredTimeSets.js` | admin, trainer | Maintain sets, copy into competition | FR-075 |
 | SCR-020c | Results import wizard | `resultsImportUI.js` | admin, trainer | Upload → club → competition mapping → preview → confirm | FR-080 |
 | SCR-021 | Times & performance | `times` | admin, trainer, athlete | Record times, filters, progression chart; "Export CSV" of the filtered list | FR-077, FR-085, FR-089 |
-| SCR-022 | Statistics | `stats` | admin, trainer | Attendance, load, performance tabs | FR-086 |
+| SCR-022 | Statistics | `stats` | admin, trainer | Attendance, load, performance tabs; decided: "Settings" section with early-warning thresholds and reset (FR-102) | FR-086, FR-102 |
 | SCR-023 | Attendance overview | `attendance` | admin | Group/period table; "Export CSV" of the same selection without RPE | FR-087 |
 | SCR-030 | Qualifications | `qualifications` | admin (manage), trainer/athlete (own) | List members, add/edit qualification, thresholds | FR-105..FR-108 |
 | SCR-031 | Referees | `kampfrichter` | admin, referee | Own assignments & responses; admin overview & assignments | FR-110..FR-112 |
