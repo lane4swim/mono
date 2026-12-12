@@ -66,7 +66,7 @@ stated; IU-112 can run in parallel with everything.
 |---|---|---|---|---|---|
 | IU-101 | Prevent lost updates in concurrent sync writes | Must | Ready | — | NFR-REL-002, RISK-001, TC-101 |
 | IU-102 | Keep ≥1 admin on account self-deletion | Must | Ready | — | BR-013, FR-132 AC5/AC6, Q-M04, OQ-006, TC-102 |
-| IU-103 | Initial pull not throttled for shared IPs / large clubs | Should | Draft | OQ-004 | RISK-002, TC-103 |
+| IU-103 | Initial pull not throttled for shared IPs / large clubs | Should | Ready | — | NFR-SEC-006, Ch. 9.4, RISK-002, OQ-004, TC-103 |
 | IU-104 | Remove legacy `User.role` column | Should | Ready | — | Ch. 7.11 |
 | IU-105 | Clean user references in groups/sessions on purge | Should | Ready | — | Ch. 8.6 |
 | IU-106 | Browser E2E smoke suite | Should | Ready | — | TC-104 |
@@ -157,7 +157,7 @@ flowchart LR
 | IU | Objective | Modules | Completion criterion | Fixed decisions / notes |
 |---|---|---|---|---|
 | IU-102 | Apply BR-013 to `DELETE /api/me`: after password/second-factor check (IU-114), take the per-club lock and refuse with 409 `last_admin` if no other active admin remains; new optional env `OPERATOR_CONTACT_EMAIL`, returned as `operatorContactEmail` in `GET /api/me` and in the 409 body; deletion dialog pre-checks via API-041 and shows the hint instead of the password step | `auth.service.ts`, `auth.route.ts`, `db/clubAdmins.ts`, `env.ts`, shared-types (`User`, error body), `profile.js`, i18n | TC-102 passes; TC-019 and existing `last_admin` tests green | Reuse the existing role-change lock and `LastAdminError`; only active accounts count, invitations do not; server order: auth → last-admin → soft delete; implement together with IU-114 (same endpoint and dialog); no club-closing function (deferred, manual by operator) |
-| IU-103 | Let devices complete initial pulls without hitting the global per-IP limit | `sync.route.ts`, `plugins/security.ts`, possibly client backoff | TC-103 passes with ≥10 devices behind one IP | Options per OQ-004: per-user key for sync routes, higher pull limit, or larger pages |
+| IU-103 | Per-user rate limiting for authenticated requests: key generator verifies the bearer token and uses `sub` (fallback IP); route-specific limits for sync pull (600/min) and push (120/min); 100/min for other authenticated routes; additional per-IP ceiling 3 000/min for authenticated traffic | `plugins/security.ts`, `sync.route.ts`, shared auth helper | TC-103 passes (load profile `smoke` in CI, `full` manually); existing rate-limit tests adjusted | In-memory store (single instance); page size 200 unchanged; unauthenticated limits unchanged |
 | IU-104 | Drop `User.role`; read/write only `roles` | `schema.prisma` + migration, auth/invitation repos, scripts, seed | No reference to `.role` on users; migration applied in CI | Run after IU-105 only to avoid conflicting migrations in parallel branches |
 | IU-106 | Playwright suite for login, offline edit, reconnect, second device, role navigation | new `e2e/` workspace or `apps/web/test-e2e` | Runs in CI against Compose/stack with `--trace off` | Uses pre-installed Chromium; no new runtime deps |
 | IU-107 | Define health/uptime checks and alerts (job `stale`, 5xx rate, `auth.refreshTokenReuse`, backup failures) | ops docs, optional metrics endpoint | Documented runbook + alert rules | Tooling decided by OQ-002/OQ-013 |
@@ -181,7 +181,7 @@ flowchart LR
 ```markdown
 # Task IU-xxx — <title>
 
-**Authoritative source:** docs/specification (spec version 1.11). If this prompt
+**Authoritative source:** docs/specification (spec version 1.12). If this prompt
 conflicts with the specification, the specification wins — report the conflict.
 
 **Read first:** docs/specification/07-architecture.md §7.12; IU-xxx in

@@ -47,7 +47,7 @@ reference instead of an invented value.
 | NFR-SEC-003 | Passwords: argon2id; privileged roles (admin, superadmin) ≥12 characters; passwords from a known-breach list rejected for all roles. | `[CONFIRMED]` |
 | NFR-SEC-004 | Tokens: RS256 JWT access tokens (default 15 min) held in memory only; opaque refresh tokens (30 days) stored hashed server-side, rotated on use with reuse detection. | `[CONFIRMED]` |
 | NFR-SEC-005 | MFA via TOTP (RFC 6238, 6 digits, 30 s, ±1 step), secrets AES-256-GCM encrypted, replay protection, lockout with exponential back-off. | `[CONFIRMED]` |
-| NFR-SEC-006 | Rate limiting: global 100 req/min/IP; endpoint-specific limits per Ch. 9.4. | `[CONFIRMED]` |
+| NFR-SEC-006 | Rate limiting: global 100 req/min/IP; endpoint-specific limits per Ch. 9.4. Decided (IU-103): authenticated requests counted per user (sync pull 600/min, push 120/min, others 100/min) with a 3 000/min ceiling per IP. | `[CONFIRMED]`; per-user limits decided, not yet implemented |
 | NFR-SEC-007 | HTTP hardening: restrictive CSP on API responses, `frame-ancestors 'none'`, X-Frame-Options DENY, CORS allowlist (no `*` in production), trusted proxy list for client IPs. | `[CONFIRMED]` |
 | NFR-SEC-008 | Supply chain: CI fails on high/critical vulnerabilities in production dependencies; GitHub Actions pinned by SHA. | `[CONFIRMED]` |
 | NFR-SEC-009 | Runtime DB role has DML rights only; migrations run with a separate role. | `[CONFIRMED]` (deployment guides, compose) |

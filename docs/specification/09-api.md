@@ -179,6 +179,17 @@ requests/min per client IP (`TRUSTED_PROXY_IPS` decides which IP counts).
 | MFA write endpoints (`/api/me/mfa/*`, `/api/users/:id/mfa/reset`, `/api/clubs/:id/mfa`) | 10/min | hash of access token |
 | All others | 100/min | IP |
 
+**Decided 2026-12-12 (owner, not yet implemented — IU-103):** authenticated
+requests are counted per user instead of per IP. The key is the `sub` of a
+**verified** access token; requests without or with an invalid token are
+counted per IP as above. Limits per user: `GET /api/sync/pull` 600/min,
+`POST /api/sync/push` 120/min, other authenticated endpoints 100/min; the
+stricter token-keyed limits above stay. Additional ceiling: 3 000/min per IP
+across all authenticated requests. Unauthenticated endpoints keep their IP
+limits. Counting stays in memory per instance; a shared store (e.g. Redis) is
+required before running more than one instance (AS-005). Pull page size stays
+200. 429 responses keep `Retry-After`.
+
 ## 9.5 Sync protocol (normative)
 
 **Event** (`SyncEventSchema`):

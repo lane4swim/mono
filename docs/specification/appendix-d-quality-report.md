@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.11 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.12 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -35,7 +35,7 @@ FR and entities; every role-specific operation has an authorization rule
 | ID | Finding | Evidence | Impact | Resolution |
 |---|---|---|---|---|
 | Q-M01 | Lost update: concurrent pushes to the same record are not serialised (no row lock / version check); last committed write may be based on stale state. | Load test, backend-plan §12; NFR-REL-002 | Silent data loss under concurrency (RISK-001) | IU-101 (Ready), TC-101 |
-| Q-M02 | Global rate limit 100/min/IP throttles initial pulls of large clubs and several devices behind one club Wi-Fi. | Load test; Ch. 9.4 rate-limit table | Slow/failed initial sync (RISK-002) | OQ-004 → IU-103 |
+| Q-M02 | Global rate limit 100/min/IP throttles initial pulls of large clubs and several devices behind one club Wi-Fi. | Load test; Ch. 9.4 rate-limit table | Slow/failed initial sync (RISK-002) | Decided (OQ-004): per-user limits → IU-103 (Ready), TC-103 |
 | Q-M03 | No availability, RPO or RTO were defined; backups only on local disk, no restore test. Owner set internal targets on 2026-12-10 (RTO ≤ 24 h, availability > 95 %; AS-009, AS-010), but backups on the same host cannot meet the RTO after host loss. | Ch. 13.5; NFR-AVAIL-002 | Data loss and long outage on host failure (RISK-009) | IU-119 (off-site backups, restore test), IU-107; still open: RPO, off-site location (OQ-002) |
 | Q-M04 | Last admin can delete own account; BR-013 / FR-033 invariant not enforced on self-deletion. | `auth.service.ts` `requestAccountDeletion` | Club without admin until superadmin re-invites (RISK-003) | Decided: block (OQ-006) → IU-102 (Ready), TC-102 |
 | Q-M05 | No monitoring/alerting specification: job failures, backup failures, certificate expiry, error rates go unnoticed. | Ch. 13.5; no monitoring config in repo | Late detection of outages (RISK-004) | OQ-002, OQ-013 → IU-107 |
@@ -89,7 +89,6 @@ workload (OQ-003).
 
 | Blocks | Open item |
 |---|---|
-| IU-103 | OQ-004 |
 | IU-107 | OQ-002, OQ-013 |
 | IU-119 | OQ-002 (off-site location) |
 | IU-109 | OQ-007 |
