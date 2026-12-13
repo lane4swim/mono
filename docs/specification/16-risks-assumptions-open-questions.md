@@ -23,12 +23,12 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.15) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.16) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
 | AS-005 | A single-host deployment per installation is sufficient; horizontal scaling is not a near-term need. | OQ-003 |
-| AS-006 | Target devices run current evergreen browsers with IndexedDB and Service Worker support (iOS Safari incl. Web Push for installed PWAs). | OQ-009 |
+| AS-006 | Target devices run current evergreen browsers with IndexedDB and Service Worker support (iOS Safari incl. Web Push for installed PWAs). | Confirmed by OQ-009 decision (NFR-COMP-001, 2026-12-13) |
 | AS-007 | Device clocks are approximately correct (minutes, not hours, of skew). | RISK-005 |
 | AS-008 | DSV7/DSV8 formats remain stable; files are obtained manually by coaches. | — |
 | AS-009 | Recovery time objective: service restored within 24 h after an outage or host loss (internal target, not promised to clubs). | Owner (2026-12-10); OQ-002 for RPO |
@@ -46,7 +46,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | OQ-006 | Should the last admin be blocked from deleting their account? **Decided 2026-12-10 (owner): block with 409 `last_admin`; the user promotes another member first or contacts the platform operator (`OPERATOR_CONTACT_EMAIL`); pending invitations do not count; the dialog warns before the password step; the rule applies to all present and future functions, including superadmin ones; closing a club stays a manual operator task.** | BR-013 consistency | IU-102 |
 | OQ-007 | Versioning policy? **Decided 2026-12-13 (owner):** monorepo SemVer with git tags and CHANGELOG, admin "What's new" (NFR-MAINT-007, FR-148); `X-Client-Version` + optional `MIN_CLIENT_VERSION` → 426 with reload (FR-147); additive changes, window ≥ 2 MINOR / 90 days, unknown sync fields stripped (NFR-MAINT-008, BR-042); internal OpenAPI with CI drift check (NFR-MAINT-009). ADR-015. | RISK-010 | IU-109, IU-124, IU-125 |
 | OQ-008 | Should athletes lose read access to `competitions`, `entries` and `requiredTimeSets`? **Decided 2026-12-10 (owner): no — an athlete view of required times may be implemented in the future; access stays.** | NFR-PRIV-001 | — |
-| OQ-009 | Supported browser/OS matrix and accessibility target (WCAG 2.1 AA / BITV 2.0)? | NFR-COMP-001, NFR-A11Y-002 | TC-105 |
+| OQ-009 | Browser matrix and accessibility target? **Decided 2026-12-13 (owner):** last 2 majors of Chrome/Edge/Firefox, Chrome Android, Safari macOS, iOS/iPadOS Safari ≥ 16.4, Samsung Internet best effort; ≥ 360 px; unsupported-browser notice; WCAG 2.2 AA for all screens (exceptions: stopwatch timing, print/PDF); axe CI gate + manual check per MAJOR release; accessibility statement. | NFR-COMP-001/004, NFR-A11Y-002/003, FR-149, FR-150 | IU-106, IU-126, IU-127 |
 | OQ-010 | Commercial model: are packages billed, by whom, and does the software need licensing/billing features? | Scope | — |
 | OQ-011 | PBs per course and recomputation; early-warning threshold? **Decided 2026-12-12 (owner):** PB calculated per course from competition results only, earlier result wins on ties, manual checkbox removed (BR-024); early-warning thresholds stay at 50 % / 30 points by default and can be set per club by trainers and admins (FR-102). | BR-024, FR-086 | IU-113, IU-122 |
 | OQ-012 | Who should receive club-wide announcement pushes and session reminders (all club accounts / all staff vs. group trainers and parents)? | Notification relevance | — |

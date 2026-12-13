@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.15 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.16 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -64,7 +64,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-I01 | Add a browser E2E smoke suite (IU-106, TC-104). |
 | Q-I02 | Add `CLAUDE.md`/`AGENTS.md` with the binding constraints of Ch. 7.12 (Ch. 15.6). |
 | Q-I03 | Define performance targets for the reference workload (OQ-003). |
-| Q-I04 | Define accessibility target and browser matrix (OQ-009, TC-105). |
+| Q-I04 | Define accessibility target and browser matrix (OQ-009, TC-105). Decided 2026-12-13 → IU-126, IU-127. |
 
 ## D.4 Conflicts (documentation drift)
 
@@ -92,7 +92,7 @@ workload (OQ-003).
 | IU-111 | OQ-001 |
 | Possible new FRs (Art. 9, restriction, objection) | OQ-005 |
 
-Ready without decisions: IU-101, IU-102, IU-103, IU-104, IU-105, IU-106, IU-107, IU-108, IU-109, IU-110, IU-112, IU-113, IU-114, IU-115, IU-116, IU-117, IU-118, IU-119, IU-120, IU-121, IU-122, IU-123, IU-124, IU-125.
+Ready without decisions: IU-101, IU-102, IU-103, IU-104, IU-105, IU-106, IU-107, IU-108, IU-109, IU-110, IU-112, IU-113, IU-114, IU-115, IU-116, IU-117, IU-118, IU-119, IU-120, IU-121, IU-122, IU-123, IU-124, IU-125, IU-126, IU-127.
 
 ## D.7 Recommendations
 

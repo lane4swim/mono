@@ -89,8 +89,8 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-101 | Concurrent updates of the same record never let an older version win | integration/load | `[PROPOSED]` extend `syncLoad` "concurrent edits" to assert newest wins | NFR-REL-002, IU-101 |
 | TC-102 | Last-admin rule on deletion: last active admin → 409 `last_admin` after correct password/code, nothing deleted; wrong password with last admin → 401 (password checked first); second active admin present → deletion succeeds; pending admin invitation does not count; two admins deleting concurrently → exactly one succeeds; dialog shows the hint with `operatorContactEmail` before the password step; generic text when unset | unit/HTTP + integration + web DOM | `[PROPOSED]` | FR-132 AC5/AC6, BR-013, IU-102 |
 | TC-103 | Rate limits: 25 devices of different users behind one IP complete an initial pull of ~23 000 rows without 429; one user exceeding 600 pulls/min gets 429 with `Retry-After`; invalid token is counted per IP; IP ceiling 3 000/min applies; unauthenticated limits unchanged | load + unit/HTTP | `[PROPOSED]` | NFR-SEC-006, IU-103 |
-| TC-104 | Browser E2E: login → offline edit → reconnect → data visible on second device | E2E | `[PROPOSED]` (Playwright) | US-039, IU-106 |
-| TC-105 | Accessibility smoke (axe) on main screens | E2E | `[PROPOSED]` | NFR-A11Y-002 |
+| TC-104 | Browser E2E: login → offline edit → reconnect → data visible on second device; role-based navigation. Decided 2026-12-13: runs on the Chromium, Firefox and WebKit engines | E2E | `[PROPOSED]` (Playwright) | US-039, NFR-COMP-001, IU-106 |
+| TC-105 | Accessibility: axe (WCAG 2.2 AA rule set: `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`) on login, dashboard, plan editor, live mode, profile, user management, in DE; critical/serious → fail, moderate/minor → report artifact. Manual part (keyboard, NVDA, VoiceOver, real iPhone smoke) per MAJOR release via checklist | E2E + manual | `[PROPOSED]` | NFR-A11Y-002/003, IU-126 |
 | TC-106 | Account deletion requires the current password (missing → 400, wrong → 401) and, with MFA enabled, a valid TOTP or recovery code (missing → 400 `mfa_code_required`, wrong → 400 `invalid_mfa_code`); nothing is deleted on any failure; correct input → 200; without MFA no code is needed | unit/HTTP | `[PROPOSED]` | FR-132 AC3, IU-114 |
 | TC-107 | Account deletion with pending changes: sync attempted first; if changes remain, the dialog shows their number and deletion runs only after confirmation; cancel leaves account and data untouched | web DOM | `[PROPOSED]` | FR-132 AC4, IU-115 |
 | TC-108 | Athlete-scoped pull delivers only own results; staff and athlete+trainer accounts receive all; times view and CSV export of an athlete contain only own results; other athletes' results already on a device are removed after the update | unit/HTTP + web DOM | `[PROPOSED]` | FR-085, FR-089 AC4, IU-116 |
@@ -109,6 +109,8 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-121 | Client version: header sent on every request; below `MIN_CLIENT_VERSION` or missing header → 426 `client_outdated` with `minVersion`, no write, outbox intact, banner shown; `/health` and token refresh exempt; no check when unset | unit + integration | `[PROPOSED]` | FR-147, BR-042, IU-125 |
 | TC-122 | Release version: `sync-version` keeps `package.json`, `version.js` and `CACHE_VERSION` equal (CI fails otherwise); `/health` returns `version`; "What's new" shown once to admins only, not on first install, not without an entry | unit | `[PROPOSED]` | FR-148, NFR-MAINT-007, IU-124 |
 | TC-123 | Compatibility: committed outbox fixtures of earlier releases validate and apply; unknown fields are stripped and logged by name only; missing optional fields get defaults | unit | `[PROPOSED]` | NFR-MAINT-008, BR-042, IU-125 |
+| TC-124 | Browser check: with `serviceWorker`, `indexedDB` or `crypto.randomUUID` removed (jsdom/Playwright init script), the unsupported notice appears in DE/EN and `app.js` does not start; with all present the app boots | unit + E2E | `[PROPOSED]` | FR-149, IU-127 |
+| TC-125 | Accessibility statement reachable before login in DE and EN, shows target, exceptions, review date and `operatorContactEmail` | unit | `[PROPOSED]` | FR-150, IU-127 |
 
 ## 14.4 Requirements coverage
 
@@ -123,5 +125,5 @@ FR-144 help pages) are covered only indirectly or manually.
    (IndexedDB ↔ SW ↔ API).
 2. Turn load test reporting into thresholds once NFR-PERF-005 targets are
    agreed (OQ-003).
-3. Add an accessibility smoke check (TC-105) after deciding the target (OQ-009).
+3. Add the accessibility gate (TC-105, IU-126) for the decided WCAG 2.2 AA target.
 4. Add a regression test for each Major finding before fixing it (TC-101..103).

@@ -86,7 +86,8 @@ reference instead of an invented value.
 
 | ID | Requirement | Status |
 |---|---|---|
-| NFR-COMP-001 | Browser support: browsers with ES modules, IndexedDB, Service Worker; Web Push, Wake Lock optional (feature-detected). Exact browser/version matrix not defined. | `[CONFIRMED]` / matrix `[OPEN]` OQ-009 |
+| NFR-COMP-001 | Browser support: browsers with ES modules, IndexedDB, Service Worker; Web Push, Wake Lock optional (feature-detected). **Matrix (decided 2026-12-13):** the last 2 major versions of Chrome, Edge and Firefox (desktop), Chrome for Android, Safari on macOS, and Safari on iOS/iPadOS ≥ 16.4 (Web Push only when installed to the home screen); Samsung Internet best effort. Unsupported browsers get a notice (FR-149). | `[CONFIRMED]` |
+| NFR-COMP-004 | Screen sizes (decided 2026-12-13): usable from 360 CSS px width upwards in portrait and landscape; live pool-deck modes optimised for tablets. | `[CONFIRMED]` decision |
 | NFR-COMP-002 | Server: Node.js ≥22.9, PostgreSQL 16. | `[CONFIRMED]` |
 | NFR-COMP-003 | DSV7 and DSV8 file formats for competition definitions and results; Lenex `[DEFERRED]`. | `[CONFIRMED]` |
 | NFR-PORT-001 | Deployable on x86/ARM Linux VPS, Raspberry Pi, macOS, Docker Compose, GitHub Codespaces. | `[CONFIRMED]` (guides) |
@@ -99,4 +100,5 @@ reference instead of an invented value.
 | NFR-USE-002 | Responsive layout with side navigation on desktop and bottom navigation on mobile; pool-deck modes with enlarged buttons and hidden navigation. | `[CONFIRMED]` |
 | NFR-USE-003 | Connectivity status always visible; sync errors understandable (translated server messages). | `[CONFIRMED]` |
 | NFR-A11Y-001 | Interactive controls carry `aria-label`/`aria-pressed` where icon-only; document `lang` set. | `[CONFIRMED]` (partial, by inspection) |
-| NFR-A11Y-002 | Conformance target (e.g. WCAG 2.1 AA / BITV 2.0) and audit. | `[OPEN]` OQ-009 |
+| NFR-A11Y-002 | Conformance target (decided 2026-12-13): WCAG 2.2 level AA. Verified by automated axe checks in CI (critical/serious violations fail the build; moderate/minor are reported) and a manual check before each MAJOR release (keyboard only, NVDA on Windows/Firefox, VoiceOver on iOS Safari) recorded in the release checklist (TC-105, IU-126). Violations found by the first run become backlog items; the target is reached when the axe gate is green and the manual check finds no AA failure. | `[CONFIRMED]` decision, not yet implemented |
+| NFR-A11Y-003 | Scope (decided 2026-12-13): all screens including the live pool-deck modes. Exceptions: time-critical stopwatch timing in live modes (WCAG 2.2.1 "essential" exception), printed/PDF plan output. Exceptions are listed in the accessibility statement (FR-150). | `[CONFIRMED]` decision |

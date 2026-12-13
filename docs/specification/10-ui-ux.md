@@ -41,7 +41,7 @@ Default start module depends on role (`shell.defaultModuleFor`).
 | SCR-003 | Reset password | `#/reset-password/<token>` | public | New password (+ MFA code) | FR-006 |
 | SCR-004 | MFA challenge / forced setup | `authScreens.js`, `mfa.js` | all | Enter code or recovery code; scan QR, confirm, store recovery codes | FR-011, FR-013 |
 | SCR-005 | My profile | `profile` (`profile.js`, `mfa.js`) | all | Name, language, e-mail, password, push toggle, MFA management, export data, delete account; decided: notification settings per type (FR-101) | FR-007..FR-012, FR-096, FR-131, FR-132 |, FR-101
-| SCR-006 | Legal & privacy | `info` (`info.js`) | all (generic before login) | Read club imprint, privacy notice, cookie notice, terms | FR-035 |
+| SCR-006 | Legal & privacy | `info` (`info.js`) | all (generic before login) | Read club imprint, privacy notice, cookie notice, terms; decided: accessibility statement (FR-150) | FR-035, FR-150 |
 | SCR-007 | View picker | `viewPicker.js` | all | Choose view, "always start in this view" | FR-141 |
 | SCR-010 | Dashboard | `dashboard` | admin, trainer, athlete | Overview tiles; navigate to details | FR-088 |
 | SCR-011 | Calendar | `calendar` | all club roles | Week/month/quarter/year, filters, my/club toggle, team filter, season entries, create plan from day | FR-090..FR-093 |
@@ -114,4 +114,8 @@ Default start module depends on role (`shell.defaultModuleFor`).
   `aria-pressed`; `document.lang` follows the locale.
 - Colour coding (traffic lights, stroke/sex colours, calendar types) is
   complemented by symbols/text where implemented; a formal accessibility
-  target is not defined → OQ-009.
+  target is not defined today. Decided 2026-12-13: WCAG 2.2 AA for all
+  screens incl. live modes (exceptions: stopwatch timing, print/PDF), axe
+  gate in CI, manual check per MAJOR release, accessibility statement
+  (NFR-A11Y-002/003, FR-150); minimum width 360 px (NFR-COMP-004);
+  unsupported-browser notice (FR-149).
