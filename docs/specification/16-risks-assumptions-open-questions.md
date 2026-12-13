@@ -18,16 +18,17 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | RISK-010 | No API versioning: strict schemas reject unknown fields, so long-offline old clients may fail to push after schema changes (and vice versa). | L | M | Legacy stripping exists for comments. Decided: compatibility policy per ADR-015 (IU-124, IU-125) | dev |
 | RISK-011 | Club-wide announcements push to every club account including parents and referees, who today cannot open them. | L | L | Decided: parents/referees get a read-only announcement view (IU-120) and per-type push settings (IU-121) | product |
 | RISK-012 | CSV exports move personal data of (mostly minor) athletes — for trainers including RPE, a possible Art. 9 category (RISK-007) — into files outside the platform: not covered by erasure/retention, easily forwarded. | M | M | Notes excluded, admin export without RPE (BR-036); decided: athletes export only own results (IU-116), exports audit-logged and mentioned in the privacy notice (IU-117) | product / club |
+| RISK-013 | The decided reference hardware (2 vCPU / 4 GB) is half the measured baseline (4 vCPU); the argon2 pool shrinks to 1 worker and the default Prisma pool to 5, so login and push p95 targets (NFR-PERF-005) and the 30 s stress limit (NFR-PERF-010) may be missed. | M | M | Measure first (IU-128); each missed target becomes a performance IU with the measured value | dev |
 
 ## 16.2 Assumptions
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.16) |
-| AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.17) |
+| AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | Confirmed by OQ-003 decision (NFR-SCAL-003, 2026-12-13) |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
-| AS-005 | A single-host deployment per installation is sufficient; horizontal scaling is not a near-term need. | OQ-003 |
+| AS-005 | A single-host deployment per installation is sufficient; horizontal scaling is not a near-term need. | Confirmed by OQ-003 decision (NFR-SCAL-003, 2026-12-13) |
 | AS-006 | Target devices run current evergreen browsers with IndexedDB and Service Worker support (iOS Safari incl. Web Push for installed PWAs). | Confirmed by OQ-009 decision (NFR-COMP-001, 2026-12-13) |
 | AS-007 | Device clocks are approximately correct (minutes, not hours, of skew). | RISK-005 |
 | AS-008 | DSV7/DSV8 formats remain stable; files are obtained manually by coaches. | — |
@@ -40,7 +41,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 |---|---|---|---|
 | OQ-001 | Is a Lenex importer needed (which clubs/federations deliver Lenex only)? | Effort vs. benefit of IU-111 | IU-111 |
 | OQ-002 | Availability, RPO, RTO, staging, off-site backups? **Decided 2026-12-10/12 (owner):** nothing promised to clubs; internal targets RTO ≤ 24 h, availability > 95 % (AS-009, AS-010), RPO ≤ 24 h; no permanent staging; encrypted off-site backups in the EU at another provider, 30-day retention, quarterly restore drills; privacy sentence about backups (NFR-AVAIL-003). | Operations design, backups, monitoring | IU-107, IU-119 |
-| OQ-003 | What is the reference workload (clubs per installation, devices, data volume) and what p95 targets apply to push/pull and to UI responsiveness on mid-range phones? | NFR-PERF-005/007, NFR-SCAL-003 | NFR targets |
+| OQ-003 | Reference workload and performance targets? **Decided 2026-12-13 (owner):** profile `full` per installation (10 clubs, 200 devices, ~23 000 rows/club), single host; normal peak 10 % concurrent with p95 targets API ≤ 500 ms, login ≤ 1.5 s, pull page ≤ 1 s, push ≤ 3 s, initial sync ≤ 60 s; stress all devices: correctness, ≤ 30 s; reference hardware 2 vCPU / 4 GB; client targets 3 s / 1 s / 100 ms on throttled Chromium; enforced manually before every MINOR/MAJOR release. | NFR-PERF-005/007/009/010, NFR-SCAL-003 | IU-128, IU-129 |
 | OQ-004 | How should rate limiting treat sync traffic? **Decided 2026-12-12 (owner):** per user for authenticated requests (pull 600/min, push 120/min, others 100/min), IP ceiling 3 000/min, in-memory per instance, page size 200 (Ch. 9.4). | RISK-002 | IU-103 |
 | OQ-005 | Legal assessment: are RPE, absence reasons and health-related action items Art. 9 data? Are restriction-of-processing and objection rights needed as features? How is parental consent for minors documented? | RISK-007 | possibly new FRs |
 | OQ-006 | Should the last admin be blocked from deleting their account? **Decided 2026-12-10 (owner): block with 409 `last_admin`; the user promotes another member first or contacts the platform operator (`OPERATOR_CONTACT_EMAIL`); pending invitations do not count; the dialog warns before the password step; the rule applies to all present and future functions, including superadmin ones; closing a club stays a manual operator task.** | BR-013 consistency | IU-102 |

@@ -20,7 +20,7 @@ flowchart LR
 
 | Element | Specification |
 |---|---|
-| Host | 1 VPS (reference: Hetzner CX22 class) or Raspberry Pi / macOS; OS firewall, SSH key auth, fail2ban-style protection (guides §4) |
+| Host | 1 VPS (reference: Hetzner CX22 class; decided reference hardware 2 vCPU / 4 GB RAM, NFR-PERF-009) or Raspberry Pi / macOS (best effort); OS firewall, SSH key auth, fail2ban-style protection (guides §4) |
 | Reverse proxy | Nginx: serves `apps/web` statically with SPA fallback, `sw.js` without caching, proxies API paths without trailing slash, sets security headers |
 | App process | `apps/api/dist/index.js` under PM2 (auto-restart); binds `127.0.0.1:3000` |
 | Database | PostgreSQL 16 on localhost; roles `lane1_app` (runtime) and `lane1_migrator` (migrations) |

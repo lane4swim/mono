@@ -8,7 +8,7 @@
 | Domain unit | Conflict strategies | Vitest (`packages/sync-protocol/test`) | CI |
 | API unit + HTTP | Services with in-memory repositories; routes via `app.inject` incl. guards, rate limits, error mapping | Vitest (`apps/api/test`) | CI |
 | API integration | Prisma repositories/gateways against PostgreSQL (tenant scoping, erasure, job leases, audit) | Vitest (`apps/api/test-integration`) | CI (Postgres service), opt-in locally |
-| Load | Sync push/pull under concurrency, correctness + latency report | Vitest harness spawning real API (`apps/api/test-load`) | CI profile `smoke`; `full` manual |
+| Load | Sync push/pull under concurrency, correctness + latency report | Vitest harness spawning real API (`apps/api/test-load`) | CI profile `smoke` (correctness only); `full` with thresholds manually before every MINOR/MAJOR release on reference hardware (decided 2026-12-13, IU-128) |
 | Frontend unit/DOM | Modules, state, db/outbox, sync client, parsers, i18n parity, SW precache, render guards | Vitest + jsdom + fake-indexeddb (`apps/web/test`) | CI |
 | Mail snapshots | Every e-mail template | Vitest snapshots | CI |
 | Static | Typecheck incl. tests/scripts; ESLint all workspaces | tsc, ESLint | CI |
@@ -111,6 +111,8 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-123 | Compatibility: committed outbox fixtures of earlier releases validate and apply; unknown fields are stripped and logged by name only; missing optional fields get defaults | unit | `[PROPOSED]` | NFR-MAINT-008, BR-042, IU-125 |
 | TC-124 | Browser check: with `serviceWorker`, `indexedDB` or `crypto.randomUUID` removed (jsdom/Playwright init script), the unsupported notice appears in DE/EN and `app.js` does not start; with all present the app boots | unit + E2E | `[PROPOSED]` | FR-149, IU-127 |
 | TC-125 | Accessibility statement reachable before login in DE and EN, shows target, exceptions, review date and `operatorContactEmail` | unit | `[PROPOSED]` | FR-150, IU-127 |
+| TC-126 | Load `full` on reference hardware (2 vCPU / 4 GB): new scenario `normal-peak` (20 concurrent devices: login, ordinary reads, pull pages, push batches of 200, one complete initial sync) meets the NFR-PERF-005 p95 targets; stress scenarios (all 200 devices) have no failed or lost events and no request > 30 s | load (manual, release) | `[PROPOSED]` | NFR-PERF-005, NFR-PERF-010, NFR-SCAL-003, IU-128 |
+| TC-127 | Client performance: Chromium with 4× CPU throttling and a seeded full club data set; offline start to interactive dashboard ≤ 3 s, view switch/plan open ≤ 1 s, live-mode input feedback ≤ 100 ms (p95 over 20 runs) | E2E perf (manual, release) | `[PROPOSED]` | NFR-PERF-007, IU-129 |
 
 ## 14.4 Requirements coverage
 
@@ -123,7 +125,7 @@ FR-144 help pages) are covered only indirectly or manually.
 1. Add a small browser E2E suite (TC-104) for the offline round trip and the
    role-based navigation; it is the main uncovered integration seam
    (IndexedDB ↔ SW ↔ API).
-2. Turn load test reporting into thresholds once NFR-PERF-005 targets are
-   agreed (OQ-003).
+2. Enforce the decided NFR-PERF-005/007 targets before each release (TC-126,
+   TC-127; IU-128, IU-129).
 3. Add the accessibility gate (TC-105, IU-126) for the decided WCAG 2.2 AA target.
 4. Add a regression test for each Major finding before fixing it (TC-101..103).
