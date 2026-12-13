@@ -24,7 +24,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.17) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.18) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | Confirmed by OQ-003 decision (NFR-SCAL-003, 2026-12-13) |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
@@ -39,7 +39,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Question | Why it matters | Blocks |
 |---|---|---|---|
-| OQ-001 | Is a Lenex importer needed (which clubs/federations deliver Lenex only)? | Effort vs. benefit of IU-111 | IU-111 |
+| OQ-001 | Is a Lenex importer needed? **Decided 2026-12-13 (owner):** not now; Lenex import stays `[DEFERRED]` as future development. The import pipeline remains format-independent. Open points for later refinement: real test files, scope (results only or definitions too), `.lxf`/`.lef`, mapping rules. | Effort vs. benefit of IU-111 | IU-111 (Deferred) |
 | OQ-002 | Availability, RPO, RTO, staging, off-site backups? **Decided 2026-12-10/12 (owner):** nothing promised to clubs; internal targets RTO ≤ 24 h, availability > 95 % (AS-009, AS-010), RPO ≤ 24 h; no permanent staging; encrypted off-site backups in the EU at another provider, 30-day retention, quarterly restore drills; privacy sentence about backups (NFR-AVAIL-003). | Operations design, backups, monitoring | IU-107, IU-119 |
 | OQ-003 | Reference workload and performance targets? **Decided 2026-12-13 (owner):** profile `full` per installation (10 clubs, 200 devices, ~23 000 rows/club), single host; normal peak 10 % concurrent with p95 targets API ≤ 500 ms, login ≤ 1.5 s, pull page ≤ 1 s, push ≤ 3 s, initial sync ≤ 60 s; stress all devices: correctness, ≤ 30 s; reference hardware 2 vCPU / 4 GB; client targets 3 s / 1 s / 100 ms on throttled Chromium; enforced manually before every MINOR/MAJOR release. | NFR-PERF-005/007/009/010, NFR-SCAL-003 | IU-128, IU-129 |
 | OQ-004 | How should rate limiting treat sync traffic? **Decided 2026-12-12 (owner):** per user for authenticated requests (pull 600/min, push 120/min, others 100/min), IP ceiling 3 000/min, in-memory per instance, page size 200 (Ch. 9.4). | RISK-002 | IU-103 |
@@ -64,7 +64,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | Item | Source | Note |
 |---|---|---|
-| Lenex import | handbook §15 | OQ-001 |
+| Lenex import | handbook §15 | OQ-001 — deferred (2026-12-13) |
 | Event-driven push (new comments, new start lists) | phase2-plan §5.1 | — |
 | Athlete view of required times | handbook §15 | May be implemented later; athletes keep read access to the required data (OQ-008 decided) |
 | Referee scheduling suggestions | handbook §15 | — |
