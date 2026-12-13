@@ -152,6 +152,7 @@ Full records in Appendix B.
 | ADR-012 | Module packages per club enforced in UI and API |
 | ADR-013 | Admin role = club administration only; training data written only by trainers |
 | ADR-014 | Comments as own sync store referencing their target |
+| ADR-015 | Release SemVer, client version header with minimum version (426), additive schema changes (decided 2026-12-13, not yet implemented) |
 
 ## 7.7 Cross-cutting concepts
 

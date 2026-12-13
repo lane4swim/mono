@@ -9,7 +9,7 @@
 | Authentication | `Authorization: Bearer <access token>` (RS256 JWT, claims include `sub`, `roles`, `clubId`, `athleteId`). No cookies. |
 | Validation | Request bodies/queries validated with Zod schemas from `@lane1/shared-types`; failures → `400 { error: "validation_failed", issues: [...] }`. |
 | Errors | `{ error: <code>, message: <German text> }`; status/code mapping centralised in `plugins/httpErrorHandler.ts` (9.3). |
-| Versioning | No URL versioning. Client and server ship from the same repository; the sync wire contract is the shared-types package. Backward compatibility with older cached clients is handled case by case (e.g. legacy embedded comments are stripped on push). → OQ-007 |
+| Versioning | No URL versioning. Client and server ship from the same repository; the sync wire contract is the shared-types package. Today, compatibility with older cached clients is handled case by case (legacy embedded comments are stripped on push). **Decided 2026-12-13 (IU-125):** release SemVer (NFR-MAINT-007); clients send `X-Client-Version`; optional `MIN_CLIENT_VERSION` → `426 client_outdated {minVersion}` (FR-147; exempt: `/health`, `POST /auth/refresh`); additive-only schema changes with a compatibility window of ≥ 2 MINOR releases / 90 days (NFR-MAINT-008); unknown fields in sync payloads are stripped and logged (BR-042). |
 | Idempotency | Sync push is idempotent per event ID. Other POSTs are not idempotent (e.g. invitation creation). |
 | Pagination | Sync pull: cursor-based. Audit log: `before` + `limit` (default 50, max 200). Other lists are unpaginated (club-sized). |
 | Module gating | Routes of bookable packages return `403 { error: "module_not_enabled" }` when the club has not booked the package. |
@@ -66,7 +66,7 @@ Auth column: P = public, A = authenticated. Roles: any of the listed roles.
 | API-044 | `POST /api/users/:userId/mfa/reset` | admin (own club), superadmin | `{currentPassword, code?}` → 204 | 401, 403 | FR-014 |
 | API-045 | `GET /api/audit-log?clubId&before&limit` | admin (own), superadmin | → 200 `{entries}` | 400 `club_id_required` | FR-036 |
 | API-046 | `GET /api/admin/jobs` | superadmin | → 200 per job: last run, status, summary, error, failures, next due | — | FR-023 |
-| API-047 | `GET /health` | P | → 200 `{status:"ok", uptimeSeconds, jobs:"ok"|"stale"|"unknown"}` | — | FR-145 |
+| API-047 | `GET /health` | P | → 200 `{status:"ok", uptimeSeconds, jobs:"ok"|"stale"|"unknown"}`; decided (IU-124): plus `version` (release SemVer) | — | FR-145 |
 
 ### Synchronisation
 
@@ -133,6 +133,7 @@ and `npm run` targets (Ch. 13.6).
 | 400 | `validation_failed` | Schema validation failed (`issues[]` attached) |
 | 400 | `club_id_required` | Superadmin call without `clubId` |
 | 400 | `athlete_club_mismatch` | Athlete belongs to a different club |
+| 426 | `client_outdated` | Decided (FR-147): client version below `MIN_CLIENT_VERSION`; body includes `minVersion` |
 | 400 | `cannot_assign_superadmin` | Role change tried to add superadmin |
 | 400 | `qualification_invalid_date_range` | expiry before acquired |
 | 400 | `foreign_competition` | Referee assignment links foreign competition |
@@ -228,5 +229,7 @@ after each page.
 | Personal data export | out | JSON download | From API-014 or local cache |
 | Print/PDF | out | Browser print | `planPdfExport.js` |
 
-OpenAPI: no OpenAPI document exists; the Zod schemas are the contract.
-Generating one from the schemas is `[PROPOSED]` (IU-109).
+OpenAPI: no OpenAPI document exists today; the Zod schemas are the contract.
+**Decided 2026-12-13 (IU-109, NFR-MAINT-009):** OpenAPI 3.1 is generated from
+the Zod schemas and route table into `docs/api/openapi.json`, committed,
+internal only (not served), with a CI drift check.

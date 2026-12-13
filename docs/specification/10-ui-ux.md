@@ -100,6 +100,10 @@ Default start module depends on role (`shell.defaultModuleFor`).
 - Comments save immediately, independent of the surrounding form.
 - Service Worker updates: a new version is downloaded in the background and
   activated on next start (`swUpdate.js`).
+- Decided 2026-12-13: a `426 client_outdated` response shows a blocking
+  "Update required — reload" banner and pauses sync without touching the
+  outbox (FR-147); admins see a one-time "What's new" dialog after an update,
+  and the profile shows the release version (FR-148).
 
 ## 10.6 Responsive and accessibility requirements
 

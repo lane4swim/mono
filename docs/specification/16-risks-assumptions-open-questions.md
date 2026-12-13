@@ -15,7 +15,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | RISK-007 | Health-related data of minors (RPE, absence reasons, "health/load" action items) may qualify as special-category data (GDPR Art. 9) requiring explicit consent / extra safeguards. | M | H | OQ-005 legal assessment | club / operator |
 | RISK-008 | Documentation drift (German docs vs code) misleads developers and AI agents. | H | L | IU-112; this spec as single source of truth | dev |
 | RISK-009 | Backups stored on the same host as the database; host loss = data loss beyond device caches and the assumed 24 h RTO (AS-009) cannot be met. | M | H | Decided: encrypted off-site backups, 30-day retention, quarterly restore drill (IU-119) | operator |
-| RISK-010 | No API versioning: strict schemas reject unknown fields, so long-offline old clients may fail to push after schema changes (and vice versa). | L | M | Legacy stripping exists for comments; define compatibility policy (OQ-007) | dev |
+| RISK-010 | No API versioning: strict schemas reject unknown fields, so long-offline old clients may fail to push after schema changes (and vice versa). | L | M | Legacy stripping exists for comments. Decided: compatibility policy per ADR-015 (IU-124, IU-125) | dev |
 | RISK-011 | Club-wide announcements push to every club account including parents and referees, who today cannot open them. | L | L | Decided: parents/referees get a read-only announcement view (IU-120) and per-type push settings (IU-121) | product |
 | RISK-012 | CSV exports move personal data of (mostly minor) athletes — for trainers including RPE, a possible Art. 9 category (RISK-007) — into files outside the platform: not covered by erasure/retention, easily forwarded. | M | M | Notes excluded, admin export without RPE (BR-036); decided: athletes export only own results (IU-116), exports audit-logged and mentioned in the privacy notice (IU-117) | product / club |
 
@@ -23,7 +23,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.14) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.15) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | OQ-003 |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Legal review (OQ-005) |
@@ -44,7 +44,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | OQ-004 | How should rate limiting treat sync traffic? **Decided 2026-12-12 (owner):** per user for authenticated requests (pull 600/min, push 120/min, others 100/min), IP ceiling 3 000/min, in-memory per instance, page size 200 (Ch. 9.4). | RISK-002 | IU-103 |
 | OQ-005 | Legal assessment: are RPE, absence reasons and health-related action items Art. 9 data? Are restriction-of-processing and objection rights needed as features? How is parental consent for minors documented? | RISK-007 | possibly new FRs |
 | OQ-006 | Should the last admin be blocked from deleting their account? **Decided 2026-12-10 (owner): block with 409 `last_admin`; the user promotes another member first or contacts the platform operator (`OPERATOR_CONTACT_EMAIL`); pending invitations do not count; the dialog warns before the password step; the rule applies to all present and future functions, including superadmin ones; closing a club stays a manual operator task.** | BR-013 consistency | IU-102 |
-| OQ-007 | Versioning policy: release tags, API compatibility window for cached clients, publish an OpenAPI document? | RISK-010 | IU-109 |
+| OQ-007 | Versioning policy? **Decided 2026-12-13 (owner):** monorepo SemVer with git tags and CHANGELOG, admin "What's new" (NFR-MAINT-007, FR-148); `X-Client-Version` + optional `MIN_CLIENT_VERSION` → 426 with reload (FR-147); additive changes, window ≥ 2 MINOR / 90 days, unknown sync fields stripped (NFR-MAINT-008, BR-042); internal OpenAPI with CI drift check (NFR-MAINT-009). ADR-015. | RISK-010 | IU-109, IU-124, IU-125 |
 | OQ-008 | Should athletes lose read access to `competitions`, `entries` and `requiredTimeSets`? **Decided 2026-12-10 (owner): no — an athlete view of required times may be implemented in the future; access stays.** | NFR-PRIV-001 | — |
 | OQ-009 | Supported browser/OS matrix and accessibility target (WCAG 2.1 AA / BITV 2.0)? | NFR-COMP-001, NFR-A11Y-002 | TC-105 |
 | OQ-010 | Commercial model: are packages billed, by whom, and does the software need licensing/billing features? | Scope | — |

@@ -105,6 +105,10 @@ Status: all exist and pass at baseline unless marked `[PROPOSED]`.
 | TC-117 | Backup script: produces an encrypted dump, uploads it off-site, deletes local and remote copies older than 30 days, exits non-zero and writes the error log on any failure; restore drill from the off-site copy on a fresh host completes within 24 h | ops script test + manual drill | `[PROPOSED]` | NFR-AVAIL-002/003, IU-119 |
 | TC-118 | Ops alerts: `npm run alert` sends to `OPERATOR_ALERT_EMAIL`; certificate check alerts at < 14 days; disk check alerts at > 80 %; backup failure triggers an alert; pm2-logrotate config keeps 14 files | ops script test | `[PROPOSED]` | NFR-OPS-001/002, IU-107 |
 | TC-119 | Security alerts: refresh-token reuse and MFA lockout send one e-mail per type per hour with IDs only; 21 failed logins within an hour trigger one alert; log output contains no e-mail addresses, tokens or bodies (incl. qualification-reminder failure messages, which now name the user ID) | unit | `[PROPOSED]` | NFR-OPS-001/002, IU-123 |
+| TC-120 | OpenAPI: generation produces a valid OpenAPI 3.1 document covering every registered route; CI fails when `docs/api/openapi.json` differs from the generated output | build check | `[PROPOSED]` | NFR-MAINT-009, IU-109 |
+| TC-121 | Client version: header sent on every request; below `MIN_CLIENT_VERSION` or missing header → 426 `client_outdated` with `minVersion`, no write, outbox intact, banner shown; `/health` and token refresh exempt; no check when unset | unit + integration | `[PROPOSED]` | FR-147, BR-042, IU-125 |
+| TC-122 | Release version: `sync-version` keeps `package.json`, `version.js` and `CACHE_VERSION` equal (CI fails otherwise); `/health` returns `version`; "What's new" shown once to admins only, not on first install, not without an entry | unit | `[PROPOSED]` | FR-148, NFR-MAINT-007, IU-124 |
+| TC-123 | Compatibility: committed outbox fixtures of earlier releases validate and apply; unknown fields are stripped and logged by name only; missing optional fields get defaults | unit | `[PROPOSED]` | NFR-MAINT-008, BR-042, IU-125 |
 
 ## 14.4 Requirements coverage
 

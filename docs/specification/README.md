@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **System** | Lane 1 — training management for swimming clubs (offline-first PWA + Node.js backend) |
-| **Spec version** | 1.14 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets) |
-| **Date** | 2026-12-12 |
+| **Spec version** | 1.15 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets, versioning) |
+| **Date** | 2026-12-13 |
 | **Status** | Draft — in review (reconstructed from the implementation; awaiting owner ratification, see AS-001) |
 | **Baseline** | Repository `lane4swim/mono`, commit `bec4d2f` (branch `main`, merge of PR #178); initial baseline v1.0 at `7b257a0` (PR #177) |
 | **Language** | English. German domain terms are kept where the product uses them and are explained in Ch. 17. |
@@ -92,15 +92,15 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.14 — 2026-12-12
+PROJECT STATUS — Lane 1 — spec v1.15 — 2026-12-13
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.
 Chapters: 1 🟡 2 🟡 3 🟡 4 🟡 5 🟡 6 🟡 7 🟡 8 🟡 9 🟡 10 🟡 11 🟡 12 🟡 13 🟡 14 🟡 15 🟡 16 🟡 17 🟡
           (complete for as-built scope; pending owner ratification)
-Confirmed decisions: 14 ADRs (ADR-001 … ADR-014), all reconstructed from code/plans
-Open questions: 20 — 14 decided, 6 open
-                (blocking for backlog IUs: OQ-001, OQ-005, OQ-007)
+Confirmed decisions: 15 ADRs (ADR-001 … ADR-014 reconstructed from code/plans; ADR-015 owner decision)
+Open questions: 20 — 15 decided, 5 open
+                (blocking for backlog IUs: OQ-001, OQ-005)
 Assumptions awaiting validation: 10 (key: AS-001 "as-built = as-intended";
                 AS-009/AS-010 RTO 24 h, availability > 95 %)
 Top risks: RISK-001 sync lost update under concurrency, RISK-002 rate limit on shared IP,

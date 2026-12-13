@@ -59,6 +59,7 @@ configuration aborts start.
 | `MFA_ENFORCE` | true | superadmin MFA mandatory |
 | `OPERATOR_CONTACT_EMAIL` (decided, IU-102) | — (unset) | Platform operator contact shown to a last admin who wants to delete their account; optional, generic text if unset; valid e-mail address if set |
 | `OPERATOR_ALERT_EMAIL` (decided, IU-107/IU-123) | — (unset) | Receives operational and security alerts; may equal `OPERATOR_CONTACT_EMAIL`; if unset, alerts are only logged and the API warns at start in production |
+| `MIN_CLIENT_VERSION` (decided, IU-125) | — (unset = no check) | Minimum web-app release (SemVer) the API accepts; raised only with a MAJOR release (FR-147, NFR-MAINT-008) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | — | empty → push only logged |
 | `JOB_SCHEDULER_ENABLED`, `JOB_SCHEDULER_TICK_SECONDS` | true, 300 (min 10) | |
 

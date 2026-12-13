@@ -166,3 +166,22 @@ force; formal owner ratification pending (AS-001). Summary in Ch. 7.6.
   delete by author or trainer; legacy embedded comments stripped on push.
 - **Consequences:** + no document conflicts from commenting. − Extra reference
   checks; author anonymisation on erasure required (FR-134).
+
+## ADR-015 — Release versioning and client compatibility
+
+- **Status:** Accepted 2026-12-13 (owner decision, OQ-007; not yet implemented)
+- **Context:** Offline-first clients can hold an outbox for days; strict
+  schemas reject payloads from older or newer clients; releases had no
+  version identity (RISK-010).
+- **Decision:** One SemVer version per monorepo, git-tagged per deployment
+  (NFR-MAINT-007). Clients send `X-Client-Version`; an optional
+  `MIN_CLIENT_VERSION` makes the server answer 426 `client_outdated`, and the
+  client pauses sync, keeps its outbox and asks for a reload (FR-147). Schema
+  changes are additive with a window of ≥ 2 MINOR releases / 90 days;
+  unknown sync fields are stripped (NFR-MAINT-008, BR-042). OpenAPI is
+  generated internally with a CI drift check (NFR-MAINT-009). Alternatives
+  rejected: URL versioning (single deployable unit, no third-party clients),
+  accepting old payloads indefinitely (unbounded legacy code).
+- **Consequences:** + defined upgrade path for long-offline devices; release
+  identity in `/health` and UI. − release discipline (version sync script,
+  CHANGELOG, payload fixtures per release).
