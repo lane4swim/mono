@@ -120,6 +120,11 @@ Test case → Epic / IU. "sync" = API-060/061 with the listed store.
 | FR-144 | BO-03 | — | SCR-070 | — | — | manual | EP-15 |
 | FR-145 | BO-07 | US-009 | — | API-047 | ScheduledJobState | TC-020 | EP-15 |
 | FR-146 | BO-03 | US-044, US-045 | SCR-017, SCR-021, SCR-023 | API-113 | AuditLogEntry | TC-046, TC-109 | EP-15, IU-117 |
+| FR-147 | BO-01 | — | banner | all API | — | TC-121 | IU-125 |
+| FR-148 | BO-07 | — | SCR-005 | API-047 | — | TC-122 | IU-124 |
+| FR-149 | BO-01 | — | notice page | — | — | TC-124 | IU-127 |
+| FR-152 | BO-05 | — | SCR-001, SCR-006 | API-010 | — | TC-125 | IU-127 |
+| FR-153 | BO-05 | — | SCR-010 sessions, athletes, action items | sync sessions, actionItems | TrainingSession, ActionItem | TC-128 | IU-130 |
 | FR-150 | BO-07 | US-009 | — | — | ScheduledJobState | TC-020 | EP-16, IU-107 |
 | FR-151 | BO-07 | — | — | CLI | ScheduledJobState | TC-020 | EP-16 |
 

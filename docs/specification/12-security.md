@@ -126,7 +126,7 @@ announcements through the same endpoint (API-114).
 | Account data | User: name, e-mail, roles, locale, consent, MFA metadata | All users | Access, communication | Until erasure + 30 d |
 | Athlete master data | Athlete: name, birthdate, gender, group, join date, notes, national ID | Athletes (often minors) | Training organisation, result import | Until deleted by admin or erasure of linked account |
 | Performance data | Results, start list entries, splits, PBs | Athletes | Performance tracking, competitions | As above |
-| Health-related data | RPE, attendance notes/absence reasons, action items category "health/load" | Athletes | Load management | As above — special category risk → OQ-005 |
+| Health-related data | RPE, attendance notes/absence reasons, action items category "health/load" | Athletes | Load management | As above. Decided 2026-12-14 (OQ-005): no Art. 9 data is processed — RPE as training feedback, fixed absence reasons, "Load" category, no-medical-details hints (NFR-PRIV-007, FR-153) |
 | Qualifications | Type, dates, notes | Members | Licence management | Until deleted / erasure |
 | Referee duties | Assignments, responses | Referees | Staffing | Until deleted / erasure |
 | Family relations | ParentLink | Parents, children | Parent access | Cascade with either side |
@@ -134,10 +134,13 @@ announcements through the same endpoint (API-114).
 | Technical | Refresh tokens, push endpoints, audit log (IP not stored), sync ledger | Users | Security, operation | Tokens 30 d; ledger 90 d; audit 365 d |
 
 Controller: each club for its members (per-club legal info, FR-035); the
-platform operator acts as processor `[ASSUMPTION]` AS-004. Data subject rights:
+platform operator acts as processor with a DPA per club (confirmed 2026-12-14, OQ-005/OQ-010; AS-004). Data subject rights:
 access (FR-131), erasure (FR-132), rectification via profile/admin, consent
-(FR-130). Not implemented: restriction of processing, data portability in a
-standard format beyond JSON, objection workflow → OQ-005. CSV exports of
+(FR-130). Not implemented: restriction of processing and objection workflow — decided
+2026-12-14 (OQ-005) to handle both organisationally via the club's privacy
+contact; the JSON export suffices for portability (NFR-PRIV-007). The legal
+basis for athletes' data is club membership (NFR-PRIV-005); a legal review of
+these decisions is pending (AS-011). CSV exports of
 results and attendance (FR-069, FR-087, FR-089) are staff/analysis tools, not
 an Art. 20 portability feature; they are generated in the browser from the
 local, already-authorised data set and leave the platform's erasure scope

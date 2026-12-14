@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **System** | Lane 1 — training management for swimming clubs (offline-first PWA + Node.js backend) |
-| **Spec version** | 1.19 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets, versioning, browsers/accessibility, performance targets, commercial model) |
+| **Spec version** | 1.20 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets, versioning, browsers/accessibility, performance targets, commercial model, health data minimisation) |
 | **Date** | 2026-12-14 |
 | **Status** | Draft — in review (reconstructed from the implementation; awaiting owner ratification, see AS-001) |
 | **Baseline** | Repository `lane4swim/mono`, commit `bec4d2f` (branch `main`, merge of PR #178); initial baseline v1.0 at `7b257a0` (PR #177) |
@@ -92,23 +92,23 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.19 — 2026-12-14
+PROJECT STATUS — Lane 1 — spec v1.20 — 2026-12-14
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.
 Chapters: 1 🟡 2 🟡 3 🟡 4 🟡 5 🟡 6 🟡 7 🟡 8 🟡 9 🟡 10 🟡 11 🟡 12 🟡 13 🟡 14 🟡 15 🟡 16 🟡 17 🟡
           (complete for as-built scope; pending owner ratification)
 Confirmed decisions: 15 ADRs (ADR-001 … ADR-014 reconstructed from code/plans; ADR-015 owner decision)
-Open questions: 20 — 19 decided, 1 open
-                (blocking for backlog IUs: OQ-005; Lenex IU-111 deferred)
+Open questions: 20 — 20 decided, 0 open
+                (no blockers; Lenex IU-111 deferred; legal review of OQ-005 pending, AS-011)
 Assumptions awaiting validation: 7 (key: AS-001 "as-built = as-intended";
                 AS-009/AS-010 RTO 24 h, availability > 95 %)
 Top risks: RISK-001 sync lost update under concurrency, RISK-002 rate limit on shared IP,
            RISK-004 RPO/RTO and monitoring decided but not implemented,
            RISK-013 2 vCPU reference hardware may miss targets
 Quality: 0 Critical, 6 Major, 11 Minor findings, 1 Minor closed (Appendix D)
-Next step: owner reviews Ch. 16.3 open questions and Appendix D, ratifies the baseline
-           (→ next minor version), then prioritises backlog IUs in Ch. 15.4.
+Next step: legal review of the OQ-005 decisions (AS-011); owner ratifies the baseline
+           (AS-001), then implements the Ready backlog IUs in Ch. 15.4.
 ```
 
 ## How to use this specification for changes

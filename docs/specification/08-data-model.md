@@ -52,7 +52,7 @@ Legend — **Sync**: synchronised via the generic sync API (store name);
 | ENT-SectionTemplate | `section_templates` | `sectionTemplates` | Reusable section | `name`, `description`, `tags[]`, `entries Json` (ExerciseEntry[] ≤200) | FR-054 |
 | ENT-Plan | `plans` | `plans` | Weekly plan | `name`, `weekStart`, `groupId?`, `status` (aktiv/archiv), `days Json` (PlanDay[] ≤60) | FR-050..FR-052 |
 | ENT-PlanCycle | `plan_cycles` | `planCycles` | Multi-week cycle | `name`, `description`, `weeks Json` (CycleWeek[] ≤52) | FR-056 |
-| ENT-TrainingSession | `sessions` | `sessions` | Recorded session | `date`, `groupId?`, `planId?`, `trainerNote`, `attendance Json` (≤500), `coachIds String[]`, `actualDistance?` | FR-065..FR-067 |
+| ENT-TrainingSession | `sessions` | `sessions` | Recorded session | `date`, `groupId?`, `planId?`, `trainerNote`, `attendance Json` (≤500; record: `athleteId`, `present`, `rpe`, `note`; decided 2026-12-14: `absenceReason` excused/unexcused/unspecified or null — Zod only, no Prisma migration since JSON), `coachIds String[]`, `actualDistance?` | FR-065..FR-067 |
 | ENT-ActionItem | `action_items` | `actionItems` | Development goal | `athleteId`, `title`, `description`, `category`, `status` (offen/progress/done), `assignedTrainerId?`, `createdDate`, `dueDate?` | FR-068 |
 | ENT-Announcement | `announcements` | `announcements` | Club/group message | `groupId?`, `authorId?`, `title`, `body` | FR-095 |
 | ENT-CalendarEntry | `calendar_entries` | `calendarEntries` | Season planning entry | `kind` (publicHoliday, schoolHoliday, poolClosure, trainingCamp, trainingSlot), `title`, `startDate`, `endDate`, `groupId?`, `weekdays Int[]`, `startTime?`, `endTime?` (HH:MM), `pauseDuring String[]`, `poolLength?`, `location`, `note` | FR-091 |
