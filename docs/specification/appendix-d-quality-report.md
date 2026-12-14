@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.18 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.19 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -81,8 +81,8 @@ Code is treated as authoritative (AS-001) unless the owner decides otherwise.
 ## D.5 Missing information
 
 Owner decisions are needed for OQ-001 … OQ-014 (Ch. 16.3). Information that
-cannot be derived from the repository: commercial model (OQ-010), legal
-assessment of health-related data (OQ-005). Service levels (OQ-002) and the
+cannot be derived from the repository: legal assessment of health-related
+data (OQ-005). The commercial model (OQ-010) was decided in v1.19. Service levels (OQ-002) and the
 reference workload (OQ-003) were decided in v1.13 and v1.17.
 
 ## D.6 Unresolved decisions and implementation blockers
@@ -95,7 +95,7 @@ Ready without decisions: IU-101, IU-102, IU-103, IU-104, IU-105, IU-106, IU-107,
 
 ## D.7 Recommendations
 
-1. Owner ratifies the baseline (→ next minor version) and answers the remaining OQ-005 and OQ-010 (OQ-001 deferred, OQ-002 decided).
+1. Owner ratifies the baseline (→ next minor version) and answers the remaining OQ-005 (OQ-001 deferred, all others decided).
 2. Implement IU-101 first (data integrity), then IU-114/IU-115 (account deletion safeguards, decided) and IU-102 after OQ-006 — IU-102 and IU-114 touch the same endpoint and can be done together.
 3. Define operations baseline (OQ-002/013) and implement IU-107 with off-site
    backups.

@@ -25,6 +25,7 @@ flowchart LR
 | App process | `apps/api/dist/index.js` under PM2 (auto-restart); binds `127.0.0.1:3000` |
 | Database | PostgreSQL 16 on localhost; roles `lane1_app` (runtime) and `lane1_migrator` (migrations) |
 | Alternative | Docker Compose (`docker-compose.yml`): `postgres` → one-shot `migrate` → `api`; intended for local development |
+| Operating model | Decided 2026-12-14 (OQ-010): one operator hosts several clubs per installation (≤ reference workload) as processor with a data processing agreement per club, or a club self-hosts; contracts and fees are handled outside the software; no SLA towards clubs (terms text `termsAvailabilityText` already states that uninterrupted operation is not guaranteed) |
 | Demo hosting | GitHub Pages workflow `static.yml` publishes `apps/web` on push to `main` (demo usage without backend) |
 
 ## 13.2 Environments

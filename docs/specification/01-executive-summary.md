@@ -43,8 +43,13 @@ data access on the server.
 | BO-06 | Support club administration around the sport: invitations and roles, qualifications with expiry reminders, referee duties, parent access, announcements, push notifications, audit log. | Ch. 3.3, 3.10–3.12. | `[CONFIRMED]` |
 | BO-07 | Be cheap and simple to self-host on a small VPS or Raspberry Pi. | Single Node process + PostgreSQL + Nginx; deployment guides for six targets (Ch. 13). | `[CONFIRMED]` |
 
-Commercial objectives (pricing of module packages, target number of clubs,
-SLA towards clubs) are not documented in the repository → OQ-010.
+Commercial model (decided 2026-12-14, OQ-010) `[CONFIRMED]`: the software has
+no billing, licensing or contract features. An operator hosts several clubs
+on one installation (up to the reference workload, NFR-SCAL-003) as
+processor under a data processing agreement with each club, or a club
+self-hosts. Packages and any fees are agreed outside the app; the superadmin
+enables packages by hand (FR-022). There are no per-club limits and no SLA
+towards clubs; availability and recovery targets stay internal (NFR-AVAIL-002).
 
 ## 1.4 Scope
 
@@ -80,7 +85,8 @@ SLA towards clubs) are not documented in the repository → OQ-010.
   relay line-up, performance tests, personal goals, advance absence notice,
   iCal subscription, real-time sync, club backup, further languages.
 - Open self-registration (deliberately excluded, ADR-005).
-- Payment/billing for module packages (not mentioned anywhere → OQ-010).
+- Payment, billing, licensing and contract data for module packages; per-club
+  usage limits (decided 2026-12-14, OQ-010).
 - Native mobile apps (PWA only, ADR-002).
 
 ## 1.5 Key constraints

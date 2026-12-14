@@ -21,6 +21,7 @@
 | 1.16 | 2026-12-13 | OQ-009 decided: browser matrix and ≥ 360 px, unsupported-browser notice; WCAG 2.2 AA for all screens with stopwatch and print exceptions; axe CI gate on three engines plus manual check per MAJOR release; accessibility statement. IU-106 extended, new IU-126/IU-127, TC-104/105 refined, TC-124/125. | FR-149, FR-150, NFR-COMP-001, NFR-COMP-004, NFR-A11Y-002, NFR-A11Y-003, SCR-006, Ch. 10.6, TC-104, TC-105, TC-124, TC-125, IU-106, IU-126, IU-127, OQ-009, AS-006, Q-I04 | Owner decision |
 | 1.17 | 2026-12-13 | OQ-003 decided: reference workload = profile `full` on one host; normal peak (10 % concurrent) p95 targets for API, login, pull, push and initial sync; stress correctness with 30 s limit; reference hardware 2 vCPU / 4 GB; client targets on throttled Chromium; release-time enforcement. New IU-128/IU-129, TC-126/127, RISK-013; AS-002/AS-005 confirmed. | NFR-PERF-005, NFR-PERF-007, NFR-PERF-009, NFR-PERF-010, NFR-SCAL-003, Ch. 13 host, Ch. 14, TC-126, TC-127, IU-128, IU-129, RISK-013, AS-002, AS-005, OQ-003, Q-I03 | Owner decision |
 | 1.18 | 2026-12-13 | OQ-001 decided: Lenex import stays deferred as future development; IU-111 set to Deferred and removed from the blocker list. | OQ-001, IU-111, Ch. 16.5, Appendix D | Owner decision |
+| 1.19 | 2026-12-14 | OQ-010 decided: no billing/licensing/contract features; multi-club hosting by an operator as processor with DPA per club or self-hosting; no per-club limits; no SLA towards clubs. No new IUs. | OQ-010, Ch. 1.3, 1.4, 13.1 | Owner decision |
 
 ## Versioning rules
 
