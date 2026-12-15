@@ -5,7 +5,7 @@
 // Entwicklungsplan, Abschnitt 6.3) — eigene Änderungen zuerst hochladen,
 // damit sie nicht durch einen Pull-Konflikt mit dem eigenen, noch nicht
 // gesendeten Stand kollidieren.
-import { getSendableSyncEvents, bulkUpdateSyncEvents, applyPulledChanges, put, get, putWithoutSync, removeWithoutSync } from './db.js';
+import { getSendableSyncEvents, bulkUpdateSyncEvents, applyPulledChanges, put, get, putWithoutSync, removeWithoutSync, removeResultsNotOwnedBy } from './db.js';
 import * as api from './apiClient.js';
 
 const META_CURSOR_KEY = 'syncCursor';
@@ -237,7 +237,31 @@ export async function pull() {
 // Führt einen vollständigen Sync-Zyklus aus (push, dann pull) und wirft
 // bei einem Netzwerk-/Serverfehler weiter, damit der Aufrufer (siehe
 // modules/syncQueue.js) eine passende Fehlermeldung anzeigen kann.
+// Athlet:innen (ohne Staff-Rolle) erhalten vom Server nur ihre eigenen
+// Ergebnisse. Ältere App-Versionen haben die Ergebnisse des ganzen Vereins
+// lokal abgelegt; diese werden einmalig entfernt — ohne Sync-Events, denn
+// es ist eine reine Bereinigung der lokalen Kopie. Eigene Ergebnisse
+// (auch noch nicht übertragene) bleiben unberührt, ein erneuter Abzug ist
+// daher nicht nötig. Der Provider (registriert in state.js) liefert
+// { athleteId } für athlet:innen-gescopte Konten, sonst null.
+const RESULTS_SCOPE_META_KEY = 'resultsOwnOnlyV1';
+let resultScopeProvider = () => null;
+export function setResultScopeProvider(fn) {
+  resultScopeProvider = fn;
+}
+
+export async function pruneForeignResultsOnce() {
+  const scope = resultScopeProvider();
+  if (!scope) return false;
+  const done = await get('meta', RESULTS_SCOPE_META_KEY);
+  if (done && done.athleteId === (scope.athleteId ?? null)) return false;
+  await removeResultsNotOwnedBy(scope.athleteId ?? null);
+  await put('meta', { id: RESULTS_SCOPE_META_KEY, athleteId: scope.athleteId ?? null });
+  return true;
+}
+
 export async function runSync() {
+  await pruneForeignResultsOnce();
   const pushResult = await push();
   const pullResult = await pull();
   return { ...pushResult, ...pullResult };

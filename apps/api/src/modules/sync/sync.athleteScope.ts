@@ -64,6 +64,15 @@ export function scopeChangeForAthlete(change: SyncChange, athleteId: string | nu
     return change;
   }
 
+  // Ergebnisse: Athlet:innen sehen nur ihre eigenen Zeiten, nicht die
+  // Ergebnisse des ganzen Vereins (BR-017). Löschmarkierungen laufen oben
+  // unverändert durch.
+  if (change.store === 'results') {
+    const payload = change.payload as { athleteId?: unknown } | null;
+    if (!athleteId || payload?.athleteId !== athleteId) return null;
+    return change;
+  }
+
   if (change.store === 'actionItems') {
     const payload = change.payload as { athleteId?: unknown } | null;
     if (payload?.athleteId !== athleteId) return null;

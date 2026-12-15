@@ -327,6 +327,12 @@ Zeiten aus Training und Wettkampf erfassen (Athlet:in, Disziplin, Zeit, Datum,
 Bahnlänge, PB), filtern nach Athlet:in und Disziplin, Verlaufsdiagramm je
 Disziplin. Athlet:innen sehen ihre eigenen Zeiten.
 
+Athlet:innen ohne Trainer- oder Admin-Rolle erhalten vom Server nur ihre
+eigenen Ergebnisse, nicht die des ganzen Vereins. Die Zeitenliste zeigt für
+sie keinen Athlet:innen-Filter, und der CSV-Export enthält nur die eigenen
+Zeiten. Ergebnisse anderer, die eine ältere App-Version auf dem Gerät
+gespeichert hat, werden beim nächsten Abgleich einmalig entfernt.
+
 **CSV-Export** der angezeigten Auswahl für Excel/Google Sheets: eine Zeile je
 Ergebnis mit Datum, Name, Disziplin, Bahn, Zeit (auch in Sekunden), Bestzeit,
 Kontext, Wettkampf, Platz und Status. Format nach Spracheinstellung: Deutsch

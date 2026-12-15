@@ -15,7 +15,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../js/demoMode.js', () => ({ IS_DEMO: false }));
 vi.mock('../js/i18n.js', () => ({ setLocale: vi.fn(), detectInitialLocale: () => 'de-DE' }));
-vi.mock('../js/syncClient.js', () => ({ resetCursor: vi.fn() }));
+vi.mock('../js/syncClient.js', () => ({ resetCursor: vi.fn(), setResultScopeProvider: vi.fn() }));
 vi.mock('../js/apiClient.js', () => ({
   login: vi.fn(),
   refreshTokens: vi.fn(),
