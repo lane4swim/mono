@@ -107,7 +107,7 @@ Top risks: RISK-002 rate limit on shared IP (per-user limits since v1.27; multi-
            RISK-004 RPO/RTO and monitoring decided but not implemented,
            RISK-013 2 vCPU reference hardware may miss targets
 Quality: 0 Critical, 6 Major, 11 Minor findings, 1 Minor closed (Appendix D)
-Next step: Wave 1 of the implementation plan;
+Next step: Wave 2 of the implementation plan (Wave 1 done: IU-102, IU-103, IU-117, IU-118);
            in parallel legal review of OQ-005 (AS-011) and baseline ratification (AS-001).
 ```
 
