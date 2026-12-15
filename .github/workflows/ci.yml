@@ -185,6 +185,14 @@ jobs:
         # (Spezifikation Ch. 15.6, TC-129).
         run: npm run test:scripts
 
+      - name: Betriebsskripte prüfen (Backup, TC-117)
+        # Braucht age und rsync; pg_dump und das Off-site-Ziel werden im
+        # Test durch einen Stub bzw. ein lokales Verzeichnis ersetzt.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age rsync
+          npm run test:ops
+
       - name: Lint (alle Workspaces)
         run: npm run lint --workspaces --if-present
 
