@@ -945,12 +945,25 @@ export function createAuthService(deps: AuthServiceDeps) {
     // (Refresh Tokens), und Planung des endgültigen, unwiderruflichen
     // Hard-Purge nach der Aufbewahrungsfrist (siehe
     // jobs/purgeExpiredDeletions.ts).
-    async requestAccountDeletion(userId: string) {
+    //
+    // Vorher bestätigt die Person mit dem aktuellen Passwort und, falls sie
+    // TOTP nutzt, mit einem zweiten Faktor — geprüft wie beim Abschalten der
+    // Zwei-Faktor-Anmeldung (mfa.service.ts: disable()), Passwort vor Code.
+    // Ein verwendeter Wiederherstellungscode ist danach verbraucht. Schlägt
+    // eine Prüfung fehl, bleibt alles unverändert.
+    async requestAccountDeletion(userId: string, currentPassword: string, secondFactor: SecondFactorInput = {}) {
       // Vor requestErasure() geladen (nicht danach) — Name/E-Mail werden
       // hier nur für den Audit-Log-Schnappschuss gebraucht (Abschnitt 2.3
       // des Plans: Akteur = Ziel bei einer Selbstlöschung), der Soft-Delete
       // selbst ändert weder Name noch E-Mail.
       const user = await deps.users.findById(userId);
+      if (!user) throw new UserNotFoundError();
+      if (!(await verifyPassword(currentPassword, user.passwordHash))) throw new InvalidCurrentPasswordError();
+      if (user.totpEnabledAt) {
+        if (!deps.mfa?.verifier.isAvailable()) throw new MfaNotConfiguredError();
+        if (!secondFactor.code && !secondFactor.recoveryCode) throw new MfaCodeRequiredError();
+        if (!(await deps.mfa.verifier.verifySecondFactor(user, secondFactor))) throw new InvalidMfaCodeError();
+      }
       const request = await deps.profileGateway.requestErasure(userId, deps.dataErasureRetentionDays);
       await deps.refreshTokens.revokeAllForUser(userId);
       await deps.auditLog.record({

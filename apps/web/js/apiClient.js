@@ -366,9 +366,11 @@ export function exportMyData() {
 }
 // Art. 17 DSGVO — Recht auf Löschung: sofortiger Soft-Delete, endgültiger
 // Hard-Purge folgt serverseitig zeitversetzt (siehe Backend-README). Liefert
-// { message, purgeAfter }.
-export function deleteMyAccount() {
-  return request('/api/me', { method: 'DELETE' });
+// { message, purgeAfter }. `confirmation`: { currentPassword, code? |
+// recoveryCode? } — aktuelles Passwort und bei aktiver Zwei-Faktor-Anmeldung
+// ein Code.
+export function deleteMyAccount(confirmation) {
+  return request('/api/me', { method: 'DELETE', body: JSON.stringify(confirmation) });
 }
 
 // ---- Vereine & Einladungen (Nutzerverwaltung) --------------------------

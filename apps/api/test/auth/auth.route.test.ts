@@ -825,7 +825,7 @@ describe('DELETE /api/me (Art. 17 DSGVO)', () => {
     const { accessToken, user } = registerResponse.json();
     profileDb.users.push({ id: user.id, clubId: user.clubId, athleteId: user.athleteId, deletedAt: null, name: user.name, email: user.email });
 
-    const response = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` } });
+    const response = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'ein-sicheres-passwort' } });
     expect(response.statusCode).toBe(200);
     expect(response.json().purgeAfter).toBeTruthy();
     await app.close();
@@ -838,7 +838,7 @@ describe('DELETE /api/me (Art. 17 DSGVO)', () => {
     const { accessToken, refreshToken: rt, user } = registerResponse.json();
     profileDb.users.push({ id: user.id, clubId: user.clubId, athleteId: user.athleteId, deletedAt: null, name: user.name, email: user.email });
 
-    await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` } });
+    await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'ein-sicheres-passwort' } });
     const refreshResponse = await app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: rt } });
     expect(refreshResponse.statusCode).toBe(401);
     await app.close();
@@ -851,8 +851,8 @@ describe('DELETE /api/me (Art. 17 DSGVO)', () => {
     const { accessToken, user } = registerResponse.json();
     profileDb.users.push({ id: user.id, clubId: user.clubId, athleteId: user.athleteId, deletedAt: null, name: user.name, email: user.email });
 
-    await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` } });
-    const second = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` } });
+    await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'ein-sicheres-passwort' } });
+    const second = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'ein-sicheres-passwort' } });
     expect(second.statusCode).toBe(409);
     await app.close();
   });
@@ -864,7 +864,7 @@ describe('DELETE /api/me (Art. 17 DSGVO)', () => {
     const { accessToken, refreshToken: rt, user } = registerResponse.json();
     profileDb.users.push({ id: user.id, clubId: user.clubId, athleteId: null, deletedAt: null, roles: user.roles, name: user.name, email: user.email });
 
-    const response = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` } });
+    const response = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'ein-sicheres-passwort' } });
     expect(response.statusCode).toBe(409);
     expect(response.json().error).toBe('last_admin');
     expect(profileDb.users[0].deletedAt).toBeNull();

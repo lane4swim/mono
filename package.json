@@ -5,7 +5,8 @@
   "description": "Lane 1 — Trainingsmanagement für Schwimmteams. Monorepo: PWA-Frontend (apps/web) + Node.js-Backend (apps/api) + gemeinsame Pakete (packages/*).",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "e2e"
   ],
   "engines": {
     "node": ">=22.9.0"
@@ -14,10 +15,14 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "test:scripts": "node --test 'scripts/test/*.test.mjs'",
+    "test:ops": "bash apps/api/test-ops/backup.test.sh",
+    "gate": "npm run lint && npm test && npm run test:scripts && npm run test:ops && cd apps/api && npm run typecheck && npm run test:integration",
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web",
     "docker:up": "docker compose up --build",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "test:e2e": "npm run test:e2e --workspace=@lane1/e2e"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

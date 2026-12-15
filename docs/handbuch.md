@@ -327,6 +327,12 @@ Zeiten aus Training und Wettkampf erfassen (Athlet:in, Disziplin, Zeit, Datum,
 Bahnlänge, PB), filtern nach Athlet:in und Disziplin, Verlaufsdiagramm je
 Disziplin. Athlet:innen sehen ihre eigenen Zeiten.
 
+Athlet:innen ohne Trainer- oder Admin-Rolle erhalten vom Server nur ihre
+eigenen Ergebnisse, nicht die des ganzen Vereins. Die Zeitenliste zeigt für
+sie keinen Athlet:innen-Filter, und der CSV-Export enthält nur die eigenen
+Zeiten. Ergebnisse anderer, die eine ältere App-Version auf dem Gerät
+gespeichert hat, werden beim nächsten Abgleich einmalig entfernt.
+
 **CSV-Export** der angezeigten Auswahl für Excel/Google Sheets: eine Zeile je
 Ergebnis mit Datum, Name, Disziplin, Bahn, Zeit (auch in Sekunden), Bestzeit,
 Kontext, Wettkampf, Platz und Status. Format nach Spracheinstellung: Deutsch
@@ -478,6 +484,13 @@ Superadmins in `/admin` und in der Nutzerverwaltung; `GET /health` meldet nur
 - Die App synchronisiert zusätzlich automatisch im Hintergrund.
 - Konflikte werden je Datenart nach festen Regeln aufgelöst; Löschungen
   erreichen auch Geräte, die lange offline waren.
+- Verweise müssen auf vorhandene, nicht gelöschte Daten des eigenen Vereins
+  zeigen. Eine Einheit, deren Anwesenheit eine inzwischen gelöschte
+  Athletin oder einen gelöschten Athleten enthält, ein Planzyklus mit einer
+  gelöschten Vorlage oder ein Wettkampf mit einer gelöschten Normtabelle als
+  Quelle wird nicht übernommen; die Sync-Warteschlange zeigt dann
+  „Die referenzierte Person oder der referenzierte Datensatz existiert
+  nicht mehr“.
 
 ### 13.4 Installation und Updates
 Installation als App über den Browser; neue Versionen werden im Hintergrund
@@ -496,6 +509,10 @@ Raspberry Pi, macOS oder GitHub Codespaces: siehe
   Löschung nach der Aufbewahrungsfrist (Standard 30 Tage) durch den täglichen
   Job. Kommentare bleiben als „Gelöschtes Konto" erhalten, im Audit-Log wird
   die Person pseudonymisiert.
+- **Bestätigung der Löschung:** Neben der Eingabe von „LÖSCHEN" verlangt der
+  Dialog das aktuelle Passwort; bei aktiver Zwei-Faktor-Anmeldung zusätzlich
+  einen Code aus der Authenticator-App oder einen Wiederherstellungscode
+  (dieser ist danach verbraucht).
 - **Rechtliche Angaben je Verein:** siehe [12.4](#124-rechtliche-angaben).
 - **Datensparsame Exporte:** Plan- und Katalog-Exporte enthalten keine
   personenbezogenen Daten.

@@ -264,20 +264,19 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
     expect(await prisma.syncedEvent.count({ where: { id: { in: events.map((e) => e.id) } } })).toBe(events.length);
   });
 
-  // Prüft nur, was die Sync-API heute zusichert: keine Fehler und je
-  // Datensatz genau eine vollständige, als "applied" gemeldete Fassung.
-  //
-  // Die ausgegebene Zahl der Konflikte ist dabei aufschlussreich: in Folge
-  // gesendet, bekämen die meisten dieser gleichzeitigen Änderungen ein
-  // "conflict" (ihr clientUpdatedAt liegt vor dem Server-updatedAt der
-  // zuerst geschriebenen). Gleichzeitig gesendet lesen alle Anfragen die
-  // Zeile, bevor eine davon schreibt (resolveConflict() in sync.service.ts
-  // prüft ohne Zeilensperre), melden alle "applied", und die zuletzt
-  // committete Fassung gewinnt — auch wenn sie die ältere ist.
+  // Gleichzeitige Änderungen derselben Zeile: die Schreibtransaktion prüft
+  // die Konfliktregel erneut gegen den Stand im Moment des Schreibens (siehe
+  // SyncWriteOperation.notNewerThan in sync.gateway.ts). Ein Event, dessen
+  // clientUpdatedAt vor dem Stand einer gleichzeitig committeten Änderung
+  // liegt, erhält "conflict" statt die neuere Fassung zu überschreiben.
+  // Gespeichert bleibt deshalb je Datensatz die als "applied" gemeldete
+  // Fassung mit dem jüngsten clientUpdatedAt.
   it('concurrent edits: viele Geräte ändern gleichzeitig dieselben Athlet:innen, ohne Fehler und ohne vermischte Datensätze', async () => {
     const clubId = clubIds[0]!;
     const athleteIds = Array.from({ length: profile.editAthletes }, () => randomUUID());
     const applied = new Map<string, Set<string>>(athleteIds.map((id) => [id, new Set<string>()]));
+    // Je Datensatz die als "applied" gemeldeten Fassungen mit ihrem clientUpdatedAt.
+    const appliedAt = new Map<string, Array<{ name: string; at: number }>>(athleteIds.map((id) => [id, []]));
     const statuses = { applied: 0, conflict: 0, error: 0 };
 
     const report = await measure(server, 'concurrent edits', profile.editDevices, async (recorder) => {
@@ -294,7 +293,10 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
             const results = await device.push(events, 'push(edit)');
             results.forEach((result, i) => {
               statuses[result.status] += 1;
-              if (result.status === 'applied') applied.get(events[i]!.entityId)!.add(name);
+              if (result.status === 'applied') {
+                applied.get(events[i]!.entityId)!.add(name);
+                appliedAt.get(events[i]!.entityId)!.push({ name, at: Date.parse(events[i]!.clientUpdatedAt) });
+              }
             });
           }),
         );
@@ -310,6 +312,15 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
     const rows = await prisma.athlete.findMany({ where: { id: { in: athleteIds } }, select: { id: true, firstName: true } });
     expect(rows).toHaveLength(athleteIds.length);
     for (const row of rows) expect(applied.get(row.id)!.has(row.firstName), `${row.id} = ${row.firstName}`).toBe(true);
+    // AC-IU-101-6: die gespeicherte Fassung ist die jüngste angewendete —
+    // nie eine ältere, die zufällig zuletzt committet hat.
+    for (const row of rows) {
+      const versions = appliedAt.get(row.id)!;
+      if (versions.length === 0) continue;
+      const newest = Math.max(...versions.map((v) => v.at));
+      const newestNames = versions.filter((v) => v.at === newest).map((v) => v.name);
+      expect(newestNames, `${row.id} = ${row.firstName}`).toContain(row.firstName);
+    }
     console.log(`concurrent edits: ${statuses.applied} applied, ${statuses.conflict} conflict`);
   });
 });

@@ -97,7 +97,7 @@ lane1-monorepo/
 │     ├─ prisma/
 │     │  ├─ schema.prisma
 │     │  └─ seed.ts
-│     ├─ scripts/                # createSuperAdmin.ts, purgeDeletedData.ts (Cron)
+│     ├─ scripts/                # createSuperAdmin.ts, purgeDeletedData.ts (manueller Lauf; regulär startet der eingebaute Scheduler die Jobs)
 │     ├─ test/                   # Spiegelt src/-Struktur, In-Memory-Repositories je Modul
 │     ├─ tsconfig.json           # Production-Build (nur src/)
 │     ├─ tsconfig.typecheck.json # NEU: Typprüfung inkl. test/, scripts/, prisma/ (Abschnitt 12)
@@ -375,7 +375,7 @@ Details zu allen Funden dieser nachträglichen Review-Runden — einschließlich
 - ✅ **Containerisierung:** `apps/api/Dockerfile`, `docker-compose.yml` im Root für lokale Entwicklung.
 - ✅ **Migrationen — jetzt tatsächlich umgesetzt (Code-Review, Befund W5):** `apps/api/prisma/migrations/` ist nicht mehr per `.gitignore` ausgeschlossen und enthält eine committete, reviewbare Migrationshistorie (erste Migration `20260824173611_init`, per `prisma migrate dev --name init` gegen eine echte Postgres-Instanz erzeugt und verifiziert — Ergebnis stimmt mit `schema.prisma` überein, `prisma migrate diff` zwischen beiden liefert eine leere Migration). CI (`.github/workflows/ci.yml`) und jedes Deployment (`docs/deployment*.md`, `scripts/setup-codespace.sh`, `.devcontainer/devcontainer.json`) wenden sie nicht-interaktiv per `prisma migrate deploy` an — vorher lief überall `prisma db push` (erzeugt das Schema direkt aus `schema.prisma`, ohne Historie, ohne Review-Möglichkeit für einzelne Änderungen, ohne Rollback-Pfad; siehe der vorherige Stand dieses Eintrags, damals aus Sandbox-Gründen ohne Internetzugriff auf `binaries.prisma.sh` unvermeidbar). Eine künftige Schemaänderung entsteht lokal per `npm run prisma:migrate -- --name <kurze-beschreibung>` und wird committet.
 - **Hosting:** Statt der ursprünglich verglichenen verwalteten Anbieter (Fly.io/Railway) wurde eine **eigene vServer-Lösung (Hetzner) mit Docker** gewählt und in `docs/deployment/deployment.md` dokumentiert — Begründung: geringere laufende Kosten für einen einzelnen Verein, Wartungsaufwand als vertretbar bewertet.
-- **Neu, nicht im ursprünglichen Plan:** Der Purge-Cron-Job (`npm run purge-deleted-data`, Abschnitt 14) muss zusätzlich zum eigentlichen App-Deployment eingerichtet werden — Details in `docs/deployment/deployment.md` und in Abschnitt 14 unten.
+- **Neu, nicht im ursprünglichen Plan:** Der Purge-Job (Abschnitt 14) läuft heute im API-Prozess selbst — ein eingebauter Scheduler mit Datenbank-Lease startet ihn täglich (Spezifikation ADR-010). Eine eigene Cron-Einrichtung ist nicht mehr nötig; `npm run purge-deleted-data` bleibt für manuelle Läufe.
 
 ---
 
@@ -399,7 +399,7 @@ Details zu allen Funden dieser nachträglichen Review-Runden — einschließlich
 
 Die ursprüngliche Liste (gleichzeitige Bearbeitung, Migration bestehender Nutzer:innen, Kosten/Hosting, DSGVO) ist inzwischen größtenteils gegenstandslos oder gelöst. Aktueller Stand:
 
-- **`purgeExpiredDeletions` läuft nicht automatisch:** Das CLI-Skript (`npm run purge-deleted-data`) muss per Cron auf dem Zielserver eingerichtet werden — der Code ist fertig und getestet, die Einrichtung liegt beim Deployment.
+- **`purgeExpiredDeletions` läuft automatisch:** Der eingebaute Scheduler des API-Prozesses startet den Job täglich (Spezifikation ADR-010); das CLI-Skript (`npm run purge-deleted-data`) dient nur noch manuellen Läufen.
 - **Lasttests der Sync-API** (Teil von Phase 5, umgesetzt Dezember 2026): `apps/api/test-load/`, Aufruf und Szenarien siehe README, „Lasttests". Die CI führt das kleine Profil `smoke` aus. Messung mit dem Profil `full` (10 Vereine, 200 Geräte; 4 vCPU, PostgreSQL 16 auf demselben Rechner, Prismas Standard-Pool von 9 Verbindungen):
 
   | Szenario | Anfragen | p50 | p95 | Durchsatz |
@@ -472,8 +472,8 @@ Der ursprüngliche Plan erwähnte DSGVO nur als Hinweis unter „Sicherheit"
    fachliche Daten bekommen `deletedAt`, alle Refresh Tokens werden
    widerrufen) und legt einen `DataDeletionRequest` mit `purgeAfter` an
    (Standard: 30 Tage, konfigurierbar über `DATA_ERASURE_RETENTION_DAYS`).
-2. Ein täglicher Cron-Job (`npm run purge-deleted-data`, siehe Abschnitt
-   12) führt den endgültigen, unwiderruflichen Hard-Purge aus, sobald
+2. Der täglich vom eingebauten Scheduler gestartete Purge-Job (manuell:
+   `npm run purge-deleted-data`, siehe Abschnitt 12) führt den endgültigen, unwiderruflichen Hard-Purge aus, sobald
    `purgeAfter` erreicht ist — löscht RefreshTokens, Athletenprofil samt
    Ergebnissen/Startlisteneinträgen/Handlungsfeldern, entfernt die
    Anwesenheits-Einträge aus den JSON-Anwesenheitslisten aller
@@ -536,7 +536,7 @@ gezielten Regressionstests abgesichert. Übersicht:
 
 ## 16. Kommentarfunktion für Trainingspläne, Übungen und Übungskatalog (nicht Teil der ursprünglichen Phasen 0–4)
 
-> **Abgelöst durch Issue #141 (November 2026):** Kommentare liegen nicht mehr eingebettet in den kommentierten Datensätzen, sondern im eigenen Sync-Store `comments` (Tabelle `comments`, Migration `20261122120000_move_comments_to_own_table`). Ein Kommentar zeigt über `targetStore`/`targetId` (bei Sätzen zusätzlich `entryId`) auf sein Ziel. Anlegen darf jede Team-Rolle, die das Ziel lesen darf, im eigenen Namen; bearbeiten nur die Autor:in; löschen die Autor:in oder trainer/admin (`apps/api/src/modules/sync/sync.comments.ts`). `plans` ist seitdem `coachManaged`. Die Beschreibung unten gibt den früheren Stand wieder.
+> **Abgelöst durch Issue #141 (November 2026):** Kommentare liegen nicht mehr eingebettet in den kommentierten Datensätzen, sondern im eigenen Sync-Store `comments` (Tabelle `comments`, Migration `20261122120000_move_comments_to_own_table`). Ein Kommentar zeigt über `targetStore`/`targetId` (bei Sätzen zusätzlich `entryId`) auf sein Ziel. Anlegen darf jede Team-Rolle, die das Ziel lesen darf, im eigenen Namen; bearbeiten nur die Autor:in; löschen die Autor:in oder eine Trainer:in (`apps/api/src/modules/sync/sync.comments.ts`). Pläne schreiben seitdem nur Trainer:innen (`trainingRecords` in `sync.permissions.ts`); Admins lesen sie nur. Die Beschreibung unten gibt den früheren Stand wieder.
 
 Nachträglich ergänzt: Kommentar-Threads (Autor:in, Zeitstempel, Text) an
 drei Stellen, jeweils als eingebettetes Array, **keine** eigene
@@ -560,7 +560,7 @@ Ergänzt eine von jeder Ansicht aus erreichbare Seite (`js/modules/info.js`,
 ohne Rolleneinschränkung, erscheint daher für jede Rolle in Seitennav und
 mobiler Bottom-Nav) mit:
 
-- **Impressum** — immer sichtbar, mit klar markierten Platzhaltern (§5 TMG), die vor Produktivbetrieb durch die echten Vereinsdaten ersetzt werden müssen.
+- **Impressum** — immer sichtbar, mit klar markierten Platzhaltern (§ 5 DDG), die vor Produktivbetrieb durch die echten Vereinsdaten ersetzt werden müssen.
 - **DSGVO-Hinweise, Cookie-Hinweise, Nutzungsbedingungen** — je ein ausklappbarer Abschnitt (natives `<details>`).
 
 Die DSGVO-Hinweise beziehen sich konkret auf das tatsächliche Verhalten
@@ -569,7 +569,7 @@ der App (Offline-First/IndexedDB, Selbstbedienung für Auskunft/Löschung
 Platzhaltertext. Die Cookie-Hinweise stellen korrekt klar, dass Lane 1
 **keine Cookies**, sondern `localStorage`/IndexedDB verwendet.
 
-**Vor dem Login erreichbar:** Da die Impressumspflicht (§5 TMG)
+**Vor dem Login erreichbar:** Da die Impressumspflicht (§ 5 DDG)
 unabhängig vom Login-Status gilt, öffnet ein Footer-Link auf dem
 Login-/Einladungs-Bildschirm (`authScreens.js`) denselben Inhalt in einem
 Modal — ohne den Text ein zweites Mal zu pflegen.

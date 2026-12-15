@@ -39,7 +39,7 @@ vi.mock('../js/db.js', () => ({
   ]),
 }));
 
-vi.mock('../js/syncClient.js', () => ({ resetCursor: vi.fn() }));
+vi.mock('../js/syncClient.js', () => ({ resetCursor: vi.fn(), setResultScopeProvider: vi.fn() }));
 
 vi.mock('../js/apiClient.js', () => ({
   login: vi.fn(),

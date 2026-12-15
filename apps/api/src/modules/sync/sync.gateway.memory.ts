@@ -253,6 +253,21 @@ export class InMemorySyncGateway implements SyncGateway {
   ): Promise<ApplyOutcome> {
     if (await this.isEventProcessed(event.id, event.clubId)) return 'already-processed';
 
+    // Vorbedingung `notNewerThan` wie im Prisma-Gateway: geprüft gegen den
+    // Stand im Moment des Schreibens, nur für die Zeile des eigenen Vereins.
+    // Fehlt sie dort bei einem Update, bricht der Vorgang wie in Prisma mit
+    // P2025 ab. Bei 'stale' wird weder die Zeile noch das Ledger verändert.
+    if (operation.kind !== 'create' && operation.notNewerThan !== undefined) {
+      const current = this.table(operation.store).get(operation.id);
+      const own = current && current.clubId === operation.clubId ? current : null;
+      if (!own && operation.kind === 'update') {
+        const err = new Error('Record to update not found.') as Error & { code: string };
+        err.code = 'P2025';
+        throw err;
+      }
+      if (own && own.updatedAt.getTime() > operation.notNewerThan.getTime()) return 'stale';
+    }
+
     if (operation.kind === 'create') {
       await this.create(operation.store, operation.payload);
     } else if (operation.kind === 'update') {

@@ -39,6 +39,7 @@ packages/
   shared-types/    gemeinsame Zod-Schemas/DTOs (User, SyncEvent, …)
   sync-protocol/   Konfliktregeln für die künftige Sync-API
   shared-config/   gemeinsame ESLint-/Prettier-/tsconfig-Basis
+e2e/               Browser-Ende-zu-Ende-Tests (Playwright)
 docs/
   Plans/
     backend-plan.md  vollständiger Backend-Entwicklungs- und Integrationsplan
@@ -197,6 +198,26 @@ letzten Cursor fort. Messergebnisse und Funde stehen in
 (`PULL_SETTLE_MS`, in Produktion 60 s) ist im Test auf 2–3 s verkürzt. CI
 führt das Profil `smoke` nach den Integrationstests aus.
 
+### Browser-Ende-zu-Ende-Tests (`e2e/`)
+
+Playwright prüft im echten Browser die Anmeldung, eine Bearbeitung ohne
+Netz mit anschließendem Abgleich auf einem zweiten Gerät und die
+Navigation jeder Rolle des Seeds. Der Lauf setzt eine eigene Datenbank
+zurück (ihr Name muss `e2e` enthalten), seedet sie, startet die API auf
+Port 3100 und liefert `apps/web` auf Port 5180 aus (gleicher Ursprung,
+`/api` und `/auth` werden weitergeleitet):
+
+```bash
+E2E_DATABASE_URL=postgresql://lane1_app:…@localhost:5432/lane1_e2e npm run test:e2e
+```
+
+Ohne `E2E_DATABASE_URL` wird die Datenbank `lane1_e2e` neben der in
+`DATABASE_URL` genannten benutzt. Lokal genügt `--project=chromium`
+(`npm run test:e2e -w @lane1/e2e -- --project=chromium`); CI führt
+Chromium, Firefox und WebKit als getrennte Jobs aus. Weil der Pull nur
+Änderungen liefert, die älter als 60 s sind, dauert der Offline-Test gut
+eine Minute.
+
 ## Einladungsbasierte Registrierung (Phase 1, überarbeitet)
 
 Es gibt **keine offene Selbstregistrierung** mehr. Ein neues Konto entsteht
@@ -249,7 +270,7 @@ Zwei-Faktor-Pflicht für Superadmins per `MFA_ENFORCE=false` ab). Details siehe
 
 | Methode & Pfad | Zweck | Berechtigung | Rate-Limit |
 |---|---|---|---|
-| `POST /auth/register` | Einladung einlösen (Token + Name + Passwort) | öffentlich, Token erforderlich | 10/Min |
+| `POST /auth/register` | Einladung einlösen (Token + Name + Passwort) | öffentlich, Token erforderlich | 20/Min |
 | `POST /auth/login` | Login, liefert Access-/Refresh-Token | öffentlich | 5/Min je IP+E-Mail |
 | `POST /auth/refresh` | Refresh Token einlösen (rotierend) | — | — |
 | `POST /auth/logout` | Refresh Token invalidieren | — | — |
@@ -259,7 +280,7 @@ Zwei-Faktor-Pflicht für Superadmins per `MFA_ENFORCE=false` ab). Details siehe
 | `POST /api/invitations` | Trainer:in/Athlet:in einladen (admin), Admin einladen (superadmin) | admin, superadmin | — |
 | `GET /api/invitations` | Eigene (admin) bzw. alle (superadmin) Einladungen auflisten | admin, superadmin | — |
 | `DELETE /api/invitations/:id` | Einladung widerrufen | admin (eigener Verein), superadmin | — |
-| `GET /api/invitations/preview/:token` | Einladung vor Annahme einsehen (E-Mail/Rolle/Verein) | öffentlich | — |
+| `POST /api/invitations/preview` | Einladung vor Annahme einsehen (E-Mail/Rolle/Verein; Token im Request-Body) | öffentlich | 20/Min |
 
 RS256-Schlüsselpaar: in `development`/`test` wird automatisch ein
 Wegwerf-Schlüsselpaar pro Prozessstart erzeugt; in `production` **Pflicht**
@@ -366,7 +387,7 @@ Vervollständigt die bereits in Phase 1 vorbereitete Consent-Infrastruktur
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/me/export` | Recht auf Auskunft (Art. 15) — bündelt eigenes Profil + (falls verknüpft) Athletenprofil, Ergebnisse, Startlisteneinträge, Handlungsfelder, Anwesenheitseinträge als JSON |
-| `DELETE /api/me` | Recht auf Löschung (Art. 17) — sofortiger Soft-Delete + Widerruf aller Sitzungen, liefert das Datum der endgültigen Löschung (`purgeAfter`) |
+| `DELETE /api/me` | Recht auf Löschung (Art. 17) — Body `{ currentPassword, code? \| recoveryCode? }` (Code nur bei aktiver Zwei-Faktor-Anmeldung, 5/Min je Token); sofortiger Soft-Delete + Widerruf aller Sitzungen, liefert das Datum der endgültigen Löschung (`purgeAfter`) |
 
 **Zweistufiger Löschprozess:**
 1. `DELETE /api/me` löst sofort einen Soft-Delete aus (Konto + verknüpfte
@@ -486,7 +507,8 @@ vor der Anmeldung ist der Verein der besuchenden Person noch nicht bekannt.
 - **`js/modules/authScreens.js`** — Login-Bildschirm (E-Mail/Passwort +
   DSGVO-Einwilligungs-Checkbox, Pflichtfeld gemäß Backend) sowie die
   Einladungsannahme (`#/accept-invite/<token>` — zeigt Rolle/Verein aus
-  `GET /api/invitations/preview/:token`, danach Name+Passwort+Einwilligung).
+  `POST /api/invitations/preview` mit dem Token im Body, danach
+  Name+Passwort+Einwilligung).
 - **`js/syncClient.js`** — löst die frühere Simulation in
   `modules/syncQueue.js` ab: `push()`/`pull()` gegen die echte Sync-API.
   **Wichtiger Bugfix während der Umsetzung:** `pull()` schreibt eingehende

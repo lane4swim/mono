@@ -168,6 +168,28 @@ export class PrismaErasureJobGateway implements ErasureJobGateway {
         });
       }
 
+      // Trainer:innen-Referenzen: Group.trainerIds und
+      // TrainingSession.coachIds sind Arrays von users.id ohne
+      // Fremdschlüssel — ohne diesen Schritt bliebe die ID der gelöschten
+      // Person dort dauerhaft stehen. Nur Zeilen des eigenen Vereins, die
+      // die ID tatsächlich enthalten, werden geändert. updatedAt wird von
+      // Hand gesetzt (rohes SQL löst @updatedAt nicht aus), damit jedes
+      // Gerät die bereinigte Zeile beim nächsten Pull erhält;
+      // clock_timestamp() aus demselben Grund wie bei der
+      // Anwesenheits-Bereinigung oben.
+      if (user.clubId) {
+        await tx.$executeRaw`
+          UPDATE "groups"
+          SET "trainerIds" = array_remove("trainerIds", ${user.id}::text), "updatedAt" = clock_timestamp()
+          WHERE "clubId" = ${user.clubId} AND ${user.id}::text = ANY("trainerIds")
+        `;
+        await tx.$executeRaw`
+          UPDATE "sessions"
+          SET "coachIds" = array_remove("coachIds", ${user.id}::text), "updatedAt" = clock_timestamp()
+          WHERE "clubId" = ${user.clubId} AND ${user.id}::text = ANY("coachIds")
+        `;
+      }
+
       // Ohne diesen Schritt überlebte die E-Mail-Adresse der gelöschten
       // Person in JEDER je AN sie ausgestellten Einladung (angenommen,
       // abgelaufen oder widerrufen) dauerhaft in der Datenbank und bliebe

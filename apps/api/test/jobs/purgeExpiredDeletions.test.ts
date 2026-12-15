@@ -336,3 +336,47 @@ describe('purgeExpiredDeletions — Audit-Log-Pseudonymisierung (Issue #96)', ()
     expect(JSON.stringify(db.auditLogEntries)).not.toContain('Mara Vogel');
   });
 });
+
+// TC-131 (IU-105): die ID einer gelöschten Person verschwindet aus
+// Group.trainerIds und TrainingSession.coachIds ihres Vereins; geänderte
+// Zeilen erhalten ein neues updatedAt, damit jedes Gerät sie erneut pullt.
+describe('purgeExpiredDeletions — Trainer:innen-Referenzen (TC-131)', () => {
+  const OLD = new Date('2026-01-01T00:00:00.000Z');
+
+  it('AC-IU-105-1: entfernt die ID aus trainerIds und coachIds des eigenen Vereins und setzt updatedAt neu', async () => {
+    const db = makeDb({
+      users: [{ id: 'u1', clubId: 'club-1', athleteId: null, name: 'Jens Bauer' }],
+      deletionRequests: [{ id: 'req1', userId: 'u1', purgeAfter: PAST }],
+      groups: [
+        { id: 'g1', clubId: 'club-1', trainerIds: ['u1', 'u2'], updatedAt: OLD },
+        { id: 'g2', clubId: 'club-1', trainerIds: ['u2'], updatedAt: OLD },
+      ],
+      sessions: [
+        { id: 's1', clubId: 'club-1', attendance: [], coachIds: ['u1'], updatedAt: OLD },
+        { id: 's2', clubId: 'club-1', attendance: [], coachIds: ['u3'], updatedAt: OLD },
+      ],
+    });
+    await purgeExpiredDeletions(new InMemoryErasureJobGateway(db), NOW);
+
+    expect(db.groups!.find((g) => g.id === 'g1')!.trainerIds).toEqual(['u2']);
+    expect(db.groups!.find((g) => g.id === 'g1')!.updatedAt.getTime()).toBeGreaterThan(OLD.getTime());
+    expect(db.sessions.find((s) => s.id === 's1')!.coachIds).toEqual([]);
+    expect(db.sessions.find((s) => s.id === 's1')!.updatedAt!.getTime()).toBeGreaterThan(OLD.getTime());
+    // Unbeteiligte Zeilen bleiben unverändert, auch ihr updatedAt.
+    expect(db.groups!.find((g) => g.id === 'g2')!.updatedAt).toEqual(OLD);
+    expect(db.sessions.find((s) => s.id === 's2')!.updatedAt).toEqual(OLD);
+  });
+
+  it('AC-IU-105-2: lässt Zeilen eines anderen Vereins mit derselben ID unangetastet', async () => {
+    const db = makeDb({
+      users: [{ id: 'u1', clubId: 'club-1', athleteId: null, name: 'Jens Bauer' }],
+      deletionRequests: [{ id: 'req1', userId: 'u1', purgeAfter: PAST }],
+      groups: [{ id: 'g9', clubId: 'club-2', trainerIds: ['u1'], updatedAt: OLD }],
+      sessions: [{ id: 's9', clubId: 'club-2', attendance: [], coachIds: ['u1'], updatedAt: OLD }],
+    });
+    await purgeExpiredDeletions(new InMemoryErasureJobGateway(db), NOW);
+
+    expect(db.groups![0]).toMatchObject({ trainerIds: ['u1'], updatedAt: OLD });
+    expect(db.sessions[0]).toMatchObject({ coachIds: ['u1'], updatedAt: OLD });
+  });
+});

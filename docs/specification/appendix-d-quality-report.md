@@ -1,6 +1,6 @@
 # Appendix D — Quality Report
 
-Spec version 1.20 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
+Spec version 1.21 · 2026-12-10 · baseline commit bec4d2f (v1.0 review at 7b257a0; v1.1 re-review of the CSV export change) · reviewer: specification
 review against code, tests, migrations and `docs/` (checklist: completeness,
 consistency, unambiguity, testability, feasibility, security, operations, data,
 API, UI, error handling, implementation readiness).
@@ -51,7 +51,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-m04 | LWW sensitive to client clock skew where client timestamps influence ordering. | ADR-007; RISK-005 | Monitor; server timestamps preferred |
 | Q-m05 | No OpenAPI / machine-readable API contract; Zod schemas are the only contract. | Ch. 9.6 | Decided (OQ-007): internal OpenAPI with CI drift check → IU-109 (Ready) |
 | Q-m06 | Remaining review markers in code comments. | NFR-MAINT-006 | IU-108 |
-| Q-m07 | Some soft references are not validated on push (e.g. plan cycle, session/plan, required time set references). | Ch. 8.3 | IU-110 |
+| Q-m07 | Some soft references are not validated on push (e.g. plan cycle, session/plan, required time set references). | Ch. 8.3 | IU-110 (closed v1.23: attendance, plan-cycle templates and source sets validated; existing refs still accept soft-deleted targets) |
 | Q-m08 | Legacy `User.role` column still present beside role set. | Ch. 7.11 | IU-104 |
 | Q-m09 | `Group.trainerIds` / `TrainingSession.coachIds` not cleaned when an account is purged. | Ch. 8.6 | IU-105 |
 | Q-m10 | Athletes see all club results in the times list (help text and handbook say "own times"), and since v1.1 can download them with names as CSV. The `results` store is not row-scoped on pull, so this is a data-minimisation question, not a UI bug only. | `times.js`; `sync.athleteScope.ts` (no `results` case); FR-085 | Decided: own results only (OQ-015) → IU-116, TC-108 |
@@ -62,8 +62,8 @@ FR and entities; every role-specific operation has an authorization rule
 | ID | Recommendation |
 |---|---|
 | Q-I01 | Add a browser E2E smoke suite (IU-106, TC-104). |
-| Q-I02 | Add `CLAUDE.md`/`AGENTS.md` with the binding constraints of Ch. 7.12 (Ch. 15.6). |
-| Q-I03 | Define performance targets for the reference workload (OQ-003). Decided 2026-12-13 → IU-128, IU-129, IU-130. Deferred: IU-111 (Lenex, OQ-001). |
+| Q-I02 | Add `CLAUDE.md`/`AGENTS.md` with the binding constraints of Ch. 7.12 (Ch. 15.6). Adopted 2026-12-15 → IU-131. |
+| Q-I03 | Define performance targets for the reference workload (OQ-003). Decided 2026-12-13 → IU-128, IU-129, IU-130, IU-131, IU-132. Execution order: implementation plan v1.1 (`docs/implementation-plan/`). Deferred: IU-111 (Lenex, OQ-001). |
 | Q-I04 | Define accessibility target and browser matrix (OQ-009, TC-105). Decided 2026-12-13 → IU-126, IU-127. |
 
 ## D.4 Conflicts (documentation drift)

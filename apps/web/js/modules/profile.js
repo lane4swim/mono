@@ -25,7 +25,7 @@ import * as api from '../apiClient.js';
 import { NetworkError, describeError } from '../apiClient.js';
 import { t, getLocale, getAvailableLocales } from '../i18n.js';
 import { isPushSupported, getExistingPushSubscription, subscribeToPush, unsubscribeFromPush } from '../push.js';
-import { buildMfaCard } from './mfa.js';
+import { buildMfaCard, secondFactorField, describeMfaError } from './mfa.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -359,13 +359,21 @@ function renderView(container, athletes, results, entries, actionItems, sessions
 // README) und räumt erst NACH deren Bestätigung auch den lokalen Cache auf.
 // Verlangt zur Bestätigung die exakte Eingabe von "LÖSCHEN"/"DELETE"
 // (stärker als das einfache confirmAction()-Muster, da diese Aktion nicht
-// rückgängig gemacht werden kann).
-function openDeleteAccountModal() {
+// rückgängig gemacht werden kann), dazu das aktuelle Passwort und — bei
+// aktiver Zwei-Faktor-Anmeldung — einen Code aus der Authenticator-App oder
+// einen Wiederherstellungscode. Fehler der Prüfung erscheinen im Dialog.
+export function openDeleteAccountModal() {
+  const mfaEnabled = Boolean(getCurrentUser()?.mfaEnabled);
   const body = el('div');
   body.appendChild(el('p', {}, t('profileData.deleteIntro')));
   body.appendChild(el('p', { class: 'text-sm' }, t('profileData.deleteConfirmPrompt')));
-  const confirmInput = textInput('', { placeholder: t('profileData.deleteConfirmWord') });
+  const confirmInput = textInput('', { placeholder: t('profileData.deleteConfirmWord'), 'data-role': 'delete-confirm-word' });
   body.appendChild(confirmInput);
+  body.appendChild(el('p', { class: 'text-sm', style: 'margin-top:12px' }, t(mfaEnabled ? 'profileData.deleteReauthIntroMfa' : 'profileData.deleteReauthIntro')));
+  const passwordInput = textInput('', { type: 'password', required: true, autocomplete: 'current-password' });
+  body.appendChild(field(t('profile.currentPasswordLabel'), passwordInput));
+  const secondFactor = mfaEnabled ? secondFactorField() : null;
+  if (secondFactor) body.appendChild(secondFactor.node);
   const errorBox = el('p', { class: 'form-error', style: 'display:none' });
   body.appendChild(errorBox);
   const confirmDeleteBtn = el('button', { class: 'btn btn-danger', style: 'margin-top:16px', onclick: async () => {
@@ -374,9 +382,15 @@ function openDeleteAccountModal() {
       toast(t('profileData.deleteConfirmMismatch'), 'error');
       return;
     }
+    if (!passwordInput.value) {
+      errorBox.textContent = t('profileData.deleteReauthPasswordMissing');
+      errorBox.style.display = 'block';
+      passwordInput.focus();
+      return;
+    }
     confirmDeleteBtn.disabled = true;
     try {
-      const result = await api.deleteMyAccount();
+      const result = await api.deleteMyAccount({ currentPassword: passwordInput.value, ...(secondFactor ? secondFactor.value() : {}) });
       toast(t('profileData.deleted', { date: new Date(result.purgeAfter).toLocaleDateString(getLocale()) }));
       close();
       // Code-Review, Befund R2: räumte den lokalen Cache zuvor Datensatz
@@ -394,7 +408,7 @@ function openDeleteAccountModal() {
       await logout();
       setTimeout(() => location.reload(), 600);
     } catch (err) {
-      errorBox.textContent = describeError(err);
+      errorBox.textContent = describeMfaError(err);
       errorBox.style.display = 'block';
       confirmDeleteBtn.disabled = false;
     }

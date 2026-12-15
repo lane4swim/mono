@@ -281,6 +281,16 @@ export async function clearStore(store){
 // Datensätze eines Stores (getAll()), nur um deren Länge zurückzugeben —
 // IndexedDB hat dafür objectStore.count(), das ohne die Datensätze selbst
 // zu übertragen auskommt.
+// Entfernt lokal alle Ergebnisse, die nicht zu `athleteId` gehören (bei
+// null: alle), ohne Sync-Events — siehe syncClient.js:
+// pruneForeignResultsOnce().
+export async function removeResultsNotOwnedBy(athleteId){
+  const results = await getAll('results');
+  for (const r of results) {
+    if (!athleteId || r.athleteId !== athleteId) await removeWithoutSync('results', r.id);
+  }
+}
+
 export async function countAll(store){
   const os = await tx(store);
   return reqPromise(os.count());

@@ -1,0 +1,3391 @@
+{
+  "project": "Lane 1 (lane4swim/mono)",
+  "planVersion": "1.1",
+  "specVersion": "1.21",
+  "mustRequirements": [
+    "FR-009",
+    "FR-035",
+    "FR-065",
+    "FR-085",
+    "FR-124",
+    "FR-132",
+    "FR-133",
+    "FR-147",
+    "FR-153"
+  ],
+  "packages": [
+    {
+      "id": "IU-131",
+      "title": "Agent context file and gate script",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-QA",
+      "size": "S",
+      "objective": "Coding agents and developers find the binding repository rules and one command that runs the full quality gate.",
+      "requirements": [],
+      "trace": [
+        "Ch. 15.6",
+        "Ch. 7.12",
+        "Q-I02",
+        "NFR-MAINT-004"
+      ],
+      "tests": [
+        {
+          "id": "TC-129",
+          "level": "unit",
+          "redReason": "scripts/check-agent-context.mjs missing; CLAUDE.md missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-131-1",
+          "given": "the repository",
+          "when": "the check script runs",
+          "then": "it passes only if CLAUDE.md exists and every npm command it lists exists in the referenced package.json scripts",
+          "tests": [
+            "TC-129"
+          ],
+          "refs": [
+            "Ch. 15.6"
+          ]
+        },
+        {
+          "id": "AC-IU-131-2",
+          "given": "a clean checkout with PostgreSQL available",
+          "when": "`npm run gate` runs",
+          "then": "lint, unit tests, API typecheck and integration tests run in that order and the command fails if any step fails",
+          "tests": [
+            "TC-129"
+          ],
+          "refs": [
+            "Ch. 15.3 Done"
+          ]
+        },
+        {
+          "id": "AC-IU-131-3",
+          "given": "CLAUDE.md",
+          "when": "a reader opens it",
+          "then": "it names the spec folder and ID scheme, stack, commands, Ch. 7.12 constraints, the plan's DoD-default and the shared-file rules R-1..R-4 of this plan",
+          "tests": [
+            "TC-129"
+          ],
+          "refs": [
+            "Ch. 15.6"
+          ]
+        }
+      ],
+      "writeSet": [
+        "CLAUDE.md",
+        "scripts/check-agent-context.mjs",
+        "package.json#scripts.gate"
+      ],
+      "mustNotChange": [
+        "existing CI steps",
+        "workspace scripts"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Content per Ch. 15.6",
+        "Gate = lint, test, API typecheck, integration tests"
+      ],
+      "developerDiscretion": [
+        "Wording and structure of CLAUDE.md",
+        "Check script implementation"
+      ],
+      "completionCriterion": "DoD-default; TC-129 green in CI; `npm run gate` green on main.",
+      "openItems": []
+    },
+    {
+      "id": "IU-112",
+      "title": "Fix documentation drift D-01..D-05",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-QA",
+      "size": "S",
+      "objective": "The German docs and one code comment state the same behaviour as the code.",
+      "requirements": [],
+      "trace": [
+        "Appendix D D.4",
+        "ADR-010",
+        "ADR-013",
+        "ADR-014",
+        "API-030"
+      ],
+      "tests": [
+        {
+          "id": "TC-134",
+          "level": "unit",
+          "redReason": "docs consistency test asserts the corrected statements; fails on current README/backend-plan"
+        },
+        {
+          "id": "TC-012",
+          "level": "unit",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-112-1",
+          "given": "README.md",
+          "when": "the docs test runs",
+          "then": "it finds `/auth/register` 20/min and `POST /api/invitations/preview` and no longer the old values",
+          "tests": [
+            "TC-134"
+          ],
+          "refs": [
+            "D-01",
+            "D-02"
+          ]
+        },
+        {
+          "id": "AC-IU-112-2",
+          "given": "docs/Plans/backend-plan.md",
+          "when": "the docs test runs",
+          "then": "§16 states trainer-only plan writes and author/trainer comment deletion; §12/§17 state the in-process scheduler and § 5 DDG",
+          "tests": [
+            "TC-134"
+          ],
+          "refs": [
+            "D-03",
+            "D-05"
+          ]
+        },
+        {
+          "id": "AC-IU-112-3",
+          "given": "sync.permissions.ts",
+          "when": "the docs test runs",
+          "then": "the `comments` comment says delete by author or trainer; no behaviour change (sync permission tests TC-012 green)",
+          "tests": [
+            "TC-134",
+            "TC-012"
+          ],
+          "refs": [
+            "D-04"
+          ]
+        }
+      ],
+      "writeSet": [
+        "README.md",
+        "docs/Plans/backend-plan.md",
+        "apps/api/src/modules/sync/sync.permissions.ts#comment",
+        "apps/api/test/docs/docsConsistency.test.ts"
+      ],
+      "mustNotChange": [
+        "any code behaviour"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Code is authoritative (AS-001)"
+      ],
+      "developerDiscretion": [
+        "Exact wording"
+      ],
+      "completionCriterion": "DoD-default; TC-134 and TC-012 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-101",
+      "title": "Prevent lost updates in concurrent sync writes",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-13",
+      "size": "M",
+      "objective": "An update or delete is applied only if the locked server row is not newer than the event; otherwise the sequential conflict rules apply.",
+      "requirements": [
+        "FR-124"
+      ],
+      "trace": [
+        "NFR-REL-002",
+        "BR-005",
+        "BR-006",
+        "BR-008",
+        "ADR-007",
+        "API-060",
+        "RISK-001",
+        "Q-M01"
+      ],
+      "tests": [
+        {
+          "id": "TC-101",
+          "level": "integration",
+          "redReason": "two concurrent transactions: older event overwrites newer row (lost update reproduced)"
+        },
+        {
+          "id": "TC-135",
+          "level": "unit",
+          "redReason": "memory gateway does not re-check the row inside apply; stale event applied"
+        },
+        {
+          "id": "TC-018",
+          "level": "nfr",
+          "redReason": "load scenario 'concurrent edits' lacks assertion that stored version = newest applied event"
+        },
+        {
+          "id": "TC-011",
+          "level": "unit",
+          "redReason": "regression only (green before and after)"
+        },
+        {
+          "id": "TC-014",
+          "level": "unit",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-101-1",
+          "given": "two devices push updates of the same record concurrently (LWW store)",
+          "when": "both transactions commit",
+          "then": "the stored row equals the event with the newer clientUpdatedAt and the older one returns `conflict` with serverVersion",
+          "tests": [
+            "TC-101",
+            "TC-135"
+          ],
+          "refs": [
+            "FR-124",
+            "BR-005"
+          ]
+        },
+        {
+          "id": "AC-IU-101-2",
+          "given": "a concurrent stale update of a `results` row",
+          "when": "it commits second",
+          "then": "it is inserted as a new record (never-overwrite) as in the sequential case",
+          "tests": [
+            "TC-101"
+          ],
+          "refs": [
+            "BR-006"
+          ]
+        },
+        {
+          "id": "AC-IU-101-3",
+          "given": "an athlete loses the race",
+          "when": "the conflict is returned",
+          "then": "serverVersion is redacted as for sequential conflicts",
+          "tests": [
+            "TC-135"
+          ],
+          "refs": [
+            "BR-008",
+            "FR-043"
+          ]
+        },
+        {
+          "id": "AC-IU-101-4",
+          "given": "an event lost the race",
+          "when": "the push completes",
+          "then": "no ledger entry marks it applied; an idempotent retry returns the same result",
+          "tests": [
+            "TC-101",
+            "TC-014"
+          ],
+          "refs": [
+            "ADR-007"
+          ]
+        },
+        {
+          "id": "AC-IU-101-5",
+          "given": "the row lookup in the transaction",
+          "when": "executed",
+          "then": "it is scoped by id and clubId (no cross-club lock or read)",
+          "tests": [
+            "TC-135"
+          ],
+          "refs": [
+            "NFR-SEC-001"
+          ]
+        },
+        {
+          "id": "AC-IU-101-6",
+          "given": "load profile smoke with 'concurrent edits'",
+          "when": "the load test runs",
+          "then": "the stored version equals the newest applied event for every record",
+          "tests": [
+            "TC-018"
+          ],
+          "refs": [
+            "NFR-REL-002"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/modules/sync/sync.gateway.ts",
+        "apps/api/src/modules/sync/sync.gateway.memory.ts",
+        "apps/api/src/modules/sync/sync.service.ts",
+        "apps/api/test/sync/sync.gateway.test.ts",
+        "apps/api/test-integration/syncGateway.integration.test.ts",
+        "apps/api/test-load/*"
+      ],
+      "mustNotChange": [
+        "wire schemas",
+        "guard order (Ch. 11.3)",
+        "ledger semantics for idempotent retries",
+        "ConflictStrategy set"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Row lock (SELECT … FOR UPDATE) or conditional update on updatedAt",
+        "no version column",
+        "decision stays in resolveConflict"
+      ],
+      "developerDiscretion": [
+        "Lock vs. conditional update",
+        "memory gateway emulation"
+      ],
+      "completionCriterion": "DoD-default; TC-101 fails on baseline and passes after; integration + smoke load green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-110",
+      "title": "Validate remaining soft references on push",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-13",
+      "size": "S",
+      "objective": "Sync events referencing athletes, templates or required-time sets outside the requester's club are rejected.",
+      "requirements": [
+        "FR-065"
+      ],
+      "trace": [
+        "NFR-SEC-001",
+        "FR-056",
+        "FR-075",
+        "Q-m07"
+      ],
+      "tests": [
+        {
+          "id": "TC-132",
+          "level": "unit",
+          "redReason": "nested refs not checked: foreign athleteId in attendance accepted"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-110-1",
+          "given": "a session whose attendance references an athlete of another club",
+          "when": "pushed",
+          "then": "the event returns `foreign_entity`",
+          "tests": [
+            "TC-132"
+          ],
+          "refs": [
+            "NFR-SEC-001"
+          ]
+        },
+        {
+          "id": "AC-IU-110-2",
+          "given": "a plan cycle referencing a foreign template, or a competition with a foreign manualRequirements.sourceSetId",
+          "when": "pushed",
+          "then": "`foreign_entity`; null sourceSetId is accepted",
+          "tests": [
+            "TC-132"
+          ],
+          "refs": [
+            "FR-056",
+            "FR-075"
+          ]
+        },
+        {
+          "id": "AC-IU-110-3",
+          "given": "a historic session whose attendance contains a since-deleted athlete of the own club",
+          "when": "re-pushed",
+          "then": "it is rejected with `foreign_entity_missing` (owner decision 2026-12-15: references to soft-deleted rows are rejected; only active rows count) and this is asserted by a test",
+          "tests": [
+            "TC-132"
+          ],
+          "refs": [
+            "Ch. 15.4 IU-110"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/modules/sync/sync.foreignKeys.ts",
+        "apps/api/test/sync/sync.foreignKeys.nested.test.ts"
+      ],
+      "mustNotChange": [
+        "existing FOREIGN_KEY_REFS entries"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Reuse FOREIGN_KEY_REFS"
+      ],
+      "developerDiscretion": [
+        "Extractor helpers"
+      ],
+      "completionCriterion": "DoD-default; TC-132 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-114",
+      "title": "Re-authentication for account deletion",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-14",
+      "size": "M",
+      "objective": "Account deletion requires the current password and, with MFA enabled, a valid second factor.",
+      "requirements": [
+        "FR-132"
+      ],
+      "trace": [
+        "FR-132 AC3",
+        "Q-M06",
+        "OQ-017",
+        "API-012",
+        "API-015"
+      ],
+      "tests": [
+        {
+          "id": "TC-106",
+          "level": "api",
+          "redReason": "DELETE /api/me without password returns 200 (no check)"
+        },
+        {
+          "id": "TC-136",
+          "level": "component",
+          "redReason": "profile dialog has no password/code fields"
+        },
+        {
+          "id": "TC-019",
+          "level": "integration",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-114-1",
+          "given": "a user without MFA",
+          "when": "DELETE /api/me without or with wrong currentPassword",
+          "then": "400 resp. 401; nothing deleted",
+          "tests": [
+            "TC-106"
+          ],
+          "refs": [
+            "FR-132 AC3"
+          ]
+        },
+        {
+          "id": "AC-IU-114-2",
+          "given": "a user with MFA and correct password",
+          "when": "missing or wrong code",
+          "then": "400 `mfa_code_required` resp. 400 `invalid_mfa_code`; nothing deleted",
+          "tests": [
+            "TC-106"
+          ],
+          "refs": [
+            "FR-132 AC3"
+          ]
+        },
+        {
+          "id": "AC-IU-114-3",
+          "given": "a user with MFA",
+          "when": "correct password and valid TOTP or recovery code",
+          "then": "200, soft delete as before; a used recovery code is consumed; audit `user.deletionRequested` unchanged",
+          "tests": [
+            "TC-106",
+            "TC-019"
+          ],
+          "refs": [
+            "FR-132"
+          ]
+        },
+        {
+          "id": "AC-IU-114-4",
+          "given": "the profile deletion dialog",
+          "when": "opened by an MFA user",
+          "then": "it shows password and code fields and inline errors (DE/EN)",
+          "tests": [
+            "TC-136"
+          ],
+          "refs": [
+            "SCR-005"
+          ]
+        }
+      ],
+      "writeSet": [
+        "packages/shared-types/src/auth.ts",
+        "apps/api/src/modules/auth/auth.route.ts",
+        "apps/api/src/modules/auth/auth.service.ts",
+        "apps/web/js/modules/profile.js"
+      ],
+      "mustNotChange": [
+        "erasure semantics (FR-132..FR-134)",
+        "MFA disable flow"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Second factor checked like MFA disable (requireOwnSecondFactor, atMostOneSecondFactor)",
+        "password before code"
+      ],
+      "developerDiscretion": [
+        "Dialog layout"
+      ],
+      "completionCriterion": "DoD-default; TC-106, TC-136, TC-019 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-102",
+      "title": "Keep at least one admin on self-deletion",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-14",
+      "size": "M",
+      "objective": "The last active admin of a club cannot delete their account; the dialog explains this before the password step.",
+      "requirements": [
+        "FR-132",
+        "FR-009"
+      ],
+      "trace": [
+        "BR-013",
+        "FR-132 AC5/AC6",
+        "Q-M04",
+        "OQ-006",
+        "API-010",
+        "API-041",
+        "Ch. 7.12 #13"
+      ],
+      "tests": [
+        {
+          "id": "TC-102",
+          "level": "api",
+          "redReason": "last admin deletion succeeds (no invariant)"
+        },
+        {
+          "id": "TC-137",
+          "level": "component",
+          "redReason": "dialog shows no last-admin hint; operatorContactEmail missing in profile response"
+        },
+        {
+          "id": "TC-019",
+          "level": "integration",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-102-1",
+          "given": "the only active admin with correct password/code",
+          "when": "DELETE /api/me",
+          "then": "409 `last_admin` incl. operatorContactEmail; nothing deleted",
+          "tests": [
+            "TC-102"
+          ],
+          "refs": [
+            "BR-013",
+            "FR-132 AC5"
+          ]
+        },
+        {
+          "id": "AC-IU-102-2",
+          "given": "the only active admin with wrong password",
+          "when": "DELETE /api/me",
+          "then": "401 (authentication checked before the last-admin rule)",
+          "tests": [
+            "TC-102"
+          ],
+          "refs": [
+            "FR-132 AC5"
+          ]
+        },
+        {
+          "id": "AC-IU-102-3",
+          "given": "a second active admin, or only a pending admin invitation",
+          "when": "the admin deletes",
+          "then": "succeeds resp. 409 (invitations do not count)",
+          "tests": [
+            "TC-102"
+          ],
+          "refs": [
+            "BR-013"
+          ]
+        },
+        {
+          "id": "AC-IU-102-4",
+          "given": "two admins of one club delete concurrently",
+          "when": "both requests run",
+          "then": "exactly one succeeds",
+          "tests": [
+            "TC-102"
+          ],
+          "refs": [
+            "BR-013"
+          ]
+        },
+        {
+          "id": "AC-IU-102-5",
+          "given": "OPERATOR_CONTACT_EMAIL set or unset",
+          "when": "GET /api/me and the dialog for the last admin",
+          "then": "operatorContactEmail returned (or null) and the dialog shows the hint with the address or generic text instead of the password step",
+          "tests": [
+            "TC-137",
+            "TC-102"
+          ],
+          "refs": [
+            "FR-009",
+            "FR-132 AC6"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/modules/auth/auth.service.ts",
+        "apps/api/src/modules/auth/auth.route.ts",
+        "apps/api/src/db/clubAdmins.ts",
+        "packages/shared-types/src/user.ts",
+        "apps/web/js/modules/profile.js"
+      ],
+      "mustNotChange": [
+        "role-change last-admin behaviour"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-114",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Reuse role-change lock and LastAdminError",
+        "order: auth → last-admin → soft delete",
+        "no club-closing function"
+      ],
+      "developerDiscretion": [
+        "Hint layout"
+      ],
+      "completionCriterion": "DoD-default; TC-102, TC-137, TC-019 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-115",
+      "title": "Warn before deletion discards unsynced changes",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-14",
+      "size": "S",
+      "objective": "Users are told how many local changes would be lost and must confirm before deletion.",
+      "requirements": [
+        "FR-132"
+      ],
+      "trace": [
+        "FR-132 AC4",
+        "Q-m11",
+        "OQ-018"
+      ],
+      "tests": [
+        {
+          "id": "TC-107",
+          "level": "component",
+          "redReason": "dialog deletes without sync attempt or warning"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-115-1",
+          "given": "pending outbox changes and connectivity",
+          "when": "the user starts deletion",
+          "then": "a sync runs first; if it empties the outbox no warning is shown",
+          "tests": [
+            "TC-107"
+          ],
+          "refs": [
+            "FR-132 AC4"
+          ]
+        },
+        {
+          "id": "AC-IU-115-2",
+          "given": "changes remain after the sync",
+          "when": "the dialog continues",
+          "then": "it shows their number and calls DELETE /api/me only after explicit confirmation",
+          "tests": [
+            "TC-107"
+          ],
+          "refs": [
+            "FR-132 AC4"
+          ]
+        },
+        {
+          "id": "AC-IU-115-3",
+          "given": "the warning is shown",
+          "when": "the user cancels",
+          "then": "no server call; account and local data untouched",
+          "tests": [
+            "TC-107"
+          ],
+          "refs": [
+            "FR-132 AC4"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/web/js/modules/profile.js"
+      ],
+      "mustNotChange": [
+        "logout flow in app.js"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-102",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Reuse logout pattern and topbar.logoutPendingSync* wording"
+      ],
+      "developerDiscretion": [
+        "Dialog step order details"
+      ],
+      "completionCriterion": "DoD-default; TC-107 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-116",
+      "title": "Athletes see only their own results",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-08",
+      "size": "M",
+      "objective": "Athlete-scoped accounts receive, show and export only their own results; results of others already on devices are removed.",
+      "requirements": [
+        "FR-085",
+        "FR-089"
+      ],
+      "trace": [
+        "BR-017",
+        "NFR-PRIV-001",
+        "OQ-015",
+        "Q-m10"
+      ],
+      "tests": [
+        {
+          "id": "TC-108",
+          "level": "api",
+          "redReason": "athlete pull returns all club results"
+        },
+        {
+          "id": "TC-138",
+          "level": "component",
+          "redReason": "times view shows athlete filter for athlete-scoped users; no local cleanup"
+        },
+        {
+          "id": "TC-011",
+          "level": "unit",
+          "redReason": "regression only"
+        },
+        {
+          "id": "TC-015",
+          "level": "unit",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-116-1",
+          "given": "an athlete-scoped account",
+          "when": "pulls `results`",
+          "then": "only rows with its own athleteId are delivered; tombstones unchanged",
+          "tests": [
+            "TC-108"
+          ],
+          "refs": [
+            "FR-085"
+          ]
+        },
+        {
+          "id": "AC-IU-116-2",
+          "given": "a trainer, admin or athlete+trainer account",
+          "when": "pulls `results`",
+          "then": "all club results as before",
+          "tests": [
+            "TC-108",
+            "TC-011"
+          ],
+          "refs": [
+            "BR-017"
+          ]
+        },
+        {
+          "id": "AC-IU-116-3",
+          "given": "an athlete-scoped user",
+          "when": "opens times and exports CSV",
+          "then": "no athlete filter; only own results in view and file",
+          "tests": [
+            "TC-138",
+            "TC-108"
+          ],
+          "refs": [
+            "FR-085",
+            "FR-089"
+          ]
+        },
+        {
+          "id": "AC-IU-116-4",
+          "given": "an athlete device holding other athletes' results",
+          "when": "the new version starts",
+          "then": "the results store and its cursor are cleared once and re-pulled scoped",
+          "tests": [
+            "TC-138"
+          ],
+          "refs": [
+            "FR-085"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/modules/sync/sync.athleteScope.ts",
+        "apps/web/js/modules/times.js",
+        "apps/web/js/syncClient.js",
+        "apps/web/js/db.js"
+      ],
+      "mustNotChange": [
+        "write permissions",
+        "trainer/admin pulls"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Scoping only for athlete without staff role",
+        "one-time cleanup on client"
+      ],
+      "developerDiscretion": [
+        "Cleanup trigger mechanism"
+      ],
+      "completionCriterion": "DoD-default; TC-108, TC-138, TC-011, TC-015 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-119",
+      "title": "Encrypted off-site backups and restore runbook",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-OPS",
+      "size": "M",
+      "objective": "Daily backups are encrypted, stored off-site in the EU, pruned after 30 days, and restorable within 24 h.",
+      "requirements": [],
+      "trace": [
+        "NFR-AVAIL-002",
+        "NFR-AVAIL-003",
+        "AS-009",
+        "RISK-009",
+        "Q-M03"
+      ],
+      "tests": [
+        {
+          "id": "TC-117",
+          "level": "nfr",
+          "redReason": "script missing: ops test (bats/shell harness with fake sftp target) fails"
+        },
+        {
+          "id": "TC-139",
+          "level": "nfr",
+          "redReason": "restore drill log template missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-119-1",
+          "given": "a reachable database and target",
+          "when": "the backup script runs",
+          "then": "an age-encrypted dump exists on the target and no plaintext dump remains locally",
+          "tests": [
+            "TC-117"
+          ],
+          "refs": [
+            "NFR-AVAIL-003"
+          ]
+        },
+        {
+          "id": "AC-IU-119-2",
+          "given": "local and remote copies older than 30 days",
+          "when": "the script runs",
+          "then": "they are deleted; younger ones kept",
+          "tests": [
+            "TC-117"
+          ],
+          "refs": [
+            "NFR-AVAIL-003"
+          ]
+        },
+        {
+          "id": "AC-IU-119-3",
+          "given": "pg_dump, encryption or upload fails",
+          "when": "the script runs",
+          "then": "it exits non-zero and writes the error log",
+          "tests": [
+            "TC-117"
+          ],
+          "refs": [
+            "NFR-AVAIL-003"
+          ]
+        },
+        {
+          "id": "AC-IU-119-4",
+          "given": "the restore runbook",
+          "when": "the operator performs a drill on a fresh host",
+          "then": "service is restored within 24 h and the drill log is filled",
+          "tests": [
+            "TC-139"
+          ],
+          "refs": [
+            "NFR-AVAIL-002"
+          ]
+        }
+      ],
+      "writeSet": [
+        "scripts/backup.sh",
+        "apps/api/test-ops/backup.test.sh",
+        "docs/deployment/*.md",
+        "docs/deployment/restore-runbook.md"
+      ],
+      "mustNotChange": [
+        "database roles"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "age with public key; private key never on server",
+        "SFTP/rsync to another EU provider",
+        "30-day retention"
+      ],
+      "developerDiscretion": [
+        "Shell structure",
+        "test harness for the script"
+      ],
+      "completionCriterion": "DoD-default; TC-117 green; first drill documented (TC-139) within 24 h of deployment.",
+      "openItems": [
+        {
+          "id": "OPS-1",
+          "blocking": false,
+          "note": "Operator provides SFTP target and key pair before the drill"
+        }
+      ]
+    },
+    {
+      "id": "IU-117",
+      "title": "Audit CSV exports and extend the privacy notice",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-15",
+      "size": "M",
+      "objective": "Every CSV export is audited before download, works online only, and the privacy notice announces exports and backups once.",
+      "requirements": [
+        "FR-146",
+        "FR-035"
+      ],
+      "trace": [
+        "FR-146 AC2",
+        "FR-035 AC3/AC4",
+        "API-113",
+        "OQ-016",
+        "OQ-019",
+        "OQ-020",
+        "RISK-012"
+      ],
+      "tests": [
+        {
+          "id": "TC-109",
+          "level": "api",
+          "redReason": "API-113 route missing (404); download happens without audit"
+        },
+        {
+          "id": "TC-110",
+          "level": "component",
+          "redReason": "privacy section lacks export/backup paragraphs; no update notice"
+        },
+        {
+          "id": "TC-046",
+          "level": "unit",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-117-1",
+          "given": "any role exporting CSV online",
+          "when": "the export is triggered",
+          "then": "API-113 records `export.csv` with kind, row count and ID/date filter before the file is offered",
+          "tests": [
+            "TC-109"
+          ],
+          "refs": [
+            "FR-146 AC2"
+          ]
+        },
+        {
+          "id": "AC-IU-117-2",
+          "given": "the audit call fails",
+          "when": "the export is triggered",
+          "then": "no file is downloaded and an error is shown",
+          "tests": [
+            "TC-109"
+          ],
+          "refs": [
+            "FR-146 AC2"
+          ]
+        },
+        {
+          "id": "AC-IU-117-3",
+          "given": "the device is offline",
+          "when": "the export button is shown",
+          "then": "it is disabled with an explanatory tooltip",
+          "tests": [
+            "TC-109"
+          ],
+          "refs": [
+            "OQ-019"
+          ]
+        },
+        {
+          "id": "AC-IU-117-4",
+          "given": "API-113",
+          "when": "called with unknown fields, rowCount > 100000 or a disabled module",
+          "then": "400 resp. 403",
+          "tests": [
+            "TC-109"
+          ],
+          "refs": [
+            "API-113"
+          ]
+        },
+        {
+          "id": "AC-IU-117-5",
+          "given": "the Legal & privacy page in DE and EN",
+          "when": "rendered",
+          "then": "it contains the approved export paragraph and backup sentence (i18n parity)",
+          "tests": [
+            "TC-110"
+          ],
+          "refs": [
+            "FR-035 AC3"
+          ]
+        },
+        {
+          "id": "AC-IU-117-6",
+          "given": "PRIVACY_NOTICE_VERSION changed",
+          "when": "a user opens the app",
+          "then": "a one-time notice with link appears once per user and device, not after dismissal; no consent prompt",
+          "tests": [
+            "TC-110"
+          ],
+          "refs": [
+            "FR-035 AC4"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/modules/auditLog/auditLog.route.ts",
+        "apps/api/src/modules/auditLog/auditLog.service.ts",
+        "packages/shared-types/src/auditLog.ts",
+        "apps/web/js/csv.js",
+        "apps/web/js/modules/times.js",
+        "apps/web/js/modules/sessions.js",
+        "apps/web/js/modules/attendanceOverview.js",
+        "apps/web/js/modules/info.js",
+        "apps/web/js/app.js",
+        "apps/web/js/oneTimeNotices.js"
+      ],
+      "mustNotChange": [
+        "CSV format (FR-146)",
+        "consent version (FR-130)"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-116",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "No offline queue",
+        "all roles audited",
+        "filter as IDs/dates only",
+        "notice state in localStorage keyed by user ID"
+      ],
+      "developerDiscretion": [
+        "oneTimeNotices.js helper shape (reused by IU-124, IU-130)"
+      ],
+      "completionCriterion": "DoD-default; TC-109, TC-110, TC-046 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-130",
+      "title": "Health data minimisation",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-15",
+      "size": "M",
+      "objective": "The app stops inviting medical details: relabelled category, hints, fixed absence reason, admin review notice and privacy sentence.",
+      "requirements": [
+        "FR-153",
+        "FR-065",
+        "FR-069",
+        "FR-035"
+      ],
+      "trace": [
+        "BR-043",
+        "NFR-PRIV-007",
+        "FR-065 AC3",
+        "FR-035 AC5",
+        "RISK-007",
+        "AS-011"
+      ],
+      "tests": [
+        {
+          "id": "TC-128",
+          "level": "unit",
+          "redReason": "label still 'Gesundheit / Belastung'; schema rejects absenceReason; no hints/notice/sentence"
+        },
+        {
+          "id": "TC-140",
+          "level": "contract",
+          "redReason": "legacy attendance record without absenceReason not covered by a test"
+        },
+        {
+          "id": "TC-046",
+          "level": "unit",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-130-1",
+          "given": "existing action items with key `verletzung`",
+          "when": "listed in DE/EN",
+          "then": "the label is „Belastung“/'Load' and the stored key is unchanged",
+          "tests": [
+            "TC-128"
+          ],
+          "refs": [
+            "FR-153 AC1"
+          ]
+        },
+        {
+          "id": "AC-IU-130-2",
+          "given": "attendance note, athlete notes, action item description, trainer note",
+          "when": "the forms render",
+          "then": "the approved hint is shown below each field in DE and EN",
+          "tests": [
+            "TC-128"
+          ],
+          "refs": [
+            "FR-153 AC2"
+          ]
+        },
+        {
+          "id": "AC-IU-130-3",
+          "given": "an absent athlete saved without a choice / a present athlete with a reason",
+          "when": "the session is saved and pushed",
+          "then": "absenceReason is `unspecified` resp. normalised to null",
+          "tests": [
+            "TC-128"
+          ],
+          "refs": [
+            "BR-043",
+            "FR-065 AC3"
+          ]
+        },
+        {
+          "id": "AC-IU-130-4",
+          "given": "a legacy attendance record without absenceReason",
+          "when": "validated by the shared schema",
+          "then": "it is valid and reads as null/unspecified",
+          "tests": [
+            "TC-140"
+          ],
+          "refs": [
+            "NFR-MAINT-008"
+          ]
+        },
+        {
+          "id": "AC-IU-130-5",
+          "given": "the attendance CSV",
+          "when": "exported",
+          "then": "it has the translated absence-reason column after 'present', empty for present athletes",
+          "tests": [
+            "TC-128",
+            "TC-046"
+          ],
+          "refs": [
+            "FR-069"
+          ]
+        },
+        {
+          "id": "AC-IU-130-6",
+          "given": "an admin after the update / a trainer",
+          "when": "the app starts",
+          "then": "the review notice appears once per admin and device; never for other roles",
+          "tests": [
+            "TC-128"
+          ],
+          "refs": [
+            "FR-153 AC4"
+          ]
+        },
+        {
+          "id": "AC-IU-130-7",
+          "given": "Legal & privacy in DE and EN",
+          "when": "rendered",
+          "then": "the approved RPE/no-medical-data sentence is present; PRIVACY_NOTICE_VERSION incremented if IU-117 already released",
+          "tests": [
+            "TC-128"
+          ],
+          "refs": [
+            "FR-035 AC5"
+          ]
+        }
+      ],
+      "writeSet": [
+        "packages/shared-types/src/entities.ts",
+        "apps/web/js/refdata.js",
+        "apps/web/js/modules/sessions.js",
+        "apps/web/js/modules/athletes.js",
+        "apps/web/js/modules/actionItems.js",
+        "apps/web/js/modules/csvExports.js",
+        "apps/web/js/modules/info.js",
+        "apps/web/js/app.js"
+      ],
+      "mustNotChange": [
+        "statistics and early warning",
+        "existing data",
+        "category key"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-117",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Normalisation in the shared Zod schema (transform), not in sync.service",
+        "no consent feature"
+      ],
+      "developerDiscretion": [
+        "Hint component shape"
+      ],
+      "completionCriterion": "DoD-default; TC-128, TC-140, TC-046 green; i18n parity green.",
+      "openItems": [
+        {
+          "id": "AS-011",
+          "blocking": false,
+          "note": "Legal review may change the privacy sentence; release gate in IU-132"
+        }
+      ]
+    },
+    {
+      "id": "IU-105",
+      "title": "Clean user references on purge",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-14",
+      "size": "S",
+      "objective": "Purging a user removes their ID from group trainers and session coaches, and clients receive the change.",
+      "requirements": [
+        "FR-133"
+      ],
+      "trace": [
+        "NFR-PRIV-002",
+        "ADR-010",
+        "ENT-Group",
+        "ENT-TrainingSession"
+      ],
+      "tests": [
+        {
+          "id": "TC-131",
+          "level": "integration",
+          "redReason": "purged user ID still in Group.trainerIds / TrainingSession.coachIds"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-105-1",
+          "given": "a user listed as group trainer and session coach",
+          "when": "the purge job deletes the user",
+          "then": "the ID is removed from both arrays of the user's club and updatedAt is bumped",
+          "tests": [
+            "TC-131"
+          ],
+          "refs": [
+            "FR-133"
+          ]
+        },
+        {
+          "id": "AC-IU-105-2",
+          "given": "another club's rows containing the same ID string",
+          "when": "the purge runs",
+          "then": "they are untouched",
+          "tests": [
+            "TC-131"
+          ],
+          "refs": [
+            "NFR-SEC-001"
+          ]
+        },
+        {
+          "id": "AC-IU-105-3",
+          "given": "a device after the purge",
+          "when": "it pulls",
+          "then": "it receives the updated group and session",
+          "tests": [
+            "TC-131"
+          ],
+          "refs": [
+            "FR-133"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/jobs/erasure.repository.ts",
+        "apps/api/src/jobs/erasure.repository.memory.ts",
+        "apps/api/src/jobs/purgeExpiredDeletions.ts",
+        "apps/api/test/jobs/purgeExpiredDeletions.test.ts",
+        "apps/api/test-integration/profileErasure.integration.test.ts"
+      ],
+      "mustNotChange": [
+        "tombstone behaviour",
+        "purge order of other entities"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Inside the existing purge job"
+      ],
+      "developerDiscretion": [
+        "SQL vs Prisma array ops"
+      ],
+      "completionCriterion": "DoD-default; TC-131 and integration suite green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-118",
+      "title": "Enforce 180-day retention",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-14",
+      "size": "M",
+      "objective": "Soft-deleted rows, stale invitations and tokens are hard-deleted after 180 days with tombstones for synced rows.",
+      "requirements": [],
+      "trace": [
+        "NFR-PRIV-002",
+        "BR-037",
+        "OQ-014"
+      ],
+      "tests": [
+        {
+          "id": "TC-111",
+          "level": "integration",
+          "redReason": "rows soft-deleted 181 days ago still present"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-118-1",
+          "given": "synced rows soft-deleted 181 d / 179 d ago",
+          "when": "the daily job runs",
+          "then": "the older are hard-deleted with a tombstone, the younger kept",
+          "tests": [
+            "TC-111"
+          ],
+          "refs": [
+            "BR-037"
+          ]
+        },
+        {
+          "id": "AC-IU-118-2",
+          "given": "invitations and refresh/reset tokens expired, used or revoked 181 d ago",
+          "when": "the job runs",
+          "then": "they are deleted; younger ones kept",
+          "tests": [
+            "TC-111"
+          ],
+          "refs": [
+            "NFR-PRIV-002"
+          ]
+        },
+        {
+          "id": "AC-IU-118-3",
+          "given": "an offline device holding a purged row",
+          "when": "it pulls next",
+          "then": "the row disappears via the tombstone",
+          "tests": [
+            "TC-111"
+          ],
+          "refs": [
+            "BR-037"
+          ]
+        },
+        {
+          "id": "AC-IU-118-4",
+          "given": "a configured retention above 180 d",
+          "when": "the API starts",
+          "then": "configuration validation rejects it (180 d maximum)",
+          "tests": [
+            "TC-111"
+          ],
+          "refs": [
+            "OQ-014"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/jobs/purgeRetention.ts",
+        "apps/api/src/jobs/scheduler/schedule.ts",
+        "apps/api/src/jobs/erasure.repository.ts",
+        "apps/api/test-integration/retention.integration.test.ts"
+      ],
+      "mustNotChange": [
+        "audit log 365 d retention",
+        "tombstone 180 d after creation"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-105",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "180 d maximum, env-configurable lower"
+      ],
+      "developerDiscretion": [
+        "New job vs. extension of purge job internals"
+      ],
+      "completionCriterion": "DoD-default; TC-111 green; job health `ok`.",
+      "openItems": []
+    },
+    {
+      "id": "IU-106",
+      "title": "Browser E2E harness and smoke suite",
+      "status": "Done",
+      "release": "R1",
+      "epic": "EP-QA",
+      "size": "L",
+      "objective": "A Playwright suite runs the offline round trip and role navigation on Chromium, Firefox and WebKit in CI.",
+      "requirements": [],
+      "trace": [
+        "US-039",
+        "NFR-COMP-001",
+        "Q-I01"
+      ],
+      "tests": [
+        {
+          "id": "TC-104",
+          "level": "e2e",
+          "redReason": "e2e workspace and CI job missing"
+        },
+        {
+          "id": "TC-141",
+          "level": "e2e",
+          "redReason": "deliberately failing probe spec proves the CI job turns red"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-106-1",
+          "given": "the seeded API on CI PostgreSQL and apps/web served same-origin",
+          "when": "the suite runs",
+          "then": "login → offline edit → reconnect → data visible on a second context passes",
+          "tests": [
+            "TC-104"
+          ],
+          "refs": [
+            "US-039"
+          ]
+        },
+        {
+          "id": "AC-IU-106-2",
+          "given": "each role of the seed",
+          "when": "logged in",
+          "then": "navigation shows exactly the role's modules",
+          "tests": [
+            "TC-104"
+          ],
+          "refs": [
+            "FR-141",
+            "FR-142"
+          ]
+        },
+        {
+          "id": "AC-IU-106-3",
+          "given": "the CI job",
+          "when": "run",
+          "then": "it executes projects chromium, firefox and webkit with --trace off and fails on a failing spec",
+          "tests": [
+            "TC-104",
+            "TC-141"
+          ],
+          "refs": [
+            "NFR-COMP-001"
+          ]
+        }
+      ],
+      "writeSet": [
+        "e2e/*",
+        "package.json#workspaces",
+        ".github/workflows/ci.yml"
+      ],
+      "mustNotChange": [
+        "application code"
+      ],
+      "dependsOn": [],
+      "fixedDecisions": [
+        "Playwright pinned; local Chromium pre-installed; CI installs Firefox/WebKit"
+      ],
+      "developerDiscretion": [
+        "Fixtures and page objects"
+      ],
+      "completionCriterion": "DoD-default; CI job green on all three engines; probe spec removed after red proof.",
+      "openItems": []
+    },
+    {
+      "id": "IU-124",
+      "title": "Release versioning, CHANGELOG and What's new",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-REL",
+      "size": "M",
+      "objective": "One SemVer release version is visible in /health and the profile, kept in sync by a script, with a changelog and an admin What's-new dialog.",
+      "requirements": [
+        "FR-148"
+      ],
+      "trace": [
+        "NFR-MAINT-007",
+        "ADR-015",
+        "API-047"
+      ],
+      "tests": [
+        {
+          "id": "TC-122",
+          "level": "unit",
+          "redReason": "sync-version script, version.js and /health version missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-124-1",
+          "given": "root package.json version X.Y.Z",
+          "when": "sync-version runs",
+          "then": "version.js exports X.Y.Z and CACHE_VERSION is lane1-vX.Y.Z; CI fails when they differ",
+          "tests": [
+            "TC-122"
+          ],
+          "refs": [
+            "NFR-MAINT-007"
+          ]
+        },
+        {
+          "id": "AC-IU-124-2",
+          "given": "a running API",
+          "when": "GET /health",
+          "then": "the body contains `version`",
+          "tests": [
+            "TC-122"
+          ],
+          "refs": [
+            "FR-148"
+          ]
+        },
+        {
+          "id": "AC-IU-124-3",
+          "given": "an admin after an update with a releaseNotes entry / a trainer / a first install / no entry",
+          "when": "the app starts",
+          "then": "the dialog shows once only for the admin case",
+          "tests": [
+            "TC-122"
+          ],
+          "refs": [
+            "FR-148 AC1/AC2"
+          ]
+        },
+        {
+          "id": "AC-IU-124-4",
+          "given": "the profile screen",
+          "when": "rendered",
+          "then": "the footer shows 'Version X.Y.Z'",
+          "tests": [
+            "TC-122"
+          ],
+          "refs": [
+            "FR-148"
+          ]
+        }
+      ],
+      "writeSet": [
+        "package.json#version",
+        "scripts/sync-version.mjs",
+        "apps/web/js/version.js",
+        "apps/web/js/releaseNotes.js",
+        "apps/web/js/modules/profile.js",
+        "apps/web/js/app.js",
+        "apps/web/sw.js",
+        "apps/api/src/modules/health/health.route.ts",
+        "CHANGELOG.md",
+        "docs/deployment/*.md",
+        ".github/workflows/ci.yml"
+      ],
+      "mustNotChange": [
+        "SW update flow"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-115",
+          "type": "serial"
+        },
+        {
+          "id": "IU-130",
+          "type": "serial"
+        },
+        {
+          "id": "IU-119",
+          "type": "serial"
+        },
+        {
+          "id": "IU-106",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Monorepo SemVer; tag vX.Y.Z per deployment",
+        "seen version in localStorage"
+      ],
+      "developerDiscretion": [
+        "Release-notes data shape"
+      ],
+      "completionCriterion": "DoD-default; TC-122 green; CHANGELOG.md and release steps in deployment guide.",
+      "openItems": []
+    },
+    {
+      "id": "IU-125",
+      "title": "Client version header, minimum version and payload compatibility",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-REL",
+      "size": "L",
+      "objective": "Outdated clients are stopped safely with their outbox intact, and older payloads keep syncing within the compatibility window.",
+      "requirements": [
+        "FR-147"
+      ],
+      "trace": [
+        "NFR-MAINT-008",
+        "BR-042",
+        "ADR-015",
+        "RISK-010"
+      ],
+      "tests": [
+        {
+          "id": "TC-121",
+          "level": "integration",
+          "redReason": "no header sent; server never answers 426"
+        },
+        {
+          "id": "TC-123",
+          "level": "unit",
+          "redReason": "unknown field rejected by strict schema; no fixture folder"
+        },
+        {
+          "id": "TC-011",
+          "level": "unit",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-125-1",
+          "given": "the web app",
+          "when": "sends any API request",
+          "then": "it carries X-Client-Version = APP_VERSION",
+          "tests": [
+            "TC-121"
+          ],
+          "refs": [
+            "FR-147"
+          ]
+        },
+        {
+          "id": "AC-IU-125-2",
+          "given": "MIN_CLIENT_VERSION=1.4.0 and a 1.3.2 or header-less client",
+          "when": "pull or push",
+          "then": "426 `client_outdated` with minVersion; nothing written",
+          "tests": [
+            "TC-121"
+          ],
+          "refs": [
+            "FR-147 AC1"
+          ]
+        },
+        {
+          "id": "AC-IU-125-3",
+          "given": "a 426 on the client",
+          "when": "received",
+          "then": "sync pauses, outbox unchanged, SW update check, blocking reload banner (DE/EN); after reload the outbox is pushed",
+          "tests": [
+            "TC-121"
+          ],
+          "refs": [
+            "FR-147 AC2"
+          ]
+        },
+        {
+          "id": "AC-IU-125-4",
+          "given": "MIN_CLIENT_VERSION unset, or /health and POST /auth/refresh",
+          "when": "requested",
+          "then": "no version check",
+          "tests": [
+            "TC-121"
+          ],
+          "refs": [
+            "FR-147 AC3/AC4"
+          ]
+        },
+        {
+          "id": "AC-IU-125-5",
+          "given": "a sync payload with an unknown field",
+          "when": "pushed",
+          "then": "the field is stripped, the event applied, and a warning logs store and field names only",
+          "tests": [
+            "TC-123"
+          ],
+          "refs": [
+            "BR-042"
+          ]
+        },
+        {
+          "id": "AC-IU-125-6",
+          "given": "committed fixtures of earlier releases",
+          "when": "the fixture test runs",
+          "then": "they validate and apply; missing optional fields get defaults",
+          "tests": [
+            "TC-123",
+            "TC-011"
+          ],
+          "refs": [
+            "NFR-MAINT-008"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/web/js/apiClient.js#request",
+        "apps/web/js/syncClient.js",
+        "apps/web/js/swUpdate.js",
+        "apps/api/src/plugins/clientVersion.ts",
+        "apps/api/src/modules/sync/sync.service.ts",
+        "packages/sync-protocol/test/fixtures/*",
+        "CONTRIBUTING.md"
+      ],
+      "mustNotChange": [
+        "request schemas outside sync push (.strict())",
+        "URL structure"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-124",
+          "type": "hard"
+        },
+        {
+          "id": "IU-101",
+          "type": "serial"
+        },
+        {
+          "id": "IU-116",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Missing header = outdated when minimum set",
+        "exemptions /health and POST /auth/refresh"
+      ],
+      "developerDiscretion": [
+        "SemVer comparison helper"
+      ],
+      "completionCriterion": "DoD-default; TC-121, TC-123 and existing sync tests green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-109",
+      "title": "Internal OpenAPI document with CI drift check",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-REL",
+      "size": "M",
+      "objective": "An OpenAPI 3.1 document generated from the Zod schemas and routes is committed and kept in sync by CI.",
+      "requirements": [],
+      "trace": [
+        "NFR-MAINT-009",
+        "Ch. 9.6",
+        "Q-m05"
+      ],
+      "tests": [
+        {
+          "id": "TC-120",
+          "level": "contract",
+          "redReason": "generator script and docs/api/openapi.json missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-109-1",
+          "given": "the API route table",
+          "when": "npm run openapi runs",
+          "then": "a valid OpenAPI 3.1 document covering every registered route is written",
+          "tests": [
+            "TC-120"
+          ],
+          "refs": [
+            "NFR-MAINT-009"
+          ]
+        },
+        {
+          "id": "AC-IU-109-2",
+          "given": "a route change without regenerated document",
+          "when": "CI runs",
+          "then": "the drift step fails (git diff --exit-code)",
+          "tests": [
+            "TC-120"
+          ],
+          "refs": [
+            "NFR-MAINT-009"
+          ]
+        },
+        {
+          "id": "AC-IU-109-3",
+          "given": "the running API",
+          "when": "any path requested",
+          "then": "no OpenAPI/Swagger route is served",
+          "tests": [
+            "TC-120"
+          ],
+          "refs": [
+            "NFR-MAINT-009"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/scripts/openapi.ts",
+        "docs/api/openapi.json",
+        ".github/workflows/ci.yml"
+      ],
+      "mustNotChange": [
+        "route behaviour"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-124",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Internal only"
+      ],
+      "developerDiscretion": [
+        "Generator library choice within existing deps or approved dev dep"
+      ],
+      "completionCriterion": "DoD-default; TC-120 green. From then on rule R-5 applies.",
+      "openItems": []
+    },
+    {
+      "id": "IU-104",
+      "title": "Remove legacy User.role column",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-14",
+      "size": "S",
+      "objective": "Only `roles` is read and written; the legacy column is dropped by migration.",
+      "requirements": [],
+      "trace": [
+        "Ch. 7.11",
+        "ENT-User"
+      ],
+      "tests": [
+        {
+          "id": "TC-130",
+          "level": "integration",
+          "redReason": "grep-based test finds `.role` usages on users; migration absent"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-104-1",
+          "given": "the codebase",
+          "when": "the test runs",
+          "then": "no read or write of User.role remains (repos, scripts, seed)",
+          "tests": [
+            "TC-130"
+          ],
+          "refs": [
+            "Ch. 7.11"
+          ]
+        },
+        {
+          "id": "AC-IU-104-2",
+          "given": "a fresh database",
+          "when": "migrations deploy",
+          "then": "the column is gone and all integration tests pass",
+          "tests": [
+            "TC-130"
+          ],
+          "refs": [
+            "NFR-MAINT-005"
+          ]
+        }
+      ],
+      "writeSet": [
+        "migration-chain",
+        "apps/api/prisma/schema.prisma",
+        "apps/api/src/modules/auth/*.repository.ts",
+        "apps/api/src/modules/invitations/*.repository.ts",
+        "apps/api/scripts/*",
+        "apps/api/prisma/seed.ts"
+      ],
+      "mustNotChange": [
+        "roles semantics"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-105",
+          "type": "serial"
+        },
+        {
+          "id": "IU-102",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Single migration"
+      ],
+      "developerDiscretion": [
+        "—"
+      ],
+      "completionCriterion": "DoD-default incl. integration suite; migration applied in CI.",
+      "openItems": []
+    },
+    {
+      "id": "IU-103",
+      "title": "Per-user rate limits for authenticated traffic",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-13",
+      "size": "M",
+      "objective": "Large clubs behind one IP can complete initial pulls without 429 while per-user and per-IP ceilings remain.",
+      "requirements": [],
+      "trace": [
+        "NFR-SEC-006",
+        "Ch. 9.4",
+        "RISK-002",
+        "Q-M02",
+        "OQ-004"
+      ],
+      "tests": [
+        {
+          "id": "TC-103",
+          "level": "api",
+          "redReason": "25 users behind one IP get 429 during initial pull (load) / no per-user key (unit)"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-103-1",
+          "given": "25 devices of different users behind one IP",
+          "when": "they do an initial pull of ~23 000 rows",
+          "then": "no 429",
+          "tests": [
+            "TC-103"
+          ],
+          "refs": [
+            "NFR-SEC-006"
+          ]
+        },
+        {
+          "id": "AC-IU-103-2",
+          "given": "one user",
+          "when": "exceeds 600 pulls/min (120 pushes/min, 100/min other)",
+          "then": "429 with Retry-After",
+          "tests": [
+            "TC-103"
+          ],
+          "refs": [
+            "NFR-SEC-006"
+          ]
+        },
+        {
+          "id": "AC-IU-103-3",
+          "given": "an invalid bearer token",
+          "when": "requests are made",
+          "then": "they are counted per IP",
+          "tests": [
+            "TC-103"
+          ],
+          "refs": [
+            "NFR-SEC-006"
+          ]
+        },
+        {
+          "id": "AC-IU-103-4",
+          "given": "authenticated traffic from one IP",
+          "when": "exceeds 3 000/min",
+          "then": "429; unauthenticated limits unchanged",
+          "tests": [
+            "TC-103"
+          ],
+          "refs": [
+            "Ch. 9.4"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/plugins/security.ts",
+        "apps/api/src/modules/sync/sync.route.ts",
+        "apps/api/test-load/*",
+        "apps/api/test/plugins/rateLimit.test.ts"
+      ],
+      "mustNotChange": [
+        "page size 200",
+        "unauthenticated limits"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-101",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "In-memory store, single instance"
+      ],
+      "developerDiscretion": [
+        "Token verification helper reuse"
+      ],
+      "completionCriterion": "DoD-default; TC-103 green (smoke in CI; full manually).",
+      "openItems": []
+    },
+    {
+      "id": "IU-128",
+      "title": "Normal-peak load scenario, thresholds and reference measurement",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-NFR",
+      "size": "M",
+      "objective": "Release builds are checked against the decided p95 targets on reference hardware, and the first measurement is recorded.",
+      "requirements": [],
+      "trace": [
+        "NFR-PERF-005",
+        "NFR-PERF-009",
+        "NFR-PERF-010",
+        "NFR-SCAL-003",
+        "RISK-013"
+      ],
+      "tests": [
+        {
+          "id": "TC-126",
+          "level": "nfr",
+          "redReason": "scenario normal-peak and new thresholds missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-128-1",
+          "given": "LOAD_PROFILE=full",
+          "when": "npm run test:load:release runs",
+          "then": "normal-peak measures login, reads, pull pages, push batches and one complete initial sync and checks each p95 threshold",
+          "tests": [
+            "TC-126"
+          ],
+          "refs": [
+            "NFR-PERF-005"
+          ]
+        },
+        {
+          "id": "AC-IU-128-2",
+          "given": "the stress scenarios",
+          "when": "run",
+          "then": "they fail on any non-retried error, lost/duplicate event or request > 30 s",
+          "tests": [
+            "TC-126"
+          ],
+          "refs": [
+            "NFR-PERF-010"
+          ]
+        },
+        {
+          "id": "AC-IU-128-3",
+          "given": "a 2 vCPU / 4 GB host",
+          "when": "the release run is executed once",
+          "then": "results are recorded in NFR-PERF-004 and the release checklist; each missed target becomes a finding with the measured value",
+          "tests": [
+            "TC-126"
+          ],
+          "refs": [
+            "NFR-PERF-009",
+            "RISK-013"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/test-load/*",
+        "apps/api/package.json#scripts",
+        "docs/release-checklist.md"
+      ],
+      "mustNotChange": [
+        "production code",
+        "CI smoke profile"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-103",
+          "type": "serial"
+        },
+        {
+          "id": "IU-124",
+          "type": "hard"
+        }
+      ],
+      "fixedDecisions": [
+        "CI keeps smoke without thresholds"
+      ],
+      "developerDiscretion": [
+        "Scenario structure"
+      ],
+      "completionCriterion": "Scenario + thresholds merged; reference run recorded; TC-126 passes or misses recorded as findings.",
+      "openItems": []
+    },
+    {
+      "id": "IU-107",
+      "title": "Monitoring and alerting baseline (operations)",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-OPS",
+      "size": "M",
+      "objective": "Operators are alerted by e-mail on downtime, stale jobs, backup failure, certificate expiry and full disks; logs rotate after 14 days.",
+      "requirements": [],
+      "trace": [
+        "NFR-OPS-001",
+        "NFR-OPS-002",
+        "RISK-004",
+        "Q-M05"
+      ],
+      "tests": [
+        {
+          "id": "TC-118",
+          "level": "nfr",
+          "redReason": "alert CLI and check scripts missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-107-1",
+          "given": "OPERATOR_ALERT_EMAIL set",
+          "when": "npm run alert -- --subject s --body b",
+          "then": "one e-mail is sent via the existing mailer; unset → logged only",
+          "tests": [
+            "TC-118"
+          ],
+          "refs": [
+            "NFR-OPS-002"
+          ]
+        },
+        {
+          "id": "AC-IU-107-2",
+          "given": "a certificate valid 13 d / 15 d, disk at 81 % / 79 %",
+          "when": "the cron checks run",
+          "then": "alerts only for 13 d and 81 %",
+          "tests": [
+            "TC-118"
+          ],
+          "refs": [
+            "NFR-OPS-002 (d)(e)"
+          ]
+        },
+        {
+          "id": "AC-IU-107-3",
+          "given": "the backup script fails",
+          "when": "it exits",
+          "then": "the alert CLI is called",
+          "tests": [
+            "TC-118"
+          ],
+          "refs": [
+            "NFR-OPS-002 (c)"
+          ]
+        },
+        {
+          "id": "AC-IU-107-4",
+          "given": "the pm2-logrotate configuration",
+          "when": "applied",
+          "then": "daily rotation, 14 files kept; deployment guides describe the uptime check (5 min, content check) and monthly review",
+          "tests": [
+            "TC-118"
+          ],
+          "refs": [
+            "NFR-OPS-001",
+            "NFR-OPS-002 (a)"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/scripts/alert.ts",
+        "scripts/check-cert.sh",
+        "scripts/check-disk.sh",
+        "scripts/backup.sh",
+        "ecosystem.config.cjs",
+        "docs/deployment/*.md",
+        "apps/api/test-ops/alerts.test.sh"
+      ],
+      "mustNotChange": [
+        "mailer behaviour for app e-mails"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-119",
+          "type": "hard"
+        },
+        {
+          "id": "IU-124",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "E-mail only",
+        "no central logging"
+      ],
+      "developerDiscretion": [
+        "Script structure"
+      ],
+      "completionCriterion": "DoD-default; TC-118 green; runbook section present.",
+      "openItems": [
+        {
+          "id": "OPS-2",
+          "blocking": false,
+          "note": "Operator selects uptime service"
+        }
+      ]
+    },
+    {
+      "id": "IU-123",
+      "title": "In-app security alerts and log hygiene",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-OPS",
+      "size": "M",
+      "objective": "Security events trigger throttled operator e-mails, and logs never contain e-mail addresses, tokens or bodies.",
+      "requirements": [],
+      "trace": [
+        "NFR-OPS-001",
+        "NFR-OPS-002 (f)"
+      ],
+      "tests": [
+        {
+          "id": "TC-119",
+          "level": "unit",
+          "redReason": "no alert on refresh-token reuse; logger output contains query tokens and e-mail addresses"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-123-1",
+          "given": "audit action auth.refreshTokenReuse or auth.mfaLocked twice within an hour",
+          "when": "recorded",
+          "then": "one e-mail per type per hour with user and club IDs only",
+          "tests": [
+            "TC-119"
+          ],
+          "refs": [
+            "NFR-OPS-002 (f)"
+          ]
+        },
+        {
+          "id": "AC-IU-123-2",
+          "given": "21 auth.loginFailed within a rolling hour installation-wide",
+          "when": "recorded",
+          "then": "exactly one alert",
+          "tests": [
+            "TC-119"
+          ],
+          "refs": [
+            "NFR-OPS-002 (f)"
+          ]
+        },
+        {
+          "id": "AC-IU-123-3",
+          "given": "the mailer fails",
+          "when": "an alert is due",
+          "then": "the triggering request still succeeds",
+          "tests": [
+            "TC-119"
+          ],
+          "refs": [
+            "NFR-OPS-002"
+          ]
+        },
+        {
+          "id": "AC-IU-123-4",
+          "given": "requests with authorization header, body or token query",
+          "when": "logged",
+          "then": "only method, path (no query), status, duration and IP appear",
+          "tests": [
+            "TC-119"
+          ],
+          "refs": [
+            "NFR-OPS-001"
+          ]
+        },
+        {
+          "id": "AC-IU-123-5",
+          "given": "a failing qualification reminder",
+          "when": "logged",
+          "then": "the message names the user ID, not the e-mail; production start without OPERATOR_ALERT_EMAIL logs a warning",
+          "tests": [
+            "TC-119"
+          ],
+          "refs": [
+            "NFR-OPS-001"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/modules/alerts/*",
+        "apps/api/src/modules/auditLog/auditLog.service.ts",
+        "apps/api/src/app.ts#logger",
+        "apps/api/src/jobs/notifyExpiringQualifications.ts"
+      ],
+      "mustNotChange": [
+        "audit log content"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-117",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "In-memory throttle per instance"
+      ],
+      "developerDiscretion": [
+        "Hook mechanism"
+      ],
+      "completionCriterion": "DoD-default; TC-119 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-126",
+      "title": "Accessibility gate and manual release checklist",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-QA",
+      "size": "M",
+      "objective": "CI blocks critical/serious WCAG 2.2 AA violations on the main screens, and a manual checklist covers each MAJOR release.",
+      "requirements": [],
+      "trace": [
+        "NFR-A11Y-002",
+        "NFR-A11Y-003"
+      ],
+      "tests": [
+        {
+          "id": "TC-105",
+          "level": "e2e",
+          "redReason": "axe scans missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-126-1",
+          "given": "login, dashboard, plan editor, live mode, profile, user management in DE",
+          "when": "the axe spec runs with wcag2a/2aa/21aa/22aa",
+          "then": "critical/serious fail the job; moderate/minor go to a report artifact",
+          "tests": [
+            "TC-105"
+          ],
+          "refs": [
+            "NFR-A11Y-002"
+          ]
+        },
+        {
+          "id": "AC-IU-126-2",
+          "given": "the first run",
+          "when": "finds violations",
+          "then": "each is recorded as a backlog item in docs/todo.md and the gate is introduced green via an explicit, dated baseline list",
+          "tests": [
+            "TC-105"
+          ],
+          "refs": [
+            "NFR-A11Y-002"
+          ]
+        },
+        {
+          "id": "AC-IU-126-3",
+          "given": "the release checklist",
+          "when": "a MAJOR release is prepared",
+          "then": "it links docs/accessibility-checklist.md (keyboard, NVDA+Firefox, VoiceOver+iOS, real iPhone incl. installed PWA/Web Push)",
+          "tests": [
+            "TC-105"
+          ],
+          "refs": [
+            "NFR-A11Y-002"
+          ]
+        }
+      ],
+      "writeSet": [
+        "e2e/a11y.spec.ts",
+        "e2e/package.json",
+        "docs/accessibility-checklist.md",
+        "docs/todo.md",
+        "docs/release-checklist.md"
+      ],
+      "mustNotChange": [
+        "UI code"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-106",
+          "type": "hard"
+        },
+        {
+          "id": "IU-128",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "No UI redesign here; fixes are separate items"
+      ],
+      "developerDiscretion": [
+        "Report format"
+      ],
+      "completionCriterion": "DoD-default; TC-105 automated part green; checklist exists.",
+      "openItems": []
+    },
+    {
+      "id": "IU-129",
+      "title": "Client performance checks (throttled)",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-NFR",
+      "size": "M",
+      "objective": "Client responsiveness targets are measured on throttled Chromium with the full club data set before releases.",
+      "requirements": [],
+      "trace": [
+        "NFR-PERF-007"
+      ],
+      "tests": [
+        {
+          "id": "TC-127",
+          "level": "e2e",
+          "redReason": "perf spec and performance marks missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-129-1",
+          "given": "the full data set synced and 4× CPU throttling",
+          "when": "20 offline starts",
+          "then": "p95 start-to-interactive dashboard is reported against 3 s",
+          "tests": [
+            "TC-127"
+          ],
+          "refs": [
+            "NFR-PERF-007"
+          ]
+        },
+        {
+          "id": "AC-IU-129-2",
+          "given": "the same setup",
+          "when": "20 view switches/plan opens and live-mode inputs",
+          "then": "p95 reported against 1 s and 100 ms",
+          "tests": [
+            "TC-127"
+          ],
+          "refs": [
+            "NFR-PERF-007"
+          ]
+        },
+        {
+          "id": "AC-IU-129-3",
+          "given": "a missed target",
+          "when": "the run ends",
+          "then": "it is recorded as a finding with the measured value; the script is not part of the CI gate",
+          "tests": [
+            "TC-127"
+          ],
+          "refs": [
+            "NFR-PERF-007"
+          ]
+        }
+      ],
+      "writeSet": [
+        "e2e/perf.spec.ts",
+        "apps/web/js/app.js",
+        "apps/web/js/modules/competitionLive.js"
+      ],
+      "mustNotChange": [
+        "UI behaviour"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-106",
+          "type": "hard"
+        },
+        {
+          "id": "IU-124",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Chromium only via CDP throttling"
+      ],
+      "developerDiscretion": [
+        "Mark names"
+      ],
+      "completionCriterion": "Spec runs and reports; results in release checklist.",
+      "openItems": []
+    },
+    {
+      "id": "IU-127",
+      "title": "Unsupported-browser notice and accessibility statement",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-QA",
+      "size": "S",
+      "objective": "Unsupported browsers get a clear notice instead of a broken app, and an accessibility statement is public.",
+      "requirements": [
+        "FR-149",
+        "FR-152"
+      ],
+      "trace": [
+        "NFR-COMP-001",
+        "NFR-A11Y-003"
+      ],
+      "tests": [
+        {
+          "id": "TC-124",
+          "level": "unit",
+          "redReason": "browserCheck.js missing; app boots without IndexedDB"
+        },
+        {
+          "id": "TC-125",
+          "level": "unit",
+          "redReason": "statement section missing"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-127-1",
+          "given": "a browser without Service Worker, IndexedDB or crypto.randomUUID",
+          "when": "index.html loads",
+          "then": "the DE/EN notice with the supported list is shown and app.js does not start",
+          "tests": [
+            "TC-124"
+          ],
+          "refs": [
+            "FR-149 AC1"
+          ]
+        },
+        {
+          "id": "AC-IU-127-2",
+          "given": "a supported browser",
+          "when": "index.html loads",
+          "then": "the app boots normally",
+          "tests": [
+            "TC-124"
+          ],
+          "refs": [
+            "FR-149 AC2"
+          ]
+        },
+        {
+          "id": "AC-IU-127-3",
+          "given": "not logged in, DE and EN",
+          "when": "the statement is opened from login or SCR-006",
+          "then": "target, exceptions, limitations, review date and operatorContactEmail are shown",
+          "tests": [
+            "TC-125"
+          ],
+          "refs": [
+            "FR-152"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/web/index.html",
+        "apps/web/js/browserCheck.js",
+        "apps/web/js/modules/info.js"
+      ],
+      "mustNotChange": [
+        "feature detection of optional features"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-130",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Classic script + nomodule; no UA sniffing"
+      ],
+      "developerDiscretion": [
+        "Notice markup"
+      ],
+      "completionCriterion": "DoD-default; TC-124, TC-125, i18n parity green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-113",
+      "title": "Calculated personal bests per course",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-08",
+      "size": "L",
+      "objective": "PBs are calculated by one shared function per athlete, event and course everywhere; the stored flag is no longer used.",
+      "requirements": [
+        "FR-085",
+        "FR-089",
+        "FR-099"
+      ],
+      "trace": [
+        "BR-024",
+        "OQ-011",
+        "Q-m03"
+      ],
+      "tests": [
+        {
+          "id": "TC-115",
+          "level": "unit",
+          "redReason": "shared PB function missing"
+        },
+        {
+          "id": "TC-142",
+          "level": "component",
+          "redReason": "manual PB checkbox still rendered"
+        },
+        {
+          "id": "TC-045",
+          "level": "unit",
+          "redReason": "regression, adjusted"
+        },
+        {
+          "id": "TC-046",
+          "level": "unit",
+          "redReason": "regression, adjusted"
+        },
+        {
+          "id": "TC-023",
+          "level": "api",
+          "redReason": "regression, adjusted"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-113-1",
+          "given": "results of one athlete/event in LCM and SCM incl. training times and DSQ",
+          "when": "the PB is computed",
+          "then": "one PB per course from valid competition results only",
+          "tests": [
+            "TC-115"
+          ],
+          "refs": [
+            "BR-024"
+          ]
+        },
+        {
+          "id": "AC-IU-113-2",
+          "given": "two equal best times",
+          "when": "computed",
+          "then": "the earlier result is the PB",
+          "tests": [
+            "TC-115"
+          ],
+          "refs": [
+            "BR-024"
+          ]
+        },
+        {
+          "id": "AC-IU-113-3",
+          "given": "the PB result deleted or corrected",
+          "when": "views refresh",
+          "then": "the PB changes immediately",
+          "tests": [
+            "TC-115"
+          ],
+          "refs": [
+            "BR-024"
+          ]
+        },
+        {
+          "id": "AC-IU-113-4",
+          "given": "the parent overview (server) and the client",
+          "when": "same data",
+          "then": "the same PB",
+          "tests": [
+            "TC-115",
+            "TC-023"
+          ],
+          "refs": [
+            "FR-099"
+          ]
+        },
+        {
+          "id": "AC-IU-113-5",
+          "given": "times, competitions, live mode, import",
+          "when": "rendered or saved",
+          "then": "no manual PB checkbox; isPB is neither written nor read",
+          "tests": [
+            "TC-142",
+            "TC-045"
+          ],
+          "refs": [
+            "BR-024"
+          ]
+        },
+        {
+          "id": "AC-IU-113-6",
+          "given": "the results CSV",
+          "when": "exported",
+          "then": "the PB column uses the calculated PB",
+          "tests": [
+            "TC-046"
+          ],
+          "refs": [
+            "FR-089 AC5"
+          ]
+        }
+      ],
+      "writeSet": [
+        "packages/shared-types/src/personalBest.ts",
+        "apps/web/js/swimTime.js",
+        "apps/web/js/modules/times.js",
+        "apps/web/js/modules/competitions.js",
+        "apps/web/js/modules/competitionLive.js",
+        "apps/web/js/modules/dashboard.js",
+        "apps/web/js/modules/csvExports.js",
+        "apps/web/js/resultsImport/importRunner.js",
+        "apps/api/src/modules/parents/parents.overview.repository.ts"
+      ],
+      "mustNotChange": [
+        "isPB in schema and payloads (kept, unused)"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-130",
+          "type": "serial"
+        },
+        {
+          "id": "IU-129",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "No migration"
+      ],
+      "developerDiscretion": [
+        "Location of shared function within shared-types"
+      ],
+      "completionCriterion": "DoD-default; TC-115, TC-142, TC-045, TC-046, TC-023 green.",
+      "openItems": []
+    },
+    {
+      "id": "IU-120",
+      "title": "Notification recipients and announcement feed for parents/referees",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-10",
+      "size": "L",
+      "objective": "Announcements and session reminders reach the decided recipients, and parents/referees can read announcements online.",
+      "requirements": [
+        "FR-097",
+        "FR-100"
+      ],
+      "trace": [
+        "BR-038",
+        "BR-039",
+        "API-114",
+        "SCR-042",
+        "OQ-012",
+        "RISK-011"
+      ],
+      "tests": [
+        {
+          "id": "TC-112",
+          "level": "unit",
+          "redReason": "recipient selection follows old rules"
+        },
+        {
+          "id": "TC-113",
+          "level": "api",
+          "redReason": "API-114 missing (404)"
+        },
+        {
+          "id": "TC-024",
+          "level": "unit",
+          "redReason": "regression only"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-120-1",
+          "given": "a club-wide announcement",
+          "when": "notified",
+          "then": "all active club accounts incl. parents/referees except the author",
+          "tests": [
+            "TC-112"
+          ],
+          "refs": [
+            "BR-038"
+          ]
+        },
+        {
+          "id": "AC-IU-120-2",
+          "given": "a group announcement",
+          "when": "notified",
+          "then": "group trainers, all admins, group athletes, parents of group athletes under 18 only",
+          "tests": [
+            "TC-112"
+          ],
+          "refs": [
+            "BR-038"
+          ]
+        },
+        {
+          "id": "AC-IU-120-3",
+          "given": "a session reminder",
+          "when": "sent",
+          "then": "coaches, else group trainers, else all trainers; attendance athletes and their parents under 18; no admin-only accounts",
+          "tests": [
+            "TC-112"
+          ],
+          "refs": [
+            "BR-039"
+          ]
+        },
+        {
+          "id": "AC-IU-120-4",
+          "given": "a parent / referee / other role",
+          "when": "GET API-114",
+          "then": "club-wide + children's groups / club-wide only / 403; pages of 20; no comments or e-mails",
+          "tests": [
+            "TC-113"
+          ],
+          "refs": [
+            "FR-100"
+          ]
+        },
+        {
+          "id": "AC-IU-120-5",
+          "given": "parent view and SCR-042",
+          "when": "rendered online",
+          "then": "the feed is shown read-only; push URLs open the right screen per role",
+          "tests": [
+            "TC-113"
+          ],
+          "refs": [
+            "FR-100",
+            "FR-097 AC5"
+          ]
+        }
+      ],
+      "writeSet": [
+        "apps/api/src/modules/sync/announcementRecipients.repository.ts",
+        "apps/api/src/jobs/sessionReminder.repository.ts",
+        "apps/api/src/db/clubStaff.ts",
+        "apps/api/src/modules/announcements/*",
+        "apps/api/src/modules/sync/sync.announcementNotify.ts",
+        "apps/web/js/modules/parentView.js",
+        "apps/web/js/modules/announcementFeed.js",
+        "apps/web/js/views.js"
+      ],
+      "mustNotChange": [
+        "sync access rules for parents/referees"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-123",
+          "type": "priority"
+        }
+      ],
+      "fixedDecisions": [
+        "Parent links per BR-025",
+        "online only, no comments"
+      ],
+      "developerDiscretion": [
+        "Feed paging implementation"
+      ],
+      "completionCriterion": "DoD-default; TC-112, TC-113, TC-024 green; openapi regenerated (R-5).",
+      "openItems": []
+    },
+    {
+      "id": "IU-121",
+      "title": "Push settings per notification type",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-10",
+      "size": "M",
+      "objective": "Users switch each push type on or off for all their devices; e-mails are unaffected.",
+      "requirements": [
+        "FR-101",
+        "FR-097"
+      ],
+      "trace": [
+        "BR-040",
+        "API-115",
+        "API-116",
+        "ENT-User"
+      ],
+      "tests": [
+        {
+          "id": "TC-114",
+          "level": "api",
+          "redReason": "API-115/116 missing; push sent regardless of preference"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-121-1",
+          "given": "a new user",
+          "when": "GET API-115",
+          "then": "all four types on",
+          "tests": [
+            "TC-114"
+          ],
+          "refs": [
+            "FR-101"
+          ]
+        },
+        {
+          "id": "AC-IU-121-2",
+          "given": "announcements switched off",
+          "when": "an announcement is created",
+          "then": "no push to any of the user's devices; e-mails still sent where applicable",
+          "tests": [
+            "TC-114"
+          ],
+          "refs": [
+            "BR-040"
+          ]
+        },
+        {
+          "id": "AC-IU-121-3",
+          "given": "an unknown type",
+          "when": "PUT API-116",
+          "then": "400",
+          "tests": [
+            "TC-114"
+          ],
+          "refs": [
+            "API-116"
+          ]
+        },
+        {
+          "id": "AC-IU-121-4",
+          "given": "My profile",
+          "when": "rendered",
+          "then": "the four toggles reflect and change the stored preferences",
+          "tests": [
+            "TC-114"
+          ],
+          "refs": [
+            "FR-101"
+          ]
+        }
+      ],
+      "writeSet": [
+        "migration-chain",
+        "apps/api/prisma/schema.prisma",
+        "packages/shared-types/src/push.ts",
+        "apps/api/src/push/sendToUsers.ts",
+        "apps/api/src/modules/sync/sync.announcementNotify.ts",
+        "apps/web/js/modules/profile.js"
+      ],
+      "mustNotChange": [
+        "e-mail sending"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-120",
+          "type": "serial"
+        },
+        {
+          "id": "IU-104",
+          "type": "serial"
+        },
+        {
+          "id": "IU-124",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Default on; per user"
+      ],
+      "developerDiscretion": [
+        "Settings layout"
+      ],
+      "completionCriterion": "DoD-default incl. integration; TC-114 green; openapi regenerated (R-5).",
+      "openItems": []
+    },
+    {
+      "id": "IU-122",
+      "title": "Club setting for early-warning thresholds",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-08",
+      "size": "M",
+      "objective": "Trainers and admins set the club's two early-warning thresholds; the warning list uses them, also offline.",
+      "requirements": [
+        "FR-102",
+        "FR-086"
+      ],
+      "trace": [
+        "BR-041",
+        "API-117",
+        "API-118",
+        "ENT-Club"
+      ],
+      "tests": [
+        {
+          "id": "TC-116",
+          "level": "api",
+          "redReason": "API-117/118 missing; thresholds fixed"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-122-1",
+          "given": "no club setting",
+          "when": "the warning list is computed",
+          "then": "defaults 50 % / 30 points",
+          "tests": [
+            "TC-116"
+          ],
+          "refs": [
+            "BR-041",
+            "FR-086 AC2"
+          ]
+        },
+        {
+          "id": "AC-IU-122-2",
+          "given": "threshold 65 / drop 20",
+          "when": "saved by a trainer",
+          "then": "the list uses them and an audit entry records old/new values",
+          "tests": [
+            "TC-116"
+          ],
+          "refs": [
+            "FR-102"
+          ]
+        },
+        {
+          "id": "AC-IU-122-3",
+          "given": "95, 12 or 7 (out of range/step) / an athlete",
+          "when": "PUT API-118",
+          "then": "400 / 403",
+          "tests": [
+            "TC-116"
+          ],
+          "refs": [
+            "API-118"
+          ]
+        },
+        {
+          "id": "AC-IU-122-4",
+          "given": "reset / offline",
+          "when": "used",
+          "then": "defaults restored / cached values applied",
+          "tests": [
+            "TC-116"
+          ],
+          "refs": [
+            "FR-102"
+          ]
+        }
+      ],
+      "writeSet": [
+        "migration-chain",
+        "apps/api/prisma/schema.prisma",
+        "apps/api/src/modules/clubSettings/*",
+        "packages/shared-types/src/clubSettings.ts",
+        "apps/web/js/modules/stats.js",
+        "apps/web/js/modules/attendanceStats.js",
+        "apps/web/js/db.js"
+      ],
+      "mustNotChange": [
+        "window sizes 4/8/12"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-121",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Only the two thresholds; per club"
+      ],
+      "developerDiscretion": [
+        "Cache location in IndexedDB"
+      ],
+      "completionCriterion": "DoD-default incl. integration; TC-116 green; openapi regenerated (R-5).",
+      "openItems": []
+    },
+    {
+      "id": "IU-108",
+      "title": "Remove remaining review markers",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-QA",
+      "size": "S",
+      "objective": "No code comment refers to review history.",
+      "requirements": [],
+      "trace": [
+        "NFR-MAINT-006"
+      ],
+      "tests": [
+        {
+          "id": "TC-133",
+          "level": "unit",
+          "redReason": "check-review-markers.sh against repo root reports markers"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-108-1",
+          "given": "the repository",
+          "when": "check-review-markers.sh runs against the root",
+          "then": "no markers reported",
+          "tests": [
+            "TC-133"
+          ],
+          "refs": [
+            "NFR-MAINT-006"
+          ]
+        },
+        {
+          "id": "AC-IU-108-2",
+          "given": "the full suite",
+          "when": "run",
+          "then": "green with no behaviour change (comment-only diff)",
+          "tests": [
+            "TC-133"
+          ],
+          "refs": [
+            "NFR-MAINT-006"
+          ]
+        }
+      ],
+      "writeSet": [
+        "repo-wide comments"
+      ],
+      "mustNotChange": [
+        "any code"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-113",
+          "type": "serial"
+        },
+        {
+          "id": "IU-122",
+          "type": "serial"
+        },
+        {
+          "id": "IU-127",
+          "type": "serial"
+        },
+        {
+          "id": "IU-109",
+          "type": "serial"
+        },
+        {
+          "id": "IU-125",
+          "type": "serial"
+        },
+        {
+          "id": "IU-110",
+          "type": "serial"
+        },
+        {
+          "id": "IU-118",
+          "type": "serial"
+        },
+        {
+          "id": "IU-107",
+          "type": "serial"
+        },
+        {
+          "id": "IU-126",
+          "type": "serial"
+        },
+        {
+          "id": "IU-112",
+          "type": "serial"
+        },
+        {
+          "id": "IU-131",
+          "type": "serial"
+        }
+      ],
+      "fixedDecisions": [
+        "Comments only"
+      ],
+      "developerDiscretion": [
+        "Wording"
+      ],
+      "completionCriterion": "DoD-default; marker check clean.",
+      "openItems": []
+    },
+    {
+      "id": "IU-132",
+      "title": "Release verification R1/R2",
+      "status": "Ready",
+      "release": "R1",
+      "epic": "EP-REL",
+      "size": "M",
+      "objective": "Before tagging the release, all release-time checks are run on reference hardware and recorded, and the legal review gate is passed.",
+      "requirements": [],
+      "trace": [
+        "NFR-PERF-005",
+        "NFR-PERF-007",
+        "NFR-A11Y-002",
+        "NFR-AVAIL-002",
+        "AS-011",
+        "AS-001"
+      ],
+      "tests": [
+        {
+          "id": "TC-126",
+          "level": "nfr",
+          "redReason": "not yet run on release build"
+        },
+        {
+          "id": "TC-127",
+          "level": "nfr",
+          "redReason": "not yet run"
+        },
+        {
+          "id": "TC-105",
+          "level": "e2e",
+          "redReason": "manual part not done"
+        },
+        {
+          "id": "TC-117",
+          "level": "nfr",
+          "redReason": "drill not done"
+        },
+        {
+          "id": "TC-143",
+          "level": "nfr",
+          "redReason": "release checklist incomplete"
+        },
+        {
+          "id": "TC-122",
+          "level": "unit",
+          "redReason": "regression: version consistency"
+        }
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-IU-132-1",
+          "given": "the release candidate on 2 vCPU / 4 GB",
+          "when": "test:load:release and the perf spec run",
+          "then": "results recorded; misses have findings",
+          "tests": [
+            "TC-126",
+            "TC-127"
+          ],
+          "refs": [
+            "NFR-PERF-005",
+            "NFR-PERF-007"
+          ]
+        },
+        {
+          "id": "AC-IU-132-2",
+          "given": "the release candidate",
+          "when": "the manual accessibility checklist and a restore drill are done",
+          "then": "both logged without open AA failures or drill failures",
+          "tests": [
+            "TC-105",
+            "TC-117"
+          ],
+          "refs": [
+            "NFR-A11Y-002",
+            "NFR-AVAIL-002"
+          ]
+        },
+        {
+          "id": "AC-IU-132-3",
+          "given": "the legal review of AS-011",
+          "when": "the privacy texts are final",
+          "then": "the review is recorded as passed or change requests are applied before tagging",
+          "tests": [
+            "TC-143"
+          ],
+          "refs": [
+            "AS-011"
+          ]
+        },
+        {
+          "id": "AC-IU-132-4",
+          "given": "all checks passed",
+          "when": "the release is tagged",
+          "then": "CHANGELOG, version, tag vX.Y.Z and spec change log are consistent",
+          "tests": [
+            "TC-143",
+            "TC-122"
+          ],
+          "refs": [
+            "NFR-MAINT-007"
+          ]
+        }
+      ],
+      "writeSet": [
+        "docs/release-checklist.md",
+        "CHANGELOG.md#release"
+      ],
+      "mustNotChange": [
+        "code"
+      ],
+      "dependsOn": [
+        {
+          "id": "IU-108",
+          "type": "hard"
+        },
+        {
+          "id": "IU-120",
+          "type": "hard"
+        },
+        {
+          "id": "IU-128",
+          "type": "hard"
+        },
+        {
+          "id": "IU-129",
+          "type": "hard"
+        },
+        {
+          "id": "IU-114",
+          "type": "hard"
+        },
+        {
+          "id": "IU-116",
+          "type": "hard"
+        },
+        {
+          "id": "IU-119",
+          "type": "hard"
+        },
+        {
+          "id": "IU-130",
+          "type": "hard"
+        },
+        {
+          "id": "IU-117",
+          "type": "hard"
+        },
+        {
+          "id": "IU-123",
+          "type": "hard"
+        },
+        {
+          "id": "IU-104",
+          "type": "hard"
+        }
+      ],
+      "fixedDecisions": [
+        "Release only after AS-011 review passed"
+      ],
+      "developerDiscretion": [
+        "—"
+      ],
+      "completionCriterion": "Release checklist fully ticked with evidence; tag created.",
+      "openItems": [
+        {
+          "id": "AS-011",
+          "blocking": false,
+          "note": "must pass before tagging; package can start earlier"
+        }
+      ]
+    }
+  ]
+}

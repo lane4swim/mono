@@ -11,7 +11,7 @@ import * as api from './apiClient.js';
 import { setLocale, detectInitialLocale } from './i18n.js';
 import { IS_DEMO } from './demoMode.js';
 import { wipeAll, setClubIdProvider, get, put, clearStore, countAll, CLUB_SCOPED_STORES } from './db.js';
-import { resetCursor } from './syncClient.js';
+import { resetCursor, setResultScopeProvider } from './syncClient.js';
 
 // Muss inhaltlich mit CURRENT_CONSENT_VERSION im Backend
 // (packages/shared-types/src/auth.ts) übereinstimmen — nur zur Anzeige
@@ -80,6 +80,9 @@ export function takeSessionEndReason() {
 // Person. Diese Registrierung liefert sie ihm, ohne dass db.js selbst
 // von state.js abhängen muss.
 setClubIdProvider(() => getCurrentUser()?.clubId);
+// Einmalige Bereinigung fremder Ergebnisse auf Athlet:innen-Geräten (siehe
+// syncClient.js: pruneForeignResultsOnce()).
+setResultScopeProvider(() => (getCurrentUser() && isAthleteScoped() ? { athleteId: getCurrentUser().athleteId ?? null } : null));
 // Fällt bei fehlender Sitzung auf ein leeres Array zurück, NICHT auf eine
 // konkrete Rolle: ein Default-Wert soll im Zweifel zusperren, nicht öffnen.
 // `visibleModules([])` zeigt weiterhin alle Kern-Module OHNE

@@ -6,7 +6,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Risk | P | I | Mitigation | Owner / ref |
 |---|---|---|---|---|---|
-| RISK-001 | Lost update: concurrent sync updates of the same record can let an older version win because the conflict check runs without a row lock (measured in load test). | M (multi-coach clubs) | M | IU-101 | dev |
+| RISK-001 | Lost update: concurrent sync updates of the same record can let an older version win because the conflict check runs without a row lock (measured in load test). | M (multi-coach clubs) | M | IU-101 (done v1.22: conditional update in the apply transaction) | dev |
 | RISK-002 | Global rate limit (100/min/IP) throttles initial pulls >~20 000 rows and multiple devices behind one club Wi-Fi; sync slows and shows errors. Limits are per instance. | M | M | Client resumes from cursor (implemented); decided per-user limits (IU-103) | dev |
 | RISK-003 | Last admin deletes own account → club without admin until a superadmin issues a new admin invitation. | L | M | Decided: deletion refused for the last admin (IU-102, OQ-006) | product |
 | RISK-004 | No defined monitoring/alerting: failing jobs, backups (cron with local log) or certificate renewals can go unnoticed. | M | H | Decided: alerting per NFR-OPS-002 (IU-107, IU-123) | operator |
@@ -14,7 +14,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | RISK-006 | If `JOB_SCHEDULER_ENABLED=false` without cron, erasure requests are never purged → GDPR non-compliance. | L | H | `/health` job status; IU-107 alert on `stale`/`unknown` | operator |
 | RISK-007 | Health-related data of minors (RPE, absence reasons, "health/load" action items) may qualify as special-category data (GDPR Art. 9) requiring explicit consent / extra safeguards. | M | H | Decided 2026-12-14 (OQ-005): data minimisation instead of Art. 9 consent (NFR-PRIV-007, FR-153 → IU-130); legal review pending (AS-011) | club / operator |
 | RISK-008 | Documentation drift (German docs vs code) misleads developers and AI agents. | H | L | IU-112; this spec as single source of truth | dev |
-| RISK-009 | Backups stored on the same host as the database; host loss = data loss beyond device caches and the assumed 24 h RTO (AS-009) cannot be met. | M | H | Decided: encrypted off-site backups, 30-day retention, quarterly restore drill (IU-119) | operator |
+| RISK-009 | Backups stored on the same host as the database; host loss = data loss beyond device caches and the assumed 24 h RTO (AS-009) cannot be met. | M | H | Decided: encrypted off-site backups, 30-day retention, quarterly restore drill (IU-119; script and runbook done v1.22, first drill per host is an operator task) | operator |
 | RISK-010 | No API versioning: strict schemas reject unknown fields, so long-offline old clients may fail to push after schema changes (and vice versa). | L | M | Legacy stripping exists for comments. Decided: compatibility policy per ADR-015 (IU-124, IU-125) | dev |
 | RISK-011 | Club-wide announcements push to every club account including parents and referees, who today cannot open them. | L | L | Decided: parents/referees get a read-only announcement view (IU-120) and per-type push settings (IU-121) | product |
 | RISK-012 | CSV exports move personal data of (mostly minor) athletes — for trainers including RPE, a possible Art. 9 category (RISK-007) — into files outside the platform: not covered by erasure/retention, easily forwarded. | M | M | Notes excluded, admin export without RPE (BR-036); decided: athletes export only own results (IU-116), exports audit-logged and mentioned in the privacy notice (IU-117) | product / club |
@@ -24,7 +24,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 
 | ID | Assumption | Validation |
 |---|---|---|
-| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.20) |
+| AS-001 | The behaviour implemented at baseline 7b257a0 (and the CSV export added at bec4d2f) is the intended behaviour (this spec documents it as `[CONFIRMED]`). | Owner ratifies the spec (next minor version after v1.21) |
 | AS-002 | Typical club size is tens to a few hundred athletes; the load profile `full` (~23 000 rows per club, 20 devices per club) is a conservative upper bound. | Confirmed by OQ-003 decision (NFR-SCAL-003, 2026-12-13) |
 | AS-003 | Only German law applies (imprint § 5 DDG, GDPR as applied in Germany). | Owner |
 | AS-004 | Each club is the controller for its members' data; the platform operator acts as processor; data processing agreements and parental consent are handled organisationally outside the software. | Confirmed by owner 2026-12-14 (OQ-005, OQ-010); legal review pending (AS-011) |
