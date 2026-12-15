@@ -1,7 +1,7 @@
 {
   "project": "Lane 1 (lane4swim/mono)",
-  "planVersion": "1.0",
-  "specVersion": "1.20",
+  "planVersion": "1.1",
+  "specVersion": "1.21",
   "mustRequirements": [
     "FR-009",
     "FR-035",
@@ -31,7 +31,7 @@
       ],
       "tests": [
         {
-          "id": "TC-P-001",
+          "id": "TC-129",
           "level": "unit",
           "redReason": "scripts/check-agent-context.mjs missing; CLAUDE.md missing"
         }
@@ -43,7 +43,7 @@
           "when": "the check script runs",
           "then": "it passes only if CLAUDE.md exists and every npm command it lists exists in the referenced package.json scripts",
           "tests": [
-            "TC-P-001"
+            "TC-129"
           ],
           "refs": [
             "Ch. 15.6"
@@ -55,7 +55,7 @@
           "when": "`npm run gate` runs",
           "then": "lint, unit tests, API typecheck and integration tests run in that order and the command fails if any step fails",
           "tests": [
-            "TC-P-001"
+            "TC-129"
           ],
           "refs": [
             "Ch. 15.3 Done"
@@ -67,7 +67,7 @@
           "when": "a reader opens it",
           "then": "it names the spec folder and ID scheme, stack, commands, Ch. 7.12 constraints, the plan's DoD-default and the shared-file rules R-1..R-4 of this plan",
           "tests": [
-            "TC-P-001"
+            "TC-129"
           ],
           "refs": [
             "Ch. 15.6"
@@ -92,7 +92,7 @@
         "Wording and structure of CLAUDE.md",
         "Check script implementation"
       ],
-      "completionCriterion": "DoD-default; TC-P-001 green in CI; `npm run gate` green on main.",
+      "completionCriterion": "DoD-default; TC-129 green in CI; `npm run gate` green on main.",
       "openItems": []
     },
     {
@@ -113,7 +113,7 @@
       ],
       "tests": [
         {
-          "id": "TC-P-006",
+          "id": "TC-134",
           "level": "unit",
           "redReason": "docs consistency test asserts the corrected statements; fails on current README/backend-plan"
         },
@@ -130,7 +130,7 @@
           "when": "the docs test runs",
           "then": "it finds `/auth/register` 20/min and `POST /api/invitations/preview` and no longer the old values",
           "tests": [
-            "TC-P-006"
+            "TC-134"
           ],
           "refs": [
             "D-01",
@@ -143,7 +143,7 @@
           "when": "the docs test runs",
           "then": "§16 states trainer-only plan writes and author/trainer comment deletion; §12/§17 state the in-process scheduler and § 5 DDG",
           "tests": [
-            "TC-P-006"
+            "TC-134"
           ],
           "refs": [
             "D-03",
@@ -156,7 +156,7 @@
           "when": "the docs test runs",
           "then": "the `comments` comment says delete by author or trainer; no behaviour change (sync permission tests TC-012 green)",
           "tests": [
-            "TC-P-006",
+            "TC-134",
             "TC-012"
           ],
           "refs": [
@@ -180,7 +180,7 @@
       "developerDiscretion": [
         "Exact wording"
       ],
-      "completionCriterion": "DoD-default; TC-P-006 and TC-012 green.",
+      "completionCriterion": "DoD-default; TC-134 and TC-012 green.",
       "openItems": []
     },
     {
@@ -211,7 +211,7 @@
           "redReason": "two concurrent transactions: older event overwrites newer row (lost update reproduced)"
         },
         {
-          "id": "TC-P-007",
+          "id": "TC-135",
           "level": "unit",
           "redReason": "memory gateway does not re-check the row inside apply; stale event applied"
         },
@@ -239,7 +239,7 @@
           "then": "the stored row equals the event with the newer clientUpdatedAt and the older one returns `conflict` with serverVersion",
           "tests": [
             "TC-101",
-            "TC-P-007"
+            "TC-135"
           ],
           "refs": [
             "FR-124",
@@ -264,7 +264,7 @@
           "when": "the conflict is returned",
           "then": "serverVersion is redacted as for sequential conflicts",
           "tests": [
-            "TC-P-007"
+            "TC-135"
           ],
           "refs": [
             "BR-008",
@@ -290,7 +290,7 @@
           "when": "executed",
           "then": "it is scoped by id and clubId (no cross-club lock or read)",
           "tests": [
-            "TC-P-007"
+            "TC-135"
           ],
           "refs": [
             "NFR-SEC-001"
@@ -355,7 +355,7 @@
       ],
       "tests": [
         {
-          "id": "TC-P-004",
+          "id": "TC-132",
           "level": "unit",
           "redReason": "nested refs not checked: foreign athleteId in attendance accepted"
         }
@@ -367,7 +367,7 @@
           "when": "pushed",
           "then": "the event returns `foreign_entity`",
           "tests": [
-            "TC-P-004"
+            "TC-132"
           ],
           "refs": [
             "NFR-SEC-001"
@@ -379,7 +379,7 @@
           "when": "pushed",
           "then": "`foreign_entity`; null sourceSetId is accepted",
           "tests": [
-            "TC-P-004"
+            "TC-132"
           ],
           "refs": [
             "FR-056",
@@ -392,7 +392,7 @@
           "when": "re-pushed",
           "then": "it is rejected exactly like existing refs (only active rows count) and this is asserted by a test",
           "tests": [
-            "TC-P-004"
+            "TC-132"
           ],
           "refs": [
             "Ch. 15.4 IU-110"
@@ -413,7 +413,7 @@
       "developerDiscretion": [
         "Extractor helpers"
       ],
-      "completionCriterion": "DoD-default; TC-P-004 green.",
+      "completionCriterion": "DoD-default; TC-132 green.",
       "openItems": []
     },
     {
@@ -441,7 +441,7 @@
           "redReason": "DELETE /api/me without password returns 200 (no check)"
         },
         {
-          "id": "TC-P-008",
+          "id": "TC-136",
           "level": "component",
           "redReason": "profile dialog has no password/code fields"
         },
@@ -495,7 +495,7 @@
           "when": "opened by an MFA user",
           "then": "it shows password and code fields and inline errors (DE/EN)",
           "tests": [
-            "TC-P-008"
+            "TC-136"
           ],
           "refs": [
             "SCR-005"
@@ -520,7 +520,7 @@
       "developerDiscretion": [
         "Dialog layout"
       ],
-      "completionCriterion": "DoD-default; TC-106, TC-P-008, TC-019 green.",
+      "completionCriterion": "DoD-default; TC-106, TC-136, TC-019 green.",
       "openItems": []
     },
     {
@@ -551,7 +551,7 @@
           "redReason": "last admin deletion succeeds (no invariant)"
         },
         {
-          "id": "TC-P-009",
+          "id": "TC-137",
           "level": "component",
           "redReason": "dialog shows no last-admin hint; operatorContactEmail missing in profile response"
         },
@@ -617,7 +617,7 @@
           "when": "GET /api/me and the dialog for the last admin",
           "then": "operatorContactEmail returned (or null) and the dialog shows the hint with the address or generic text instead of the password step",
           "tests": [
-            "TC-P-009",
+            "TC-137",
             "TC-102"
           ],
           "refs": [
@@ -650,7 +650,7 @@
       "developerDiscretion": [
         "Hint layout"
       ],
-      "completionCriterion": "DoD-default; TC-102, TC-P-009, TC-019 green.",
+      "completionCriterion": "DoD-default; TC-102, TC-137, TC-019 green.",
       "openItems": []
     },
     {
@@ -760,7 +760,7 @@
           "redReason": "athlete pull returns all club results"
         },
         {
-          "id": "TC-P-010",
+          "id": "TC-138",
           "level": "component",
           "redReason": "times view shows athlete filter for athlete-scoped users; no local cleanup"
         },
@@ -807,7 +807,7 @@
           "when": "opens times and exports CSV",
           "then": "no athlete filter; only own results in view and file",
           "tests": [
-            "TC-P-010",
+            "TC-138",
             "TC-108"
           ],
           "refs": [
@@ -821,7 +821,7 @@
           "when": "the new version starts",
           "then": "the results store and its cursor are cleared once and re-pulled scoped",
           "tests": [
-            "TC-P-010"
+            "TC-138"
           ],
           "refs": [
             "FR-085"
@@ -846,7 +846,7 @@
       "developerDiscretion": [
         "Cleanup trigger mechanism"
       ],
-      "completionCriterion": "DoD-default; TC-108, TC-P-010, TC-011, TC-015 green.",
+      "completionCriterion": "DoD-default; TC-108, TC-138, TC-011, TC-015 green.",
       "openItems": []
     },
     {
@@ -872,7 +872,7 @@
           "redReason": "script missing: ops test (bats/shell harness with fake sftp target) fails"
         },
         {
-          "id": "TC-P-011",
+          "id": "TC-139",
           "level": "nfr",
           "redReason": "restore drill log template missing"
         }
@@ -920,7 +920,7 @@
           "when": "the operator performs a drill on a fresh host",
           "then": "service is restored within 24 h and the drill log is filled",
           "tests": [
-            "TC-P-011"
+            "TC-139"
           ],
           "refs": [
             "NFR-AVAIL-002"
@@ -946,7 +946,7 @@
         "Shell structure",
         "test harness for the script"
       ],
-      "completionCriterion": "DoD-default; TC-117 green; first drill documented (TC-P-011) within 24 h of deployment.",
+      "completionCriterion": "DoD-default; TC-117 green; first drill documented (TC-139) within 24 h of deployment.",
       "openItems": [
         {
           "id": "OPS-1",
@@ -1130,7 +1130,7 @@
           "redReason": "label still 'Gesundheit / Belastung'; schema rejects absenceReason; no hints/notice/sentence"
         },
         {
-          "id": "TC-P-012",
+          "id": "TC-140",
           "level": "contract",
           "redReason": "legacy attendance record without absenceReason not covered by a test"
         },
@@ -1184,7 +1184,7 @@
           "when": "validated by the shared schema",
           "then": "it is valid and reads as null/unspecified",
           "tests": [
-            "TC-P-012"
+            "TC-140"
           ],
           "refs": [
             "NFR-MAINT-008"
@@ -1256,7 +1256,7 @@
       "developerDiscretion": [
         "Hint component shape"
       ],
-      "completionCriterion": "DoD-default; TC-128, TC-P-012, TC-046 green; i18n parity green.",
+      "completionCriterion": "DoD-default; TC-128, TC-140, TC-046 green; i18n parity green.",
       "openItems": [
         {
           "id": "AS-011",
@@ -1284,7 +1284,7 @@
       ],
       "tests": [
         {
-          "id": "TC-P-003",
+          "id": "TC-131",
           "level": "integration",
           "redReason": "purged user ID still in Group.trainerIds / TrainingSession.coachIds"
         }
@@ -1296,7 +1296,7 @@
           "when": "the purge job deletes the user",
           "then": "the ID is removed from both arrays of the user's club and updatedAt is bumped",
           "tests": [
-            "TC-P-003"
+            "TC-131"
           ],
           "refs": [
             "FR-133"
@@ -1308,7 +1308,7 @@
           "when": "the purge runs",
           "then": "they are untouched",
           "tests": [
-            "TC-P-003"
+            "TC-131"
           ],
           "refs": [
             "NFR-SEC-001"
@@ -1320,7 +1320,7 @@
           "when": "it pulls",
           "then": "it receives the updated group and session",
           "tests": [
-            "TC-P-003"
+            "TC-131"
           ],
           "refs": [
             "FR-133"
@@ -1345,7 +1345,7 @@
       "developerDiscretion": [
         "SQL vs Prisma array ops"
       ],
-      "completionCriterion": "DoD-default; TC-P-003 and integration suite green.",
+      "completionCriterion": "DoD-default; TC-131 and integration suite green.",
       "openItems": []
     },
     {
@@ -1465,7 +1465,7 @@
           "redReason": "e2e workspace and CI job missing"
         },
         {
-          "id": "TC-P-013",
+          "id": "TC-141",
           "level": "e2e",
           "redReason": "deliberately failing probe spec proves the CI job turns red"
         }
@@ -1503,7 +1503,7 @@
           "then": "it executes projects chromium, firefox and webkit with --trace off and fails on a failing spec",
           "tests": [
             "TC-104",
-            "TC-P-013"
+            "TC-141"
           ],
           "refs": [
             "NFR-COMP-001"
@@ -1888,7 +1888,7 @@
       ],
       "tests": [
         {
-          "id": "TC-P-002",
+          "id": "TC-130",
           "level": "integration",
           "redReason": "grep-based test finds `.role` usages on users; migration absent"
         }
@@ -1900,7 +1900,7 @@
           "when": "the test runs",
           "then": "no read or write of User.role remains (repos, scripts, seed)",
           "tests": [
-            "TC-P-002"
+            "TC-130"
           ],
           "refs": [
             "Ch. 7.11"
@@ -1912,7 +1912,7 @@
           "when": "migrations deploy",
           "then": "the column is gone and all integration tests pass",
           "tests": [
-            "TC-P-002"
+            "TC-130"
           ],
           "refs": [
             "NFR-MAINT-005"
@@ -2639,7 +2639,7 @@
           "redReason": "shared PB function missing"
         },
         {
-          "id": "TC-P-014",
+          "id": "TC-142",
           "level": "component",
           "redReason": "manual PB checkbox still rendered"
         },
@@ -2715,7 +2715,7 @@
           "when": "rendered or saved",
           "then": "no manual PB checkbox; isPB is neither written nor read",
           "tests": [
-            "TC-P-014",
+            "TC-142",
             "TC-045"
           ],
           "refs": [
@@ -2765,7 +2765,7 @@
       "developerDiscretion": [
         "Location of shared function within shared-types"
       ],
-      "completionCriterion": "DoD-default; TC-115, TC-P-014, TC-045, TC-046, TC-023 green.",
+      "completionCriterion": "DoD-default; TC-115, TC-142, TC-045, TC-046, TC-023 green.",
       "openItems": []
     },
     {
@@ -3123,7 +3123,7 @@
       ],
       "tests": [
         {
-          "id": "TC-P-005",
+          "id": "TC-133",
           "level": "unit",
           "redReason": "check-review-markers.sh against repo root reports markers"
         }
@@ -3135,7 +3135,7 @@
           "when": "check-review-markers.sh runs against the root",
           "then": "no markers reported",
           "tests": [
-            "TC-P-005"
+            "TC-133"
           ],
           "refs": [
             "NFR-MAINT-006"
@@ -3147,7 +3147,7 @@
           "when": "run",
           "then": "green with no behaviour change (comment-only diff)",
           "tests": [
-            "TC-P-005"
+            "TC-133"
           ],
           "refs": [
             "NFR-MAINT-006"
@@ -3254,7 +3254,7 @@
           "redReason": "drill not done"
         },
         {
-          "id": "TC-P-015",
+          "id": "TC-143",
           "level": "nfr",
           "redReason": "release checklist incomplete"
         },
@@ -3299,7 +3299,7 @@
           "when": "the privacy texts are final",
           "then": "the review is recorded as passed or change requests are applied before tagging",
           "tests": [
-            "TC-P-015"
+            "TC-143"
           ],
           "refs": [
             "AS-011"
@@ -3311,7 +3311,7 @@
           "when": "the release is tagged",
           "then": "CHANGELOG, version, tag vX.Y.Z and spec change log are consistent",
           "tests": [
-            "TC-P-015",
+            "TC-143",
             "TC-122"
           ],
           "refs": [
