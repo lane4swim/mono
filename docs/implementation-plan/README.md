@@ -49,7 +49,7 @@ Result: **plan is executable.** No package is Blocked.
 
 **Gate commands:** `npm run lint` · `npm test` · `cd apps/api && npm run typecheck` · `cd apps/api && npm run test:integration` (DB work) · after IU-131: `npm run gate` runs all of these.
 
-**Test data:** synthetic only. Use the seed (`npm run seed -w @lane1/api`), in-memory repositories and the load-profile generator. Never use production data.
+**Test data:** synthetic only. Use the seed (`SEED_CONFIRM=yes-demo-data npm run prisma:seed -w @lane1/api`), in-memory repositories and the load-profile generator. Never use production data.
 
 **Working order inside every package:** write the listed tests → run them and confirm each fails for the stated *red reason* → implement until green → refactor inside the write set → run the full gate. Domain rules are tested inside-out (unit → API); journeys are tested outside-in (E2E first).
 
