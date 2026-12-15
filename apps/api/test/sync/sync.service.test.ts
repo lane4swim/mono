@@ -1390,7 +1390,10 @@ describe('syncService — Rollen-Scopierung für "athlete" (Sicherheitsregressio
     ]);
   });
 
-  it('PULL für Rolle "athlete": andere Stores ("groups", "results", "plans") bleiben unrestringiert (entspricht der bewusst geteilten Team-Ansicht)', async () => {
+  // "groups" bleibt Team-Ansicht; "results" ist seit OQ-015 auf die eigenen
+  // Ergebnisse verengt (siehe sync.athleteResults.test.ts) — ein fremdes
+  // Ergebnis kommt daher nicht mehr an.
+  it('PULL für Rolle "athlete": "groups" bleibt unrestringiert, fremde "results" werden nicht geliefert', async () => {
     const { service, gateway } = makeService();
     const group = makeGroupPayload();
     gateway.seed('groups', { ...group, updatedAt: new Date(group.updatedAt), createdAt: new Date(group.createdAt), deletedAt: null });
@@ -1399,7 +1402,7 @@ describe('syncService — Rollen-Scopierung für "athlete" (Sicherheitsregressio
 
     const result = await service.pull({}, asAthlete(CLUB_A, '55555555-5555-5555-5555-555555555555'));
     const stores = result.changes.map((c) => c.store).sort();
-    expect(stores).toEqual(['groups', 'results']);
+    expect(stores).toEqual(['groups']);
   });
 
   it('trainer/admin sind vom PULL-Filter NICHT betroffen — sehen weiterhin alle "actionItems"/"sessions" des Vereins', async () => {

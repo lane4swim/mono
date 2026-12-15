@@ -23,7 +23,7 @@ vi.mock('../js/db.js', () => ({
   countAll: vi.fn(async () => 0),
   CLUB_SCOPED_STORES: new Set(),
 }));
-vi.mock('../js/syncClient.js', () => ({ resetCursor: vi.fn() }));
+vi.mock('../js/syncClient.js', () => ({ resetCursor: vi.fn(), setResultScopeProvider: vi.fn() }));
 
 // vi.hoisted(): vi.mock()-Fabriken werden an den Dateianfang gehoben — eine
 // gewöhnliche Klassendeklaration wäre zu diesem Zeitpunkt noch nicht

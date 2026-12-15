@@ -10,6 +10,7 @@ import { svgLineChart } from '../charts.js';
 import { EVENTS, COURSES } from '../refdata.js';
 import { t, trCode, trOptions, trOptionsFlat } from '../i18n.js';
 import { downloadCsv } from '../csv.js';
+import { isAthleteScoped, getCurrentUser } from '../state.js';
 import { resultsTable } from './csvExports.js';
 
 export const timesModule = {
@@ -42,11 +43,15 @@ function renderView(container, athletes, results) {
   ]));
   wrap.appendChild(laneWave());
 
-  // Filters
-  let athleteFilter = 'all', eventFilter = 'all';
-  const filterRow = el('div', { class: 'grid grid-2 mb-16' }, [
+  // Filters. Athlet:innen (ohne Staff-Rolle) sehen nur ihre eigenen
+  // Ergebnisse: kein Athlet:innen-Filter, Liste und Export fest auf das
+  // eigene Profil verengt — auch falls lokal noch fremde Zeilen liegen.
+  const ownOnly = isAthleteScoped();
+  let athleteFilter = ownOnly ? (getCurrentUser()?.athleteId ?? null) : 'all', eventFilter = 'all';
+  const eventField = field(t('times.filterEvent'), selectInput([{ value: 'all', label: t('times.allEvents') }, ...trOptionsFlat(EVENTS, 'events')], 'all', { onchange: (e) => { eventFilter = e.target.value; draw(); } }));
+  const filterRow = el('div', { class: 'grid grid-2 mb-16' }, ownOnly ? [eventField] : [
     field(t('times.filterAthlete'), selectInput([{ value: 'all', label: t('times.allAthletes') }, ...athletes.map(a => ({ value: a.id, label: fullName(a) }))], 'all', { onchange: (e) => { athleteFilter = e.target.value; draw(); } })),
-    field(t('times.filterEvent'), selectInput([{ value: 'all', label: t('times.allEvents') }, ...trOptionsFlat(EVENTS, 'events')], 'all', { onchange: (e) => { eventFilter = e.target.value; draw(); } })),
+    eventField,
   ]);
   wrap.appendChild(filterRow);
 
