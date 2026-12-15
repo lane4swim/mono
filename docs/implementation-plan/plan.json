@@ -1952,7 +1952,7 @@
     {
       "id": "IU-103",
       "title": "Per-user rate limits for authenticated traffic",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-13",
       "size": "M",

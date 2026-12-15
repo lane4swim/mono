@@ -7,7 +7,7 @@ Probability/impact: L/M/H (author's assessment `[PROPOSED]`).
 | ID | Risk | P | I | Mitigation | Owner / ref |
 |---|---|---|---|---|---|
 | RISK-001 | Lost update: concurrent sync updates of the same record can let an older version win because the conflict check runs without a row lock (measured in load test). | M (multi-coach clubs) | M | IU-101 (done v1.22: conditional update in the apply transaction) | dev |
-| RISK-002 | Global rate limit (100/min/IP) throttles initial pulls >~20 000 rows and multiple devices behind one club Wi-Fi; sync slows and shows errors. Limits are per instance. | M | M | Client resumes from cursor (implemented); decided per-user limits (IU-103) | dev |
+| RISK-002 | Global rate limit (100/min/IP) throttles initial pulls >~20 000 rows and multiple devices behind one club Wi-Fi; sync slows and shows errors. Limits are per instance. | M | M | Client resumes from cursor (implemented); decided per-user limits (IU-103); per-user limits implemented v1.27, multi-instance store still open (AS-005) | dev |
 | RISK-003 | Last admin deletes own account → club without admin until a superadmin issues a new admin invitation. | L | M | Decided: deletion refused for the last admin (IU-102, OQ-006); resolved v1.25 | product |
 | RISK-004 | No defined monitoring/alerting: failing jobs, backups (cron with local log) or certificate renewals can go unnoticed. | M | H | Decided: alerting per NFR-OPS-002 (IU-107, IU-123) | operator |
 | RISK-005 | LWW compares the client's clock (`clientUpdatedAt`) with server time (`updatedAt`); devices with wrong clocks can lose all conflicts (clock behind) or always win (clock ahead). | M | M | Consider server-assigned base version per record `[PROPOSED]`; AS-007 | dev |

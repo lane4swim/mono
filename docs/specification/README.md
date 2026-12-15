@@ -92,7 +92,7 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.26 — 2026-12-15
+PROJECT STATUS — Lane 1 — spec v1.27 — 2026-12-15
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.
@@ -103,7 +103,7 @@ Open questions: 20 — 20 decided, 0 open
                 (no blockers; Lenex IU-111 deferred; legal review of OQ-005 pending, AS-011)
 Assumptions awaiting validation: 7 (key: AS-001 "as-built = as-intended";
                 AS-009/AS-010 RTO 24 h, availability > 95 %)
-Top risks: RISK-002 rate limit on shared IP (RISK-001 resolved by IU-101),
+Top risks: RISK-002 rate limit on shared IP (per-user limits since v1.27; multi-instance store open; RISK-001 resolved by IU-101),
            RISK-004 RPO/RTO and monitoring decided but not implemented,
            RISK-013 2 vCPU reference hardware may miss targets
 Quality: 0 Critical, 6 Major, 11 Minor findings, 1 Minor closed (Appendix D)

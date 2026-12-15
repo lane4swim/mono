@@ -168,18 +168,18 @@ export async function buildApp(env: Env, overrides: BuildAppOverrides = {}): Pro
     trustProxy: resolveTrustProxy(env),
   });
 
-  await registerSecurityPlugins(app, env);
+  // Wichtig: dasselbe Schlüsselpaar wird sowohl für die Token-Ausstellung
+  // (authService) als auch für die Verifikation (authenticate-Plugin und
+  // Rate-Limits je Token in plugins/security.ts) verwendet. Ein Override
+  // muss beides konsistent mitbringen — siehe test/auth/auth.route.test.ts,
+  // das genau deshalb `{ authService, keyPair }` gemeinsam übergibt.
+  const keyPair = overrides.keyPair ?? resolveKeyPair(env);
+  await registerSecurityPlugins(app, env, keyPair);
   // Auf der Wurzelinstanz registriert (vor jedem app.register() für die
   // Routen-Module unten) — gilt dadurch automatisch für alle Routen, ohne
   // dass jedes Modul einzeln daran denken muss.
   registerHttpErrorHandler(app);
 
-  // Wichtig: dasselbe Schlüsselpaar wird sowohl für die Token-Ausstellung
-  // (authService) als auch für die Verifikation (authenticate-Plugin)
-  // verwendet. Ein Override muss beides konsistent mitbringen — siehe
-  // test/auth/auth.route.test.ts, das genau deshalb `{ authService, keyPair }`
-  // gemeinsam übergibt.
-  const keyPair = overrides.keyPair ?? resolveKeyPair(env);
   await app.register(authenticatePlugin, { keyPair });
 
   const mailer = overrides.mailer ?? resolveMailer(env);

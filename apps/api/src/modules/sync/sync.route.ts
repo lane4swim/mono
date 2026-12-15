@@ -9,6 +9,7 @@ import type { SyncService, SyncRequester } from './sync.service.js';
 import { notifyAnnouncementCreated, type AnnouncementNotifyDeps } from './sync.announcementNotify.js';
 import { requireAnyRole } from '../../plugins/authorize.js';
 import { parseInput } from '../../plugins/parseInput.js';
+import { SYNC_PULL_MAX_PER_MINUTE, SYNC_PUSH_MAX_PER_MINUTE } from '../../plugins/security.js';
 import { requesterFrom } from '../../plugins/requester.js';
 import type { ClubModulesResolver } from '../../plugins/clubModules.js';
 
@@ -30,6 +31,15 @@ export interface SyncRoutesOptions {
 export async function syncRoutes(app: FastifyInstance, opts: SyncRoutesOptions) {
   const { syncService, clubModules, announcementNotify } = opts;
   const syncGuard = [app.authenticate, requireAnyRole('trainer', 'admin', 'athlete')];
+  // Eigene Grenzen je Person (NFR-SEC-006): ein Erstabgleich holt mehrere
+  // tausend Zeilen in Seiten zu 200 und braucht deutlich mehr Anfragen als
+  // die übrigen Routen. Der Schlüssel (Person statt IP) kommt aus
+  // plugins/security.ts: userOrIpRateLimitKey.
+  const pullConfig = { rateLimit: { max: SYNC_PULL_MAX_PER_MINUTE, timeWindow: '1 minute' } };
+  const pushConfig = { rateLimit: { max: SYNC_PUSH_MAX_PER_MINUTE, timeWindow: '1 minute' } };
+  // Je Route eine eigene Kopie von syncGuard: das Rate-Limit-Plugin hängt
+  // seinen Hook an das preHandler-Array der Route an; ein geteiltes Array
+  // trüge sonst das Limit der einen Route auch in die andere.
 
   // requireAnyRole hat bereits sichergestellt, dass die Rolle stimmt; eine Rolle
   // ohne Verein (theoretisch nur superadmin) kommt hier also nicht an —
@@ -58,7 +68,7 @@ export async function syncRoutes(app: FastifyInstance, opts: SyncRoutesOptions) 
     };
   }
 
-  app.post('/api/sync/push', { preHandler: syncGuard }, async (request, reply) => {
+  app.post('/api/sync/push', { preHandler: [...syncGuard], config: pushConfig }, async (request, reply) => {
     const body = parseInput(SyncPushRequestSchema, request.body, reply);
     if (!body) return;
     const requester = await syncRequesterFrom(request);
@@ -80,7 +90,7 @@ export async function syncRoutes(app: FastifyInstance, opts: SyncRoutesOptions) 
 
   app.get<{ Querystring: { since?: string; cursor?: string } }>(
     '/api/sync/pull',
-    { preHandler: syncGuard },
+    { preHandler: [...syncGuard], config: pullConfig },
     async (request, reply) => {
       // Ohne diese Prüfung erzeugte ein ungültiger "cursor"/"since"-Wert
       // (z. B. "?cursor=abc") in syncService.pull() ein `Invalid Date`,

@@ -461,7 +461,7 @@ Status: Done (spec v1.25) · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · S
 
 #### IU-103 Per-user rate limits for authenticated traffic
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-117, IU-118
+Status: Done (spec v1.27) · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-117, IU-118
 
 | Field | Content |
 |---|---|

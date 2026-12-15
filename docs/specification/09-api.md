@@ -191,6 +191,14 @@ limits. Counting stays in memory per instance; a shared store (e.g. Redis) is
 required before running more than one instance (AS-005). Pull page size stays
 200. 429 responses keep `Retry-After`.
 
+**Implemented v1.27 (IU-103):** the per-user key is the `sub` set by the
+route's authentication (`plugins/security.ts: userOrIpRateLimitKey`), so
+unauthenticated endpoints keep their IP key even if a client sends a token.
+Requests carrying a Bearer token are counted per IP before body parsing:
+valid tokens against the 3 000/min ceiling, invalid or expired tokens against
+their own budget of 100/min per IP (before IU-103 such requests ended with 401
+before the limiter ran and were not counted at all).
+
 ## 9.5 Sync protocol (normative)
 
 **Event** (`SyncEventSchema`):

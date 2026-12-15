@@ -1,10 +1,37 @@
 // Bündelt die sicherheitsrelevanten Fastify-Plugins aus Abschnitt 9 des
 // Backend-Entwicklungsplans (CORS, Security-Header, Rate-Limiting).
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import type { Env } from '../config/env.js';
+import type { KeyPair } from '../auth/keys.js';
+import { verifyAccessToken, InvalidAccessTokenError } from '../auth/tokens.js';
+
+// Rate-Limits für angemeldeten Verkehr (NFR-SEC-006): je Person statt je IP,
+// damit viele Konten hinter einer gemeinsamen Adresse (Vereinsheim-WLAN,
+// Mobilfunk-NAT) sich kein Budget teilen und einen Erstabgleich ohne 429
+// abschließen. Sync-Pull und -Push haben eigene Grenzen (sync.route.ts),
+// alle übrigen Routen teilen sich DEFAULT_MAX_PER_MINUTE.
+export const DEFAULT_MAX_PER_MINUTE = 100;
+export const SYNC_PULL_MAX_PER_MINUTE = 600;
+export const SYNC_PUSH_MAX_PER_MINUTE = 120;
+// Obergrenze je IP für Anfragen mit gültigem Token, über alle Personen
+// hinter dieser Adresse zusammen.
+export const AUTHENTICATED_PER_IP_MAX_PER_MINUTE = 3000;
+// Anfragen mit ungültigem oder abgelaufenem Token zählen je IP, mit derselben
+// Grenze wie Anfragen ohne Anmeldung.
+export const INVALID_TOKEN_PER_IP_MAX_PER_MINUTE = DEFAULT_MAX_PER_MINUTE;
+
+// Schlüssel des Rate-Limit-Plugins: die Person, sobald die Route sie
+// angemeldet hat, sonst die IP. request.user setzt app.authenticate; das
+// Plugin hängt seinen preHandler hinter die route-eigenen preHandler, der
+// Schlüssel entsteht also nach der Anmeldung. Routen ohne Anmeldung
+// (/auth/*, Einladungsvorschau, /health) behalten damit ihr Limit je IP,
+// auch wenn ein Client ein Token mitschickt.
+export function userOrIpRateLimitKey(request: FastifyRequest): string {
+  return request.user ? `user:${request.user.sub}` : request.ip;
+}
 
 // @fastify/cors behandelt einen einzelnen String als exakten
 // Vergleichswert, nicht als Liste — CORS_ORIGIN muss daher bei mehreren,
@@ -25,7 +52,7 @@ export function parseCorsOrigin(raw: string): string | string[] {
     .filter((origin) => origin.length > 0);
 }
 
-export async function registerSecurityPlugins(app: FastifyInstance, env: Env) {
+export async function registerSecurityPlugins(app: FastifyInstance, env: Env, keyPair: KeyPair) {
   await app.register(helmet, {
     // Explizite CSP statt Helmets Default-Policy: Diese API liefert
     // ausschließlich JSON aus — es gibt keinen legitimen Grund für
@@ -74,8 +101,9 @@ export async function registerSecurityPlugins(app: FastifyInstance, env: Env) {
     credentials: true,
   });
   await app.register(rateLimit, {
-    max: 100,
+    max: DEFAULT_MAX_PER_MINUTE,
     timeWindow: '1 minute',
+    keyGenerator: userOrIpRateLimitKey,
     // Bewusst 'preHandler' statt des Standards 'onRequest': @fastify/
     // rate-limit hängt seinen Zähl-Hook an die HIER angegebene
     // Lifecycle-Stufe — global für alle Routen, pro Route nicht
@@ -86,9 +114,47 @@ export async function registerSecurityPlugins(app: FastifyInstance, env: Env) {
     // sperrt sich ein Verein hinter NAT (Vereinsheim-WLAN o. Ä.) nach 5
     // Anmeldungen/Minute selbst aus, unabhängig davon, wie viele
     // unterschiedliche Konten dahinter stehen. 'preHandler' läuft nach der
-    // Body-Parsing-Stufe, aber weiterhin VOR jedem route-eigenen
-    // preHandler (z. B. app.authenticate) — der Body steht dem
-    // keyGenerator damit zur Verfügung.
+    // Body-Parsing-Stufe; das Plugin hängt seinen Hook HINTER die
+    // route-eigenen preHandler (z. B. app.authenticate) — Body und
+    // request.user stehen dem keyGenerator damit zur Verfügung.
     hook: 'preHandler',
+  });
+  registerTokenIpLimits(app, keyPair);
+}
+
+// Zählt jede Anfrage mit Bearer-Token je IP, bevor Arbeit anfällt
+// (onRequest, vor dem Body-Parsing):
+// - gültiges Token: gemeinsame Obergrenze aller Personen hinter der IP;
+// - ungültiges Token: eigenes Budget je IP. Ohne diese Zählung bliebe eine
+//   solche Anfrage ganz ungezählt, weil app.authenticate sie mit 401
+//   beendet, bevor der Hook des Rate-Limit-Plugins läuft.
+// Anfragen ohne Token zählt weiterhin allein das Plugin je IP.
+function registerTokenIpLimits(app: FastifyInstance, keyPair: KeyPair): void {
+  const authenticatedCeiling = app.createRateLimit({
+    max: AUTHENTICATED_PER_IP_MAX_PER_MINUTE,
+    timeWindow: '1 minute',
+    keyGenerator: (request) => request.ip,
+  });
+  const invalidTokenLimit = app.createRateLimit({
+    max: INVALID_TOKEN_PER_IP_MAX_PER_MINUTE,
+    timeWindow: '1 minute',
+    keyGenerator: (request) => request.ip,
+  });
+  app.addHook('onRequest', async (request, reply) => {
+    const header = request.headers.authorization;
+    if (!header?.startsWith('Bearer ')) return;
+    let valid = true;
+    try {
+      await verifyAccessToken(header.slice('Bearer '.length), keyPair);
+    } catch (err) {
+      if (!(err instanceof InvalidAccessTokenError)) throw err;
+      valid = false;
+    }
+    const result = await (valid ? authenticatedCeiling : invalidTokenLimit)(request);
+    if (result.isAllowed || !result.isExceeded) return;
+    // Gleiche Form wie die 429-Antworten des Plugins selbst (ein Fehler mit
+    // statusCode, von plugins/httpErrorHandler.ts in JSON übersetzt).
+    reply.header('retry-after', result.ttlInSeconds);
+    throw Object.assign(new Error(`Rate limit exceeded, retry in ${result.ttlInSeconds} seconds`), { statusCode: 429 });
   });
 }

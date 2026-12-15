@@ -25,6 +25,9 @@ export interface LoadProfile {
   largeBatchesPerDevice: number;
   // Szenario „cold start“: Geräte je Verein, die gleichzeitig alles pullen.
   coldPullDevicesPerClub: number;
+  // Szenario „shared IP“: Geräte verschiedener Personen hinter einer
+  // gemeinsamen Adresse, die gleichzeitig alles pullen (NFR-SEC-006).
+  sharedIpDevices: number;
   // Szenario „pull while pushing“: schreibende und lesende Geräte je Verein.
   liveWritersPerClub: number;
   liveReadersPerClub: number;
@@ -53,6 +56,7 @@ const PROFILES: Record<string, LoadProfile> = {
     largeBatchDevices: 4,
     largeBatchesPerDevice: 1,
     coldPullDevicesPerClub: 5,
+    sharedIpDevices: 25,
     liveWritersPerClub: 2,
     liveReadersPerClub: 2,
     liveBatchesPerWriter: 5,
@@ -73,6 +77,7 @@ const PROFILES: Record<string, LoadProfile> = {
     largeBatchDevices: 20,
     largeBatchesPerDevice: 3,
     coldPullDevicesPerClub: 20,
+    sharedIpDevices: 25,
     liveWritersPerClub: 5,
     liveReadersPerClub: 5,
     liveBatchesPerWriter: 20,
@@ -133,8 +138,8 @@ export async function startApiServer(profile: LoadProfile): Promise<ApiServer> {
       JWT_PUBLIC_KEY: keyPair.publicKey,
       // Jedes virtuelle Gerät sendet eine eigene X-Forwarded-For-Adresse,
       // wie hinter dem Reverse-Proxy in Produktion. Sonst teilten sich alle
-      // Geräte 127.0.0.1 und liefen nach 100 Anfragen je Minute ins
-      // IP-Rate-Limit.
+      // Geräte 127.0.0.1 und liefen in die Obergrenze je IP für angemeldeten
+      // Verkehr (3 000 Anfragen je Minute, plugins/security.ts).
       TRUSTED_PROXY_IPS: '127.0.0.1',
       JOB_SCHEDULER_ENABLED: 'false',
       LOAD_PULL_SETTLE_MS: String(profile.pullSettleMs),
@@ -288,10 +293,12 @@ export class Device {
     private readonly token: string,
     private readonly recorder: Recorder,
     readonly clubId: string,
+    ip?: string,
   ) {
     deviceCounter += 1;
-    // Eine eigene Adresse aus 10.0.0.0/8 je Gerät = eigener Rate-Limit-Zähler.
-    this.ip = `10.${Math.floor(deviceCounter / 65536) % 256}.${Math.floor(deviceCounter / 256) % 256}.${deviceCounter % 256}`;
+    // Standard: eine eigene Adresse aus 10.0.0.0/8 je Gerät. Eine
+    // vorgegebene Adresse bildet mehrere Geräte hinter einer NAT ab.
+    this.ip = ip ?? `10.${Math.floor(deviceCounter / 65536) % 256}.${Math.floor(deviceCounter / 256) % 256}.${deviceCounter % 256}`;
   }
 
   private async request(op: string, path: string, init: RequestInit = {}): Promise<{ status: number; body: unknown; retryAfterSec: number }> {

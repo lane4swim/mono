@@ -181,6 +181,36 @@ describe(`Sync-API unter Last (Profil "${profile.name}")`, () => {
     expectWithinBudget(report);
   });
 
+  // TC-103 (NFR-SEC-006): Geräte verschiedener Personen hinter einer
+  // gemeinsamen Adresse (Vereinsheim-WLAN) schließen den Erstabgleich ohne
+  // ein einziges 429 ab; die Limits gelten je Person, nicht je IP.
+  it('shared IP: viele Personen hinter einer Adresse pullen gleichzeitig den gesamten Bestand ohne 429', async () => {
+    await sleep(profile.pullSettleMs + 500);
+    const clubId = clubIds[0]!;
+    const expected = await storedKeys(clubId);
+    const sharedIp = '192.168.100.1';
+
+    const seenByDevice: Array<Map<string, PullChange>> = [];
+    const report = await measure(server, 'shared IP pull', profile.sharedIpDevices, async (recorder) => {
+      const devices: Device[] = [];
+      for (let i = 0; i < profile.sharedIpDevices; i++) {
+        devices.push(new Device(server, await deviceToken(server.keyPair, clubId), recorder, clubId, sharedIp));
+      }
+      await inParallel(
+        devices.map((device) => async () => {
+          const seen = new Map<string, PullChange>();
+          await device.pullAll(null, seen);
+          seenByDevice.push(seen);
+        }),
+      );
+    });
+    reports.push(report);
+
+    expect(report.rateLimited).toBe(0);
+    expect(report.nonOkResponses).toBe(0);
+    for (const seen of seenByDevice) expectSameKeys(liveKeys(seen), expected);
+  });
+
   it('pull while pushing: Geräte, die während starker Schreiblast pullen, erhalten am Ende jede Zeile', async () => {
     await sleep(profile.pullSettleMs + 500);
     const startedAt = (await prisma.$queryRaw<Array<{ now: Date }>>`SELECT now() AS now`)[0]!.now;
