@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **System** | Lane 1 — training management for swimming clubs (offline-first PWA + Node.js backend) |
-| **Spec version** | 1.20 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets, versioning, browsers/accessibility, performance targets, commercial model, health data minimisation) |
-| **Date** | 2026-12-14 |
+| **Spec version** | 1.21 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets, versioning, browsers/accessibility, performance targets, commercial model, health data minimisation; implementation plan feedback) |
+| **Date** | 2026-12-15 |
 | **Status** | Draft — in review (reconstructed from the implementation; awaiting owner ratification, see AS-001) |
 | **Baseline** | Repository `lane4swim/mono`, commit `bec4d2f` (branch `main`, merge of PR #178); initial baseline v1.0 at `7b257a0` (PR #177) |
 | **Language** | English. German domain terms are kept where the product uses them and are explained in Ch. 17. |
@@ -92,7 +92,7 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.20 — 2026-12-14
+PROJECT STATUS — Lane 1 — spec v1.21 — 2026-12-15
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.
@@ -107,8 +107,8 @@ Top risks: RISK-001 sync lost update under concurrency, RISK-002 rate limit on s
            RISK-004 RPO/RTO and monitoring decided but not implemented,
            RISK-013 2 vCPU reference hardware may miss targets
 Quality: 0 Critical, 6 Major, 11 Minor findings, 1 Minor closed (Appendix D)
-Next step: legal review of the OQ-005 decisions (AS-011); owner ratifies the baseline
-           (AS-001), then implements the Ready backlog IUs in Ch. 15.4.
+Next step: implement Wave 0 of the implementation plan (docs/implementation-plan/);
+           in parallel legal review of OQ-005 (AS-011) and baseline ratification (AS-001).
 ```
 
 ## How to use this specification for changes

@@ -1,11 +1,11 @@
-# Lane 1 — Implementation Plan v1.0
+# Lane 1 — Implementation Plan v1.1
 
-Based on specification **v1.20** (`docs/specification/`) · 2026-12-14 · Status: **Draft (in review)** · Machine-readable: [`plan.json`](plan.json)
+Based on specification **v1.21** (`docs/specification/`) · 2026-12-15 · Status: **Draft (in review)** · Machine-readable: [`plan.json`](plan.json)
 
 The specification is authoritative. This plan adds order, slicing, test-first sequencing and completion rules for the backlog of Ch. 15.4; it does not redefine requirements. If plan and spec disagree, the spec wins and the difference is reported (§7).
 
 ```
-PLAN STATUS — Lane 1 — plan v1.0 (spec v1.20) — 2026-12-14
+PLAN STATUS — Lane 1 — plan v1.1 (spec v1.21) — 2026-12-15
 Packages: 31 total · Ready 31 · Blocked 0 · Draft 0 · Done 0   (IU-111 Lenex deferred, not planned)
 Waves: 8 · Critical path: IU-116 → IU-117 → IU-123 → IU-120 → IU-121 → IU-122 → IU-108 → IU-132
 Coverage: Must-FR 9/9 · ACs with tests 123/123
@@ -15,7 +15,7 @@ Next step: start Wave 0 (IU-101, IU-114, IU-116, IU-119 first)
 
 ## 1 Purpose and scope
 
-- **In scope:** all Ready backlog units IU-101 … IU-130 of spec Ch. 15.4, plus two new packages: **IU-131** (agent context file and gate script, recommended in Ch. 15.6 / Q-I02) and **IU-132** (release verification).
+- **In scope:** all Ready backlog units IU-101 … IU-132 of spec Ch. 15.4, including **IU-131** (agent context file and gate script) and **IU-132** (release verification), both added to the spec in v1.21.
 - **Out of scope:** IU-111 Lenex import (`[DEFERRED]`, OQ-001); fixing accessibility violations found by IU-126 (recorded as backlog items); performance fixes for targets missed in IU-128/IU-129 (recorded as findings, planned later).
 - **Release:** one release **R1** in two phases. **Phase A** covers hardening, privacy, operations and release mechanics; it holds all Must packages. **Phase B** covers the feature packages IU-113, IU-120, IU-121, IU-122 and the closing packages IU-108 and IU-132. R1 exits when IU-132 is Done.
 
@@ -23,11 +23,11 @@ Next step: start Wave 0 (IU-101, IU-114, IU-116, IU-119 first)
 
 | Check | Result |
 |---|---|
-| Spec version and status | v1.20, 2026-12-14; all 20 open questions decided (OQ-001 deferred) |
+| Spec version and status | v1.21, 2026-12-15; all 20 open questions decided (OQ-001 deferred) |
 | Tech stack and test tooling confirmed | Yes: Node ≥ 22.9, TypeScript, Fastify 5, Prisma 5 / PostgreSQL 16, Zod 4, vanilla-JS PWA; Vitest (unit, web DOM via jsdom, integration, load). Playwright is pre-installed and is introduced as the E2E tool by IU-106 (Ch. 14, NFR-COMP-001) |
 | Unresolved Critical findings in the spec quality report | None (0 Critical) |
 | Every Must-FR in scope has ACs | Yes: FR-009, FR-035, FR-065, FR-085, FR-124, FR-132, FR-133, FR-147, FR-153 |
-| Every Must-FR AC has ≥ 1 TC | Yes. Gaps below Must level are filled with proposed tests TC-P-001 … TC-P-015 (§7) |
+| Every Must-FR AC has ≥ 1 TC | Yes. Gaps were filled with tests TC-129 … TC-143 (proposed in plan v1.0, adopted in spec v1.21) |
 | Permission matrix for role-sensitive operations | Yes (Ch. 12, BR-003/BR-004/BR-017) |
 | Data model and API contracts | Logical and physical (Ch. 8, Ch. 9) |
 | Blocking OQs | None. Non-blocking: AS-011 legal review (gates tagging, IU-132); operator inputs OPS-1 (SFTP target and key pair) and OPS-2 (uptime service) |
@@ -269,14 +269,14 @@ Each package follows the template: tests first, then the acceptance criteria, wh
 
 #### IU-101 Prevent lost updates in concurrent sync writes
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-13 · Size M · Wave 0 · Parallel-safe with: IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size M · Wave 0 · Parallel-safe with: IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | An update or delete is applied only if the locked server row is not newer than the event; otherwise the sequential conflict rules apply. |
 | Traceability | FR-124, NFR-REL-002, BR-005, BR-006, BR-008, ADR-007, API-060, RISK-001, Q-M01 |
-| Test-first sequence | 1. TC-101 (integration) — red: two concurrent transactions: older event overwrites newer row (lost update reproduced) · 2. TC-P-007 (unit) — red: memory gateway does not re-check the row inside apply; stale event applied · 3. TC-018 (nfr) — red: load scenario 'concurrent edits' lacks assertion that stored version = newest applied event · 4. TC-011 (unit) — red: regression only (green before and after) · 5. TC-014 (unit) — red: regression only |
-| Acceptance criteria | **AC-IU-101-1** (FR-124, BR-005) → TC-101, TC-P-007: Given two devices push updates of the same record concurrently (LWW store), when both transactions commit, then the stored row equals the event with the newer clientUpdatedAt and the older one returns `conflict` with serverVersion.<br>**AC-IU-101-2** (BR-006) → TC-101: Given a concurrent stale update of a `results` row, when it commits second, then it is inserted as a new record (never-overwrite) as in the sequential case.<br>**AC-IU-101-3** (BR-008, FR-043) → TC-P-007: Given an athlete loses the race, when the conflict is returned, then serverVersion is redacted as for sequential conflicts.<br>**AC-IU-101-4** (ADR-007) → TC-101, TC-014: Given an event lost the race, when the push completes, then no ledger entry marks it applied; an idempotent retry returns the same result.<br>**AC-IU-101-5** (NFR-SEC-001) → TC-P-007: Given the row lookup in the transaction, when executed, then it is scoped by id and clubId (no cross-club lock or read).<br>**AC-IU-101-6** (NFR-REL-002) → TC-018: Given load profile smoke with 'concurrent edits', when the load test runs, then the stored version equals the newest applied event for every record. |
+| Test-first sequence | 1. TC-101 (integration) — red: two concurrent transactions: older event overwrites newer row (lost update reproduced) · 2. TC-135 (unit) — red: memory gateway does not re-check the row inside apply; stale event applied · 3. TC-018 (nfr) — red: load scenario 'concurrent edits' lacks assertion that stored version = newest applied event · 4. TC-011 (unit) — red: regression only (green before and after) · 5. TC-014 (unit) — red: regression only |
+| Acceptance criteria | **AC-IU-101-1** (FR-124, BR-005) → TC-101, TC-135: Given two devices push updates of the same record concurrently (LWW store), when both transactions commit, then the stored row equals the event with the newer clientUpdatedAt and the older one returns `conflict` with serverVersion.<br>**AC-IU-101-2** (BR-006) → TC-101: Given a concurrent stale update of a `results` row, when it commits second, then it is inserted as a new record (never-overwrite) as in the sequential case.<br>**AC-IU-101-3** (BR-008, FR-043) → TC-135: Given an athlete loses the race, when the conflict is returned, then serverVersion is redacted as for sequential conflicts.<br>**AC-IU-101-4** (ADR-007) → TC-101, TC-014: Given an event lost the race, when the push completes, then no ledger entry marks it applied; an idempotent retry returns the same result.<br>**AC-IU-101-5** (NFR-SEC-001) → TC-135: Given the row lookup in the transaction, when executed, then it is scoped by id and clubId (no cross-club lock or read).<br>**AC-IU-101-6** (NFR-REL-002) → TC-018: Given load profile smoke with 'concurrent edits', when the load test runs, then the stored version equals the newest applied event for every record. |
 | Implementation steps | See spec Ch. 15.4 IU-101; implement in the order of the test-first sequence |
 | Write set | `apps/api/src/modules/sync/sync.gateway.ts`, `apps/api/src/modules/sync/sync.gateway.memory.ts`, `apps/api/src/modules/sync/sync.service.ts`, `apps/api/test/sync/sync.gateway.test.ts`, `apps/api/test-integration/syncGateway.integration.test.ts`, `apps/api/test-load/*` (plus R-1 append-only files) |
 | Must not change | wire schemas; guard order (Ch. 11.3); ledger semantics for idempotent retries; ConflictStrategy set |
@@ -288,33 +288,33 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-13 · Size M · Wav
 
 #### IU-105 Clean user references on purge
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | Purging a user removes their ID from group trainers and session coaches, and clients receive the change. |
 | Traceability | FR-133, NFR-PRIV-002, ADR-010, ENT-Group, ENT-TrainingSession |
-| Test-first sequence | 1. TC-P-003 (integration) — red: purged user ID still in Group.trainerIds / TrainingSession.coachIds |
-| Acceptance criteria | **AC-IU-105-1** (FR-133) → TC-P-003: Given a user listed as group trainer and session coach, when the purge job deletes the user, then the ID is removed from both arrays of the user's club and updatedAt is bumped.<br>**AC-IU-105-2** (NFR-SEC-001) → TC-P-003: Given another club's rows containing the same ID string, when the purge runs, then they are untouched.<br>**AC-IU-105-3** (FR-133) → TC-P-003: Given a device after the purge, when it pulls, then it receives the updated group and session. |
+| Test-first sequence | 1. TC-131 (integration) — red: purged user ID still in Group.trainerIds / TrainingSession.coachIds |
+| Acceptance criteria | **AC-IU-105-1** (FR-133) → TC-131: Given a user listed as group trainer and session coach, when the purge job deletes the user, then the ID is removed from both arrays of the user's club and updatedAt is bumped.<br>**AC-IU-105-2** (NFR-SEC-001) → TC-131: Given another club's rows containing the same ID string, when the purge runs, then they are untouched.<br>**AC-IU-105-3** (FR-133) → TC-131: Given a device after the purge, when it pulls, then it receives the updated group and session. |
 | Implementation steps | See spec Ch. 15.4 IU-105; implement in the order of the test-first sequence |
 | Write set | `apps/api/src/jobs/erasure.repository.ts`, `apps/api/src/jobs/erasure.repository.memory.ts`, `apps/api/src/jobs/purgeExpiredDeletions.ts`, `apps/api/test/jobs/purgeExpiredDeletions.test.ts`, `apps/api/test-integration/profileErasure.integration.test.ts` (plus R-1 append-only files) |
 | Must not change | tombstone behaviour; purge order of other entities |
 | Dependencies | — |
 | Fixed decisions | Inside the existing purge job |
 | Developer discretion | SQL vs Prisma array ops |
-| Completion criterion | DoD-default; TC-P-003 and integration suite green. |
+| Completion criterion | DoD-default; TC-131 and integration suite green. |
 | Open items / risks | none |
 
 #### IU-106 Browser E2E harness and smoke suite
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size L · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size L · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | A Playwright suite runs the offline round trip and role navigation on Chromium, Firefox and WebKit in CI. |
 | Traceability | US-039, NFR-COMP-001, Q-I01 |
-| Test-first sequence | 1. TC-104 (e2e) — red: e2e workspace and CI job missing · 2. TC-P-013 (e2e) — red: deliberately failing probe spec proves the CI job turns red |
-| Acceptance criteria | **AC-IU-106-1** (US-039) → TC-104: Given the seeded API on CI PostgreSQL and apps/web served same-origin, when the suite runs, then login → offline edit → reconnect → data visible on a second context passes.<br>**AC-IU-106-2** (FR-141, FR-142) → TC-104: Given each role of the seed, when logged in, then navigation shows exactly the role's modules.<br>**AC-IU-106-3** (NFR-COMP-001) → TC-104, TC-P-013: Given the CI job, when run, then it executes projects chromium, firefox and webkit with --trace off and fails on a failing spec. |
+| Test-first sequence | 1. TC-104 (e2e) — red: e2e workspace and CI job missing · 2. TC-141 (e2e) — red: deliberately failing probe spec proves the CI job turns red |
+| Acceptance criteria | **AC-IU-106-1** (US-039) → TC-104: Given the seeded API on CI PostgreSQL and apps/web served same-origin, when the suite runs, then login → offline edit → reconnect → data visible on a second context passes.<br>**AC-IU-106-2** (FR-141, FR-142) → TC-104: Given each role of the seed, when logged in, then navigation shows exactly the role's modules.<br>**AC-IU-106-3** (NFR-COMP-001) → TC-104, TC-141: Given the CI job, when run, then it executes projects chromium, firefox and webkit with --trace off and fails on a failing spec. |
 | Implementation steps | See spec Ch. 15.4 IU-106; implement in the order of the test-first sequence |
 | Write set | `e2e/*`, `package.json#workspaces`, `.github/workflows/ci.yml` (plus R-1 append-only files) |
 | Must not change | application code |
@@ -326,142 +326,142 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size L · Wav
 
 #### IU-110 Validate remaining soft references on push
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-13 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | Sync events referencing athletes, templates or required-time sets outside the requester's club are rejected. |
 | Traceability | FR-065, NFR-SEC-001, FR-056, FR-075, Q-m07 |
-| Test-first sequence | 1. TC-P-004 (unit) — red: nested refs not checked: foreign athleteId in attendance accepted |
-| Acceptance criteria | **AC-IU-110-1** (NFR-SEC-001) → TC-P-004: Given a session whose attendance references an athlete of another club, when pushed, then the event returns `foreign_entity`.<br>**AC-IU-110-2** (FR-056, FR-075) → TC-P-004: Given a plan cycle referencing a foreign template, or a competition with a foreign manualRequirements.sourceSetId, when pushed, then `foreign_entity`; null sourceSetId is accepted.<br>**AC-IU-110-3** (Ch. 15.4 IU-110) → TC-P-004: Given a historic session whose attendance contains a since-deleted athlete of the own club, when re-pushed, then it is rejected exactly like existing refs (only active rows count) and this is asserted by a test. |
+| Test-first sequence | 1. TC-132 (unit) — red: nested refs not checked: foreign athleteId in attendance accepted |
+| Acceptance criteria | **AC-IU-110-1** (NFR-SEC-001) → TC-132: Given a session whose attendance references an athlete of another club, when pushed, then the event returns `foreign_entity`.<br>**AC-IU-110-2** (FR-056, FR-075) → TC-132: Given a plan cycle referencing a foreign template, or a competition with a foreign manualRequirements.sourceSetId, when pushed, then `foreign_entity`; null sourceSetId is accepted.<br>**AC-IU-110-3** (Ch. 15.4 IU-110) → TC-132: Given a historic session whose attendance contains a since-deleted athlete of the own club, when re-pushed, then it is rejected exactly like existing refs (only active rows count) and this is asserted by a test. |
 | Implementation steps | See spec Ch. 15.4 IU-110; implement in the order of the test-first sequence |
 | Write set | `apps/api/src/modules/sync/sync.foreignKeys.ts`, `apps/api/test/sync/sync.foreignKeys.nested.test.ts` (plus R-1 append-only files) |
 | Must not change | existing FOREIGN_KEY_REFS entries |
 | Dependencies | — |
 | Fixed decisions | Reuse FOREIGN_KEY_REFS |
 | Developer discretion | Extractor helpers |
-| Completion criterion | DoD-default; TC-P-004 green. |
+| Completion criterion | DoD-default; TC-132 green. |
 | Open items / risks | none |
 
 #### IU-112 Fix documentation drift D-01..D-05
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-114, IU-116, IU-119, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | The German docs and one code comment state the same behaviour as the code. |
 | Traceability | Appendix D D.4, ADR-010, ADR-013, ADR-014, API-030 |
-| Test-first sequence | 1. TC-P-006 (unit) — red: docs consistency test asserts the corrected statements; fails on current README/backend-plan · 2. TC-012 (unit) — red: regression only |
-| Acceptance criteria | **AC-IU-112-1** (D-01, D-02) → TC-P-006: Given README.md, when the docs test runs, then it finds `/auth/register` 20/min and `POST /api/invitations/preview` and no longer the old values.<br>**AC-IU-112-2** (D-03, D-05) → TC-P-006: Given docs/Plans/backend-plan.md, when the docs test runs, then §16 states trainer-only plan writes and author/trainer comment deletion; §12/§17 state the in-process scheduler and § 5 DDG.<br>**AC-IU-112-3** (D-04) → TC-P-006, TC-012: Given sync.permissions.ts, when the docs test runs, then the `comments` comment says delete by author or trainer; no behaviour change (sync permission tests TC-012 green). |
+| Test-first sequence | 1. TC-134 (unit) — red: docs consistency test asserts the corrected statements; fails on current README/backend-plan · 2. TC-012 (unit) — red: regression only |
+| Acceptance criteria | **AC-IU-112-1** (D-01, D-02) → TC-134: Given README.md, when the docs test runs, then it finds `/auth/register` 20/min and `POST /api/invitations/preview` and no longer the old values.<br>**AC-IU-112-2** (D-03, D-05) → TC-134: Given docs/Plans/backend-plan.md, when the docs test runs, then §16 states trainer-only plan writes and author/trainer comment deletion; §12/§17 state the in-process scheduler and § 5 DDG.<br>**AC-IU-112-3** (D-04) → TC-134, TC-012: Given sync.permissions.ts, when the docs test runs, then the `comments` comment says delete by author or trainer; no behaviour change (sync permission tests TC-012 green). |
 | Implementation steps | See spec Ch. 15.4 IU-112; implement in the order of the test-first sequence |
 | Write set | `README.md`, `docs/Plans/backend-plan.md`, `apps/api/src/modules/sync/sync.permissions.ts#comment`, `apps/api/test/docs/docsConsistency.test.ts` (plus R-1 append-only files) |
 | Must not change | any code behaviour |
 | Dependencies | — |
 | Fixed decisions | Code is authoritative (AS-001) |
 | Developer discretion | Exact wording |
-| Completion criterion | DoD-default; TC-P-006 and TC-012 green. |
+| Completion criterion | DoD-default; TC-134 and TC-012 green. |
 | Open items / risks | none |
 
 #### IU-114 Re-authentication for account deletion
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-116, IU-119, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | Account deletion requires the current password and, with MFA enabled, a valid second factor. |
 | Traceability | FR-132, FR-132 AC3, Q-M06, OQ-017, API-012, API-015 |
-| Test-first sequence | 1. TC-106 (api) — red: DELETE /api/me without password returns 200 (no check) · 2. TC-P-008 (component) — red: profile dialog has no password/code fields · 3. TC-019 (integration) — red: regression only |
-| Acceptance criteria | **AC-IU-114-1** (FR-132 AC3) → TC-106: Given a user without MFA, when DELETE /api/me without or with wrong currentPassword, then 400 resp. 401; nothing deleted.<br>**AC-IU-114-2** (FR-132 AC3) → TC-106: Given a user with MFA and correct password, when missing or wrong code, then 400 `mfa_code_required` resp. 400 `invalid_mfa_code`; nothing deleted.<br>**AC-IU-114-3** (FR-132) → TC-106, TC-019: Given a user with MFA, when correct password and valid TOTP or recovery code, then 200, soft delete as before; a used recovery code is consumed; audit `user.deletionRequested` unchanged.<br>**AC-IU-114-4** (SCR-005) → TC-P-008: Given the profile deletion dialog, when opened by an MFA user, then it shows password and code fields and inline errors (DE/EN). |
+| Test-first sequence | 1. TC-106 (api) — red: DELETE /api/me without password returns 200 (no check) · 2. TC-136 (component) — red: profile dialog has no password/code fields · 3. TC-019 (integration) — red: regression only |
+| Acceptance criteria | **AC-IU-114-1** (FR-132 AC3) → TC-106: Given a user without MFA, when DELETE /api/me without or with wrong currentPassword, then 400 resp. 401; nothing deleted.<br>**AC-IU-114-2** (FR-132 AC3) → TC-106: Given a user with MFA and correct password, when missing or wrong code, then 400 `mfa_code_required` resp. 400 `invalid_mfa_code`; nothing deleted.<br>**AC-IU-114-3** (FR-132) → TC-106, TC-019: Given a user with MFA, when correct password and valid TOTP or recovery code, then 200, soft delete as before; a used recovery code is consumed; audit `user.deletionRequested` unchanged.<br>**AC-IU-114-4** (SCR-005) → TC-136: Given the profile deletion dialog, when opened by an MFA user, then it shows password and code fields and inline errors (DE/EN). |
 | Implementation steps | See spec Ch. 15.4 IU-114; implement in the order of the test-first sequence |
 | Write set | `packages/shared-types/src/auth.ts`, `apps/api/src/modules/auth/auth.route.ts`, `apps/api/src/modules/auth/auth.service.ts`, `apps/web/js/modules/profile.js` (plus R-1 append-only files) |
 | Must not change | erasure semantics (FR-132..FR-134); MFA disable flow |
 | Dependencies | — |
 | Fixed decisions | Second factor checked like MFA disable (requireOwnSecondFactor, atMostOneSecondFactor); password before code |
 | Developer discretion | Dialog layout |
-| Completion criterion | DoD-default; TC-106, TC-P-008, TC-019 green. |
+| Completion criterion | DoD-default; TC-106, TC-136, TC-019 green. |
 | Open items / risks | none |
 
 #### IU-116 Athletes see only their own results
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-08 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-119, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-08 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | Athlete-scoped accounts receive, show and export only their own results; results of others already on devices are removed. |
 | Traceability | FR-085, FR-089, BR-017, NFR-PRIV-001, OQ-015, Q-m10 |
-| Test-first sequence | 1. TC-108 (api) — red: athlete pull returns all club results · 2. TC-P-010 (component) — red: times view shows athlete filter for athlete-scoped users; no local cleanup · 3. TC-011 (unit) — red: regression only · 4. TC-015 (unit) — red: regression only |
-| Acceptance criteria | **AC-IU-116-1** (FR-085) → TC-108: Given an athlete-scoped account, when pulls `results`, then only rows with its own athleteId are delivered; tombstones unchanged.<br>**AC-IU-116-2** (BR-017) → TC-108, TC-011: Given a trainer, admin or athlete+trainer account, when pulls `results`, then all club results as before.<br>**AC-IU-116-3** (FR-085, FR-089) → TC-P-010, TC-108: Given an athlete-scoped user, when opens times and exports CSV, then no athlete filter; only own results in view and file.<br>**AC-IU-116-4** (FR-085) → TC-P-010: Given an athlete device holding other athletes' results, when the new version starts, then the results store and its cursor are cleared once and re-pulled scoped. |
+| Test-first sequence | 1. TC-108 (api) — red: athlete pull returns all club results · 2. TC-138 (component) — red: times view shows athlete filter for athlete-scoped users; no local cleanup · 3. TC-011 (unit) — red: regression only · 4. TC-015 (unit) — red: regression only |
+| Acceptance criteria | **AC-IU-116-1** (FR-085) → TC-108: Given an athlete-scoped account, when pulls `results`, then only rows with its own athleteId are delivered; tombstones unchanged.<br>**AC-IU-116-2** (BR-017) → TC-108, TC-011: Given a trainer, admin or athlete+trainer account, when pulls `results`, then all club results as before.<br>**AC-IU-116-3** (FR-085, FR-089) → TC-138, TC-108: Given an athlete-scoped user, when opens times and exports CSV, then no athlete filter; only own results in view and file.<br>**AC-IU-116-4** (FR-085) → TC-138: Given an athlete device holding other athletes' results, when the new version starts, then the results store and its cursor are cleared once and re-pulled scoped. |
 | Implementation steps | See spec Ch. 15.4 IU-116; implement in the order of the test-first sequence |
 | Write set | `apps/api/src/modules/sync/sync.athleteScope.ts`, `apps/web/js/modules/times.js`, `apps/web/js/syncClient.js`, `apps/web/js/db.js` (plus R-1 append-only files) |
 | Must not change | write permissions; trainer/admin pulls |
 | Dependencies | — |
 | Fixed decisions | Scoping only for athlete without staff role; one-time cleanup on client |
 | Developer discretion | Cleanup trigger mechanism |
-| Completion criterion | DoD-default; TC-108, TC-P-010, TC-011, TC-015 green. |
+| Completion criterion | DoD-default; TC-108, TC-138, TC-011, TC-015 green. |
 | Open items / risks | none |
 
 #### IU-119 Encrypted off-site backups and restore runbook
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-OPS · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-131
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-OPS · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | Daily backups are encrypted, stored off-site in the EU, pruned after 30 days, and restorable within 24 h. |
 | Traceability | NFR-AVAIL-002, NFR-AVAIL-003, AS-009, RISK-009, Q-M03 |
-| Test-first sequence | 1. TC-117 (nfr) — red: script missing: ops test (bats/shell harness with fake sftp target) fails · 2. TC-P-011 (nfr) — red: restore drill log template missing |
-| Acceptance criteria | **AC-IU-119-1** (NFR-AVAIL-003) → TC-117: Given a reachable database and target, when the backup script runs, then an age-encrypted dump exists on the target and no plaintext dump remains locally.<br>**AC-IU-119-2** (NFR-AVAIL-003) → TC-117: Given local and remote copies older than 30 days, when the script runs, then they are deleted; younger ones kept.<br>**AC-IU-119-3** (NFR-AVAIL-003) → TC-117: Given pg_dump, encryption or upload fails, when the script runs, then it exits non-zero and writes the error log.<br>**AC-IU-119-4** (NFR-AVAIL-002) → TC-P-011: Given the restore runbook, when the operator performs a drill on a fresh host, then service is restored within 24 h and the drill log is filled. |
+| Test-first sequence | 1. TC-117 (nfr) — red: script missing: ops test (bats/shell harness with fake sftp target) fails · 2. TC-139 (nfr) — red: restore drill log template missing |
+| Acceptance criteria | **AC-IU-119-1** (NFR-AVAIL-003) → TC-117: Given a reachable database and target, when the backup script runs, then an age-encrypted dump exists on the target and no plaintext dump remains locally.<br>**AC-IU-119-2** (NFR-AVAIL-003) → TC-117: Given local and remote copies older than 30 days, when the script runs, then they are deleted; younger ones kept.<br>**AC-IU-119-3** (NFR-AVAIL-003) → TC-117: Given pg_dump, encryption or upload fails, when the script runs, then it exits non-zero and writes the error log.<br>**AC-IU-119-4** (NFR-AVAIL-002) → TC-139: Given the restore runbook, when the operator performs a drill on a fresh host, then service is restored within 24 h and the drill log is filled. |
 | Implementation steps | See spec Ch. 15.4 IU-119; implement in the order of the test-first sequence |
 | Write set | `scripts/backup.sh`, `apps/api/test-ops/backup.test.sh`, `docs/deployment/*.md`, `docs/deployment/restore-runbook.md` (plus R-1 append-only files) |
 | Must not change | database roles |
 | Dependencies | — |
 | Fixed decisions | age with public key; private key never on server; SFTP/rsync to another EU provider; 30-day retention |
 | Developer discretion | Shell structure; test harness for the script |
-| Completion criterion | DoD-default; TC-117 green; first drill documented (TC-P-011) within 24 h of deployment. |
+| Completion criterion | DoD-default; TC-117 green; first drill documented (TC-139) within 24 h of deployment. |
 | Open items / risks | OPS-1 (non-blocking): Operator provides SFTP target and key pair before the drill |
 
 #### IU-131 Agent context file and gate script
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119
 
 | Field | Content |
 |---|---|
 | Objective | Coding agents and developers find the binding repository rules and one command that runs the full quality gate. |
 | Traceability | Ch. 15.6, Ch. 7.12, Q-I02, NFR-MAINT-004 |
-| Test-first sequence | 1. TC-P-001 (unit) — red: scripts/check-agent-context.mjs missing; CLAUDE.md missing |
-| Acceptance criteria | **AC-IU-131-1** (Ch. 15.6) → TC-P-001: Given the repository, when the check script runs, then it passes only if CLAUDE.md exists and every npm command it lists exists in the referenced package.json scripts.<br>**AC-IU-131-2** (Ch. 15.3 Done) → TC-P-001: Given a clean checkout with PostgreSQL available, when `npm run gate` runs, then lint, unit tests, API typecheck and integration tests run in that order and the command fails if any step fails.<br>**AC-IU-131-3** (Ch. 15.6) → TC-P-001: Given CLAUDE.md, when a reader opens it, then it names the spec folder and ID scheme, stack, commands, Ch. 7.12 constraints, the plan's DoD-default and the shared-file rules R-1..R-4 of this plan. |
+| Test-first sequence | 1. TC-129 (unit) — red: scripts/check-agent-context.mjs missing; CLAUDE.md missing |
+| Acceptance criteria | **AC-IU-131-1** (Ch. 15.6) → TC-129: Given the repository, when the check script runs, then it passes only if CLAUDE.md exists and every npm command it lists exists in the referenced package.json scripts.<br>**AC-IU-131-2** (Ch. 15.3 Done) → TC-129: Given a clean checkout with PostgreSQL available, when `npm run gate` runs, then lint, unit tests, API typecheck and integration tests run in that order and the command fails if any step fails.<br>**AC-IU-131-3** (Ch. 15.6) → TC-129: Given CLAUDE.md, when a reader opens it, then it names the spec folder and ID scheme, stack, commands, Ch. 7.12 constraints, the plan's DoD-default and the shared-file rules R-1..R-4 of this plan. |
 | Implementation steps | See spec Ch. 15.4 IU-131; implement in the order of the test-first sequence |
 | Write set | `CLAUDE.md`, `scripts/check-agent-context.mjs`, `package.json#scripts.gate` (plus R-1 append-only files) |
 | Must not change | existing CI steps; workspace scripts |
 | Dependencies | — |
 | Fixed decisions | Content per Ch. 15.6; Gate = lint, test, API typecheck, integration tests |
 | Developer discretion | Wording and structure of CLAUDE.md; Check script implementation |
-| Completion criterion | DoD-default; TC-P-001 green in CI; `npm run gate` green on main. |
+| Completion criterion | DoD-default; TC-129 green in CI; `npm run gate` green on main. |
 | Open items / risks | none |
 
 ### Wave 1
 
 #### IU-102 Keep at least one admin on self-deletion
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-103, IU-117, IU-118
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-103, IU-117, IU-118
 
 | Field | Content |
 |---|---|
 | Objective | The last active admin of a club cannot delete their account; the dialog explains this before the password step. |
 | Traceability | FR-132, FR-009, BR-013, FR-132 AC5/AC6, Q-M04, OQ-006, API-010, API-041, Ch. 7.12 #13 |
-| Test-first sequence | 1. TC-102 (api) — red: last admin deletion succeeds (no invariant) · 2. TC-P-009 (component) — red: dialog shows no last-admin hint; operatorContactEmail missing in profile response · 3. TC-019 (integration) — red: regression only |
-| Acceptance criteria | **AC-IU-102-1** (BR-013, FR-132 AC5) → TC-102: Given the only active admin with correct password/code, when DELETE /api/me, then 409 `last_admin` incl. operatorContactEmail; nothing deleted.<br>**AC-IU-102-2** (FR-132 AC5) → TC-102: Given the only active admin with wrong password, when DELETE /api/me, then 401 (authentication checked before the last-admin rule).<br>**AC-IU-102-3** (BR-013) → TC-102: Given a second active admin, or only a pending admin invitation, when the admin deletes, then succeeds resp. 409 (invitations do not count).<br>**AC-IU-102-4** (BR-013) → TC-102: Given two admins of one club delete concurrently, when both requests run, then exactly one succeeds.<br>**AC-IU-102-5** (FR-009, FR-132 AC6) → TC-P-009, TC-102: Given OPERATOR_CONTACT_EMAIL set or unset, when GET /api/me and the dialog for the last admin, then operatorContactEmail returned (or null) and the dialog shows the hint with the address or generic text instead of the password step. |
+| Test-first sequence | 1. TC-102 (api) — red: last admin deletion succeeds (no invariant) · 2. TC-137 (component) — red: dialog shows no last-admin hint; operatorContactEmail missing in profile response · 3. TC-019 (integration) — red: regression only |
+| Acceptance criteria | **AC-IU-102-1** (BR-013, FR-132 AC5) → TC-102: Given the only active admin with correct password/code, when DELETE /api/me, then 409 `last_admin` incl. operatorContactEmail; nothing deleted.<br>**AC-IU-102-2** (FR-132 AC5) → TC-102: Given the only active admin with wrong password, when DELETE /api/me, then 401 (authentication checked before the last-admin rule).<br>**AC-IU-102-3** (BR-013) → TC-102: Given a second active admin, or only a pending admin invitation, when the admin deletes, then succeeds resp. 409 (invitations do not count).<br>**AC-IU-102-4** (BR-013) → TC-102: Given two admins of one club delete concurrently, when both requests run, then exactly one succeeds.<br>**AC-IU-102-5** (FR-009, FR-132 AC6) → TC-137, TC-102: Given OPERATOR_CONTACT_EMAIL set or unset, when GET /api/me and the dialog for the last admin, then operatorContactEmail returned (or null) and the dialog shows the hint with the address or generic text instead of the password step. |
 | Implementation steps | See spec Ch. 15.4 IU-102; implement in the order of the test-first sequence |
 | Write set | `apps/api/src/modules/auth/auth.service.ts`, `apps/api/src/modules/auth/auth.route.ts`, `apps/api/src/db/clubAdmins.ts`, `packages/shared-types/src/user.ts`, `apps/web/js/modules/profile.js` (plus R-1 append-only files) |
 | Must not change | role-change last-admin behaviour |
 | Dependencies | IU-114 (serial) |
 | Fixed decisions | Reuse role-change lock and LastAdminError; order: auth → last-admin → soft delete; no club-closing function |
 | Developer discretion | Hint layout |
-| Completion criterion | DoD-default; TC-102, TC-P-009, TC-019 green. |
+| Completion criterion | DoD-default; TC-102, TC-137, TC-019 green. |
 | Open items / risks | none |
 
 #### IU-103 Per-user rate limits for authenticated traffic
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-13 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-117, IU-118
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-117, IU-118
 
 | Field | Content |
 |---|---|
@@ -480,7 +480,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-13 · Size M · Wav
 
 #### IU-117 Audit CSV exports and extend the privacy notice
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-15 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-118
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-15 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-118
 
 | Field | Content |
 |---|---|
@@ -499,7 +499,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-15 · Size M · Wav
 
 #### IU-118 Enforce 180-day retention
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-117
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-117
 
 | Field | Content |
 |---|---|
@@ -520,14 +520,14 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size M · Wav
 
 #### IU-104 Remove legacy User.role column
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size S · Wave 2 · Parallel-safe with: IU-115, IU-123, IU-130
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size S · Wave 2 · Parallel-safe with: IU-115, IU-123, IU-130
 
 | Field | Content |
 |---|---|
 | Objective | Only `roles` is read and written; the legacy column is dropped by migration. |
 | Traceability | Ch. 7.11, ENT-User |
-| Test-first sequence | 1. TC-P-002 (integration) — red: grep-based test finds `.role` usages on users; migration absent |
-| Acceptance criteria | **AC-IU-104-1** (Ch. 7.11) → TC-P-002: Given the codebase, when the test runs, then no read or write of User.role remains (repos, scripts, seed).<br>**AC-IU-104-2** (NFR-MAINT-005) → TC-P-002: Given a fresh database, when migrations deploy, then the column is gone and all integration tests pass. |
+| Test-first sequence | 1. TC-130 (integration) — red: grep-based test finds `.role` usages on users; migration absent |
+| Acceptance criteria | **AC-IU-104-1** (Ch. 7.11) → TC-130: Given the codebase, when the test runs, then no read or write of User.role remains (repos, scripts, seed).<br>**AC-IU-104-2** (NFR-MAINT-005) → TC-130: Given a fresh database, when migrations deploy, then the column is gone and all integration tests pass. |
 | Implementation steps | See spec Ch. 15.4 IU-104; implement in the order of the test-first sequence |
 | Write set | `migration-chain`, `apps/api/prisma/schema.prisma`, `apps/api/src/modules/auth/*.repository.ts`, `apps/api/src/modules/invitations/*.repository.ts`, `apps/api/scripts/*`, `apps/api/prisma/seed.ts` (plus R-1 append-only files) |
 | Must not change | roles semantics |
@@ -539,7 +539,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size S · Wav
 
 #### IU-115 Warn before deletion discards unsynced changes
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size S · Wave 2 · Parallel-safe with: IU-104, IU-123, IU-130
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size S · Wave 2 · Parallel-safe with: IU-104, IU-123, IU-130
 
 | Field | Content |
 |---|---|
@@ -558,7 +558,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-14 · Size S · Wav
 
 #### IU-123 In-app security alerts and log hygiene
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-OPS · Size M · Wave 2 · Parallel-safe with: IU-104, IU-115, IU-130
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-OPS · Size M · Wave 2 · Parallel-safe with: IU-104, IU-115, IU-130
 
 | Field | Content |
 |---|---|
@@ -577,28 +577,28 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-OPS · Size M · Wa
 
 #### IU-130 Health data minimisation
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-15 · Size M · Wave 2 · Parallel-safe with: IU-104, IU-115, IU-123
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-15 · Size M · Wave 2 · Parallel-safe with: IU-104, IU-115, IU-123
 
 | Field | Content |
 |---|---|
 | Objective | The app stops inviting medical details: relabelled category, hints, fixed absence reason, admin review notice and privacy sentence. |
 | Traceability | FR-153, FR-065, FR-069, FR-035, BR-043, NFR-PRIV-007, FR-065 AC3, FR-035 AC5, RISK-007, AS-011 |
-| Test-first sequence | 1. TC-128 (unit) — red: label still 'Gesundheit / Belastung'; schema rejects absenceReason; no hints/notice/sentence · 2. TC-P-012 (contract) — red: legacy attendance record without absenceReason not covered by a test · 3. TC-046 (unit) — red: regression only |
-| Acceptance criteria | **AC-IU-130-1** (FR-153 AC1) → TC-128: Given existing action items with key `verletzung`, when listed in DE/EN, then the label is „Belastung“/'Load' and the stored key is unchanged.<br>**AC-IU-130-2** (FR-153 AC2) → TC-128: Given attendance note, athlete notes, action item description, trainer note, when the forms render, then the approved hint is shown below each field in DE and EN.<br>**AC-IU-130-3** (BR-043, FR-065 AC3) → TC-128: Given an absent athlete saved without a choice / a present athlete with a reason, when the session is saved and pushed, then absenceReason is `unspecified` resp. normalised to null.<br>**AC-IU-130-4** (NFR-MAINT-008) → TC-P-012: Given a legacy attendance record without absenceReason, when validated by the shared schema, then it is valid and reads as null/unspecified.<br>**AC-IU-130-5** (FR-069) → TC-128, TC-046: Given the attendance CSV, when exported, then it has the translated absence-reason column after 'present', empty for present athletes.<br>**AC-IU-130-6** (FR-153 AC4) → TC-128: Given an admin after the update / a trainer, when the app starts, then the review notice appears once per admin and device; never for other roles.<br>**AC-IU-130-7** (FR-035 AC5) → TC-128: Given Legal & privacy in DE and EN, when rendered, then the approved RPE/no-medical-data sentence is present; PRIVACY_NOTICE_VERSION incremented if IU-117 already released. |
+| Test-first sequence | 1. TC-128 (unit) — red: label still 'Gesundheit / Belastung'; schema rejects absenceReason; no hints/notice/sentence · 2. TC-140 (contract) — red: legacy attendance record without absenceReason not covered by a test · 3. TC-046 (unit) — red: regression only |
+| Acceptance criteria | **AC-IU-130-1** (FR-153 AC1) → TC-128: Given existing action items with key `verletzung`, when listed in DE/EN, then the label is „Belastung“/'Load' and the stored key is unchanged.<br>**AC-IU-130-2** (FR-153 AC2) → TC-128: Given attendance note, athlete notes, action item description, trainer note, when the forms render, then the approved hint is shown below each field in DE and EN.<br>**AC-IU-130-3** (BR-043, FR-065 AC3) → TC-128: Given an absent athlete saved without a choice / a present athlete with a reason, when the session is saved and pushed, then absenceReason is `unspecified` resp. normalised to null.<br>**AC-IU-130-4** (NFR-MAINT-008) → TC-140: Given a legacy attendance record without absenceReason, when validated by the shared schema, then it is valid and reads as null/unspecified.<br>**AC-IU-130-5** (FR-069) → TC-128, TC-046: Given the attendance CSV, when exported, then it has the translated absence-reason column after 'present', empty for present athletes.<br>**AC-IU-130-6** (FR-153 AC4) → TC-128: Given an admin after the update / a trainer, when the app starts, then the review notice appears once per admin and device; never for other roles.<br>**AC-IU-130-7** (FR-035 AC5) → TC-128: Given Legal & privacy in DE and EN, when rendered, then the approved RPE/no-medical-data sentence is present; PRIVACY_NOTICE_VERSION incremented if IU-117 already released. |
 | Implementation steps | See spec Ch. 15.4 IU-130; implement in the order of the test-first sequence |
 | Write set | `packages/shared-types/src/entities.ts`, `apps/web/js/refdata.js`, `apps/web/js/modules/sessions.js`, `apps/web/js/modules/athletes.js`, `apps/web/js/modules/actionItems.js`, `apps/web/js/modules/csvExports.js`, `apps/web/js/modules/info.js`, `apps/web/js/app.js` (plus R-1 append-only files) |
 | Must not change | statistics and early warning; existing data; category key |
 | Dependencies | IU-117 (serial) |
 | Fixed decisions | Normalisation in the shared Zod schema (transform), not in sync.service; no consent feature |
 | Developer discretion | Hint component shape |
-| Completion criterion | DoD-default; TC-128, TC-P-012, TC-046 green; i18n parity green. |
+| Completion criterion | DoD-default; TC-128, TC-140, TC-046 green; i18n parity green. |
 | Open items / risks | AS-011 (non-blocking): Legal review may change the privacy sentence; release gate in IU-132 |
 
 ### Wave 3
 
 #### IU-120 Notification recipients and announcement feed for parents/referees
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-10 · Size L · Wave 3 · Parallel-safe with: IU-124, IU-127
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-10 · Size L · Wave 3 · Parallel-safe with: IU-124, IU-127
 
 | Field | Content |
 |---|---|
@@ -617,7 +617,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-10 · Size L · Wav
 
 #### IU-124 Release versioning, CHANGELOG and What's new
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wave 3 · Parallel-safe with: IU-120, IU-127
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-REL · Size M · Wave 3 · Parallel-safe with: IU-120, IU-127
 
 | Field | Content |
 |---|---|
@@ -636,7 +636,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wa
 
 #### IU-127 Unsupported-browser notice and accessibility statement
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size S · Wave 3 · Parallel-safe with: IU-120, IU-124
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 3 · Parallel-safe with: IU-120, IU-124
 
 | Field | Content |
 |---|---|
@@ -657,7 +657,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size S · Wav
 
 #### IU-107 Monitoring and alerting baseline (operations)
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-OPS · Size M · Wave 4 · Parallel-safe with: IU-109, IU-121, IU-125, IU-128, IU-129
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-OPS · Size M · Wave 4 · Parallel-safe with: IU-109, IU-121, IU-125, IU-128, IU-129
 
 | Field | Content |
 |---|---|
@@ -676,7 +676,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-OPS · Size M · Wa
 
 #### IU-109 Internal OpenAPI document with CI drift check
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wave 4 · Parallel-safe with: IU-107, IU-121, IU-125, IU-128, IU-129
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-REL · Size M · Wave 4 · Parallel-safe with: IU-107, IU-121, IU-125, IU-128, IU-129
 
 | Field | Content |
 |---|---|
@@ -695,7 +695,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wa
 
 #### IU-121 Push settings per notification type
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-10 · Size M · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-125, IU-128, IU-129
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-10 · Size M · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-125, IU-128, IU-129
 
 | Field | Content |
 |---|---|
@@ -714,7 +714,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-10 · Size M · Wav
 
 #### IU-125 Client version header, minimum version and payload compatibility
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size L · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-121, IU-128, IU-129
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-REL · Size L · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-121, IU-128, IU-129
 
 | Field | Content |
 |---|---|
@@ -733,7 +733,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size L · Wa
 
 #### IU-128 Normal-peak load scenario, thresholds and reference measurement
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-NFR · Size M · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-121, IU-125, IU-129
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-NFR · Size M · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-121, IU-125, IU-129
 
 | Field | Content |
 |---|---|
@@ -752,7 +752,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-NFR · Size M · Wa
 
 #### IU-129 Client performance checks (throttled)
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-NFR · Size M · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-121, IU-125, IU-128
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-NFR · Size M · Wave 4 · Parallel-safe with: IU-107, IU-109, IU-121, IU-125, IU-128
 
 | Field | Content |
 |---|---|
@@ -773,26 +773,26 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-NFR · Size M · Wa
 
 #### IU-113 Calculated personal bests per course
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-08 · Size L · Wave 5 · Parallel-safe with: IU-122, IU-126
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-08 · Size L · Wave 5 · Parallel-safe with: IU-122, IU-126
 
 | Field | Content |
 |---|---|
 | Objective | PBs are calculated by one shared function per athlete, event and course everywhere; the stored flag is no longer used. |
 | Traceability | FR-085, FR-089, FR-099, BR-024, OQ-011, Q-m03 |
-| Test-first sequence | 1. TC-115 (unit) — red: shared PB function missing · 2. TC-P-014 (component) — red: manual PB checkbox still rendered · 3. TC-045 (unit) — red: regression, adjusted · 4. TC-046 (unit) — red: regression, adjusted · 5. TC-023 (api) — red: regression, adjusted |
-| Acceptance criteria | **AC-IU-113-1** (BR-024) → TC-115: Given results of one athlete/event in LCM and SCM incl. training times and DSQ, when the PB is computed, then one PB per course from valid competition results only.<br>**AC-IU-113-2** (BR-024) → TC-115: Given two equal best times, when computed, then the earlier result is the PB.<br>**AC-IU-113-3** (BR-024) → TC-115: Given the PB result deleted or corrected, when views refresh, then the PB changes immediately.<br>**AC-IU-113-4** (FR-099) → TC-115, TC-023: Given the parent overview (server) and the client, when same data, then the same PB.<br>**AC-IU-113-5** (BR-024) → TC-P-014, TC-045: Given times, competitions, live mode, import, when rendered or saved, then no manual PB checkbox; isPB is neither written nor read.<br>**AC-IU-113-6** (FR-089 AC5) → TC-046: Given the results CSV, when exported, then the PB column uses the calculated PB. |
+| Test-first sequence | 1. TC-115 (unit) — red: shared PB function missing · 2. TC-142 (component) — red: manual PB checkbox still rendered · 3. TC-045 (unit) — red: regression, adjusted · 4. TC-046 (unit) — red: regression, adjusted · 5. TC-023 (api) — red: regression, adjusted |
+| Acceptance criteria | **AC-IU-113-1** (BR-024) → TC-115: Given results of one athlete/event in LCM and SCM incl. training times and DSQ, when the PB is computed, then one PB per course from valid competition results only.<br>**AC-IU-113-2** (BR-024) → TC-115: Given two equal best times, when computed, then the earlier result is the PB.<br>**AC-IU-113-3** (BR-024) → TC-115: Given the PB result deleted or corrected, when views refresh, then the PB changes immediately.<br>**AC-IU-113-4** (FR-099) → TC-115, TC-023: Given the parent overview (server) and the client, when same data, then the same PB.<br>**AC-IU-113-5** (BR-024) → TC-142, TC-045: Given times, competitions, live mode, import, when rendered or saved, then no manual PB checkbox; isPB is neither written nor read.<br>**AC-IU-113-6** (FR-089 AC5) → TC-046: Given the results CSV, when exported, then the PB column uses the calculated PB. |
 | Implementation steps | See spec Ch. 15.4 IU-113; implement in the order of the test-first sequence |
 | Write set | `packages/shared-types/src/personalBest.ts`, `apps/web/js/swimTime.js`, `apps/web/js/modules/times.js`, `apps/web/js/modules/competitions.js`, `apps/web/js/modules/competitionLive.js`, `apps/web/js/modules/dashboard.js`, `apps/web/js/modules/csvExports.js`, `apps/web/js/resultsImport/importRunner.js`, `apps/api/src/modules/parents/parents.overview.repository.ts` (plus R-1 append-only files) |
 | Must not change | isPB in schema and payloads (kept, unused) |
 | Dependencies | IU-130 (serial), IU-129 (serial) |
 | Fixed decisions | No migration |
 | Developer discretion | Location of shared function within shared-types |
-| Completion criterion | DoD-default; TC-115, TC-P-014, TC-045, TC-046, TC-023 green. |
+| Completion criterion | DoD-default; TC-115, TC-142, TC-045, TC-046, TC-023 green. |
 | Open items / risks | none |
 
 #### IU-122 Club setting for early-warning thresholds
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-08 · Size M · Wave 5 · Parallel-safe with: IU-113, IU-126
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-08 · Size M · Wave 5 · Parallel-safe with: IU-113, IU-126
 
 | Field | Content |
 |---|---|
@@ -811,7 +811,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-08 · Size M · Wav
 
 #### IU-126 Accessibility gate and manual release checklist
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size M · Wave 5 · Parallel-safe with: IU-113, IU-122
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size M · Wave 5 · Parallel-safe with: IU-113, IU-122
 
 | Field | Content |
 |---|---|
@@ -832,14 +832,14 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size M · Wav
 
 #### IU-108 Remove remaining review markers
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size S · Wave 6 · Parallel-safe with: —
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 6 · Parallel-safe with: —
 
 | Field | Content |
 |---|---|
 | Objective | No code comment refers to review history. |
 | Traceability | NFR-MAINT-006 |
-| Test-first sequence | 1. TC-P-005 (unit) — red: check-review-markers.sh against repo root reports markers |
-| Acceptance criteria | **AC-IU-108-1** (NFR-MAINT-006) → TC-P-005: Given the repository, when check-review-markers.sh runs against the root, then no markers reported.<br>**AC-IU-108-2** (NFR-MAINT-006) → TC-P-005: Given the full suite, when run, then green with no behaviour change (comment-only diff). |
+| Test-first sequence | 1. TC-133 (unit) — red: check-review-markers.sh against repo root reports markers |
+| Acceptance criteria | **AC-IU-108-1** (NFR-MAINT-006) → TC-133: Given the repository, when check-review-markers.sh runs against the root, then no markers reported.<br>**AC-IU-108-2** (NFR-MAINT-006) → TC-133: Given the full suite, when run, then green with no behaviour change (comment-only diff). |
 | Implementation steps | See spec Ch. 15.4 IU-108; implement in the order of the test-first sequence |
 | Write set | `repo-wide comments` (plus R-1 append-only files) |
 | Must not change | any code |
@@ -853,14 +853,14 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-QA · Size S · Wav
 
 #### IU-132 Release verification R1/R2
 
-Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wave 7 · Parallel-safe with: —
+Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-REL · Size M · Wave 7 · Parallel-safe with: —
 
 | Field | Content |
 |---|---|
 | Objective | Before tagging the release, all release-time checks are run on reference hardware and recorded, and the legal review gate is passed. |
 | Traceability | NFR-PERF-005, NFR-PERF-007, NFR-A11Y-002, NFR-AVAIL-002, AS-011, AS-001 |
-| Test-first sequence | 1. TC-126 (nfr) — red: not yet run on release build · 2. TC-127 (nfr) — red: not yet run · 3. TC-105 (e2e) — red: manual part not done · 4. TC-117 (nfr) — red: drill not done · 5. TC-P-015 (nfr) — red: release checklist incomplete · 6. TC-122 (unit) — red: regression: version consistency |
-| Acceptance criteria | **AC-IU-132-1** (NFR-PERF-005, NFR-PERF-007) → TC-126, TC-127: Given the release candidate on 2 vCPU / 4 GB, when test:load:release and the perf spec run, then results recorded; misses have findings.<br>**AC-IU-132-2** (NFR-A11Y-002, NFR-AVAIL-002) → TC-105, TC-117: Given the release candidate, when the manual accessibility checklist and a restore drill are done, then both logged without open AA failures or drill failures.<br>**AC-IU-132-3** (AS-011) → TC-P-015: Given the legal review of AS-011, when the privacy texts are final, then the review is recorded as passed or change requests are applied before tagging.<br>**AC-IU-132-4** (NFR-MAINT-007) → TC-P-015, TC-122: Given all checks passed, when the release is tagged, then CHANGELOG, version, tag vX.Y.Z and spec change log are consistent. |
+| Test-first sequence | 1. TC-126 (nfr) — red: not yet run on release build · 2. TC-127 (nfr) — red: not yet run · 3. TC-105 (e2e) — red: manual part not done · 4. TC-117 (nfr) — red: drill not done · 5. TC-143 (nfr) — red: release checklist incomplete · 6. TC-122 (unit) — red: regression: version consistency |
+| Acceptance criteria | **AC-IU-132-1** (NFR-PERF-005, NFR-PERF-007) → TC-126, TC-127: Given the release candidate on 2 vCPU / 4 GB, when test:load:release and the perf spec run, then results recorded; misses have findings.<br>**AC-IU-132-2** (NFR-A11Y-002, NFR-AVAIL-002) → TC-105, TC-117: Given the release candidate, when the manual accessibility checklist and a restore drill are done, then both logged without open AA failures or drill failures.<br>**AC-IU-132-3** (AS-011) → TC-143: Given the legal review of AS-011, when the privacy texts are final, then the review is recorded as passed or change requests are applied before tagging.<br>**AC-IU-132-4** (NFR-MAINT-007) → TC-143, TC-122: Given all checks passed, when the release is tagged, then CHANGELOG, version, tag vX.Y.Z and spec change log are consistent. |
 | Implementation steps | See spec Ch. 15.4 IU-132; implement in the order of the test-first sequence |
 | Write set | `docs/release-checklist.md`, `CHANGELOG.md#release` (plus R-1 append-only files) |
 | Must not change | code |
@@ -879,12 +879,12 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wa
 | API-113 | IU-117 | AC-IU-117-4 | TC-109 |
 | API-116 | IU-121 | AC-IU-121-3 | TC-114 |
 | API-118 | IU-122 | AC-IU-122-3 | TC-116 |
-| BR-005 | IU-101 | AC-IU-101-1 | TC-101, TC-P-007 |
+| BR-005 | IU-101 | AC-IU-101-1 | TC-101, TC-135 |
 | BR-006 | IU-101 | AC-IU-101-2 | TC-101 |
-| BR-008 | IU-101 | AC-IU-101-3 | TC-P-007 |
+| BR-008 | IU-101 | AC-IU-101-3 | TC-135 |
 | BR-013 | IU-102 | AC-IU-102-1, AC-IU-102-3, AC-IU-102-4 | TC-102 |
 | BR-017 | IU-116 | AC-IU-116-2 | TC-011, TC-108 |
-| BR-024 | IU-113 | AC-IU-113-1, AC-IU-113-2, AC-IU-113-3, AC-IU-113-5 | TC-045, TC-115, TC-P-014 |
+| BR-024 | IU-113 | AC-IU-113-1, AC-IU-113-2, AC-IU-113-3, AC-IU-113-5 | TC-045, TC-115, TC-142 |
 | BR-037 | IU-118 | AC-IU-118-1, AC-IU-118-3 | TC-111 |
 | BR-038 | IU-120 | AC-IU-120-1, AC-IU-120-2 | TC-112 |
 | BR-039 | IU-120 | AC-IU-120-3 | TC-112 |
@@ -892,24 +892,24 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wa
 | BR-041 | IU-122 | AC-IU-122-1 | TC-116 |
 | BR-042 | IU-125 | AC-IU-125-5 | TC-123 |
 | BR-043 | IU-130 | AC-IU-130-3 | TC-128 |
-| FR-009 (Must) | IU-102 | AC-IU-102-5 | TC-102, TC-P-009 |
+| FR-009 (Must) | IU-102 | AC-IU-102-5 | TC-102, TC-137 |
 | FR-035 (Must) | IU-117, IU-130 | AC-IU-117-5, AC-IU-117-6, AC-IU-130-7 | TC-110, TC-128 |
-| FR-043 | IU-101 | AC-IU-101-3 | TC-P-007 |
-| FR-056 | IU-110 | AC-IU-110-2 | TC-P-004 |
+| FR-043 | IU-101 | AC-IU-101-3 | TC-135 |
+| FR-056 | IU-110 | AC-IU-110-2 | TC-132 |
 | FR-065 (Must) | IU-110, IU-130 | AC-IU-130-3 | TC-128 |
 | FR-069 | IU-130 | AC-IU-130-5 | TC-046, TC-128 |
-| FR-075 | IU-110 | AC-IU-110-2 | TC-P-004 |
-| FR-085 (Must) | IU-113, IU-116 | AC-IU-116-1, AC-IU-116-3, AC-IU-116-4 | TC-108, TC-P-010 |
+| FR-075 | IU-110 | AC-IU-110-2 | TC-132 |
+| FR-085 (Must) | IU-113, IU-116 | AC-IU-116-1, AC-IU-116-3, AC-IU-116-4 | TC-108, TC-138 |
 | FR-086 | IU-122 | AC-IU-122-1 | TC-116 |
-| FR-089 | IU-113, IU-116 | AC-IU-116-3, AC-IU-113-6 | TC-046, TC-108, TC-P-010 |
+| FR-089 | IU-113, IU-116 | AC-IU-116-3, AC-IU-113-6 | TC-046, TC-108, TC-138 |
 | FR-097 | IU-120, IU-121 | AC-IU-120-5 | TC-113 |
 | FR-099 | IU-113 | AC-IU-113-4 | TC-023, TC-115 |
 | FR-100 | IU-120 | AC-IU-120-4, AC-IU-120-5 | TC-113 |
 | FR-101 | IU-121 | AC-IU-121-1, AC-IU-121-4 | TC-114 |
 | FR-102 | IU-122 | AC-IU-122-2, AC-IU-122-4 | TC-116 |
-| FR-124 (Must) | IU-101 | AC-IU-101-1 | TC-101, TC-P-007 |
-| FR-132 (Must) | IU-102, IU-114, IU-115 | AC-IU-114-1, AC-IU-114-2, AC-IU-114-3, AC-IU-102-1, AC-IU-102-2, AC-IU-102-5, AC-IU-115-1, AC-IU-115-2, AC-IU-115-3 | TC-019, TC-102, TC-106, TC-107, TC-P-009 |
-| FR-133 (Must) | IU-105 | AC-IU-105-1, AC-IU-105-3 | TC-P-003 |
+| FR-124 (Must) | IU-101 | AC-IU-101-1 | TC-101, TC-135 |
+| FR-132 (Must) | IU-102, IU-114, IU-115 | AC-IU-114-1, AC-IU-114-2, AC-IU-114-3, AC-IU-102-1, AC-IU-102-2, AC-IU-102-5, AC-IU-115-1, AC-IU-115-2, AC-IU-115-3 | TC-019, TC-102, TC-106, TC-107, TC-137 |
+| FR-133 (Must) | IU-105 | AC-IU-105-1, AC-IU-105-3 | TC-131 |
 | FR-141 | IU-106 | AC-IU-106-2 | TC-104 |
 | FR-142 | IU-106 | AC-IU-106-2 | TC-104 |
 | FR-146 | IU-117 | AC-IU-117-1, AC-IU-117-2 | TC-109 |
@@ -919,13 +919,13 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wa
 | FR-152 | IU-127 | AC-IU-127-3 | TC-125 |
 | FR-153 (Must) | IU-130 | AC-IU-130-1, AC-IU-130-2, AC-IU-130-6 | TC-128 |
 | NFR-A11Y-002 | IU-126, IU-132 | AC-IU-126-1, AC-IU-126-2, AC-IU-126-3, AC-IU-132-2 | TC-105, TC-117 |
-| NFR-AVAIL-002 | IU-119, IU-132 | AC-IU-119-4, AC-IU-132-2 | TC-105, TC-117, TC-P-011 |
+| NFR-AVAIL-002 | IU-119, IU-132 | AC-IU-119-4, AC-IU-132-2 | TC-105, TC-117, TC-139 |
 | NFR-AVAIL-003 | IU-119 | AC-IU-119-1, AC-IU-119-2, AC-IU-119-3 | TC-117 |
-| NFR-COMP-001 | IU-106 | AC-IU-106-3 | TC-104, TC-P-013 |
-| NFR-MAINT-005 | IU-104 | AC-IU-104-2 | TC-P-002 |
-| NFR-MAINT-006 | IU-108 | AC-IU-108-1, AC-IU-108-2 | TC-P-005 |
-| NFR-MAINT-007 | IU-124, IU-132 | AC-IU-124-1, AC-IU-132-4 | TC-122, TC-P-015 |
-| NFR-MAINT-008 | IU-125, IU-130 | AC-IU-130-4, AC-IU-125-6 | TC-011, TC-123, TC-P-012 |
+| NFR-COMP-001 | IU-106 | AC-IU-106-3 | TC-104, TC-141 |
+| NFR-MAINT-005 | IU-104 | AC-IU-104-2 | TC-130 |
+| NFR-MAINT-006 | IU-108 | AC-IU-108-1, AC-IU-108-2 | TC-133 |
+| NFR-MAINT-007 | IU-124, IU-132 | AC-IU-124-1, AC-IU-132-4 | TC-122, TC-143 |
+| NFR-MAINT-008 | IU-125, IU-130 | AC-IU-130-4, AC-IU-125-6 | TC-011, TC-123, TC-140 |
 | NFR-MAINT-009 | IU-109 | AC-IU-109-1, AC-IU-109-2, AC-IU-109-3 | TC-120 |
 | NFR-OPS-001 | IU-107, IU-123 | AC-IU-107-4, AC-IU-123-4, AC-IU-123-5 | TC-118, TC-119 |
 | NFR-OPS-002 | IU-107, IU-123 | AC-IU-107-1, AC-IU-107-2, AC-IU-107-3, AC-IU-107-4, AC-IU-123-1, AC-IU-123-2, AC-IU-123-3 | TC-118, TC-119 |
@@ -935,7 +935,7 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wa
 | NFR-PERF-010 | IU-128 | AC-IU-128-2 | TC-126 |
 | NFR-PRIV-002 | IU-118 | AC-IU-118-2 | TC-111 |
 | NFR-REL-002 | IU-101 | AC-IU-101-6 | TC-018 |
-| NFR-SEC-001 | IU-101, IU-105, IU-110 | AC-IU-101-5, AC-IU-110-1, AC-IU-105-2 | TC-P-003, TC-P-004, TC-P-007 |
+| NFR-SEC-001 | IU-101, IU-105, IU-110 | AC-IU-101-5, AC-IU-110-1, AC-IU-105-2 | TC-131, TC-132, TC-135 |
 | NFR-SEC-006 | IU-103 | AC-IU-103-1, AC-IU-103-2, AC-IU-103-3 | TC-103 |
 
 ### 6.2 Spec test cases → packages
@@ -980,46 +980,46 @@ Status: Ready · Spec v1.20 · Plan v1.0 · Release R1 · EP-REL · Size M · Wa
 | TC-126 | IU-128, IU-132 |
 | TC-127 | IU-129, IU-132 |
 | TC-128 | IU-130 |
-| TC-P-001 | IU-131 |
-| TC-P-002 | IU-104 |
-| TC-P-003 | IU-105 |
-| TC-P-004 | IU-110 |
-| TC-P-005 | IU-108 |
-| TC-P-006 | IU-112 |
-| TC-P-007 | IU-101 |
-| TC-P-008 | IU-114 |
-| TC-P-009 | IU-102 |
-| TC-P-010 | IU-116 |
-| TC-P-011 | IU-119 |
-| TC-P-012 | IU-130 |
-| TC-P-013 | IU-106 |
-| TC-P-014 | IU-113 |
-| TC-P-015 | IU-132 |
+| TC-129 | IU-131 |
+| TC-130 | IU-104 |
+| TC-131 | IU-105 |
+| TC-132 | IU-110 |
+| TC-133 | IU-108 |
+| TC-134 | IU-112 |
+| TC-135 | IU-101 |
+| TC-136 | IU-114 |
+| TC-137 | IU-102 |
+| TC-138 | IU-116 |
+| TC-139 | IU-119 |
+| TC-140 | IU-130 |
+| TC-141 | IU-106 |
+| TC-142 | IU-113 |
+| TC-143 | IU-132 |
 ## 7 Proposed additions to the specification
 
-These are to be adopted into the spec (Mode D/G) by the owner; the spec has **not** been changed by this plan.
+**Status:** all items below were adopted into spec v1.21 (2026-12-15). The proposed tests TC-P-001…015 became TC-129…TC-143 (TC-P-n → TC-(128+n)); the table keeps them under their new IDs.
 
-### 7.1 Proposed test cases
+### 7.1 Test cases proposed by the plan (adopted as TC-129…TC-143)
 
 | ID | Package | Level | Purpose (derived from red reason) |
 |---|---|---|---|
-| TC-P-001 | IU-131 | unit | scripts/check-agent-context.mjs missing; CLAUDE.md missing |
-| TC-P-002 | IU-104 | integration | grep-based test finds `.role` usages on users; migration absent |
-| TC-P-003 | IU-105 | integration | purged user ID still in Group.trainerIds / TrainingSession.coachIds |
-| TC-P-004 | IU-110 | unit | nested refs not checked: foreign athleteId in attendance accepted |
-| TC-P-005 | IU-108 | unit | check-review-markers.sh against repo root reports markers |
-| TC-P-006 | IU-112 | unit | docs consistency test asserts the corrected statements; fails on current README/backend-plan |
-| TC-P-007 | IU-101 | unit | memory gateway does not re-check the row inside apply; stale event applied |
-| TC-P-008 | IU-114 | component | profile dialog has no password/code fields |
-| TC-P-009 | IU-102 | component | dialog shows no last-admin hint; operatorContactEmail missing in profile response |
-| TC-P-010 | IU-116 | component | times view shows athlete filter for athlete-scoped users; no local cleanup |
-| TC-P-011 | IU-119 | nfr | restore drill log template missing |
-| TC-P-012 | IU-130 | contract | legacy attendance record without absenceReason not covered by a test |
-| TC-P-013 | IU-106 | e2e | deliberately failing probe spec proves the CI job turns red |
-| TC-P-014 | IU-113 | component | manual PB checkbox still rendered |
-| TC-P-015 | IU-132 | nfr | release checklist incomplete |
+| TC-129 | IU-131 | unit | scripts/check-agent-context.mjs missing; CLAUDE.md missing |
+| TC-130 | IU-104 | integration | grep-based test finds `.role` usages on users; migration absent |
+| TC-131 | IU-105 | integration | purged user ID still in Group.trainerIds / TrainingSession.coachIds |
+| TC-132 | IU-110 | unit | nested refs not checked: foreign athleteId in attendance accepted |
+| TC-133 | IU-108 | unit | check-review-markers.sh against repo root reports markers |
+| TC-134 | IU-112 | unit | docs consistency test asserts the corrected statements; fails on current README/backend-plan |
+| TC-135 | IU-101 | unit | memory gateway does not re-check the row inside apply; stale event applied |
+| TC-136 | IU-114 | component | profile dialog has no password/code fields |
+| TC-137 | IU-102 | component | dialog shows no last-admin hint; operatorContactEmail missing in profile response |
+| TC-138 | IU-116 | component | times view shows athlete filter for athlete-scoped users; no local cleanup |
+| TC-139 | IU-119 | nfr | restore drill log template missing |
+| TC-140 | IU-130 | contract | legacy attendance record without absenceReason not covered by a test |
+| TC-141 | IU-106 | e2e | deliberately failing probe spec proves the CI job turns red |
+| TC-142 | IU-113 | component | manual PB checkbox still rendered |
+| TC-143 | IU-132 | nfr | release checklist incomplete |
 
-### 7.2 Inconsistencies and changes found while planning
+### 7.2 Inconsistencies and changes found while planning (all adopted in spec v1.21)
 
 | # | Spec location | Finding | Proposal |
 |---|---|---|---|
@@ -1048,11 +1048,11 @@ These are to be adopted into the spec (Mode D/G) by the owner; the spec has **no
 ## 9 Plan review report
 
 ```
-PLAN REVIEW — plan v1.0 / spec v1.20
+PLAN REVIEW — plan v1.1 / spec v1.21
 Critical: 0
 Major: 1 — release depends on external inputs (AS-011 legal review, OPS-1/OPS-2 operator inputs); not blocking implementation but blocking the tag
 Minor: 3 — four L-sized packages may need splitting (PL-2); spec path drift F-1; accessibility gate needs a baseline (F-7)
-Improvement: 2 — adopt TC-P-001…015 and F-1…F-8 into the spec; generate agent prompts per package on demand
+Improvement: 1 — generate agent prompts per package on demand (TC-P/F items adopted in spec v1.21)
 Verdict: Ready with conditions (start Wave 0 now; obtain AS-011 and OPS inputs in parallel)
 ```
 
@@ -1063,6 +1063,7 @@ Checklist: coverage ✔ (Must-FR 9/9) · TDD ✔ (every package has tests with r
 | Plan version | Date | Change | Affected | Reason |
 |---|---|---|---|---|
 | 1.0 | 2026-12-14 | Initial plan from spec v1.20 | IU-101…IU-132 (IU-111 deferred) | Owner request |
+| 1.1 | 2026-12-15 | Spec v1.21 adopted §7: TC-P-001…015 renamed TC-129…TC-143; references updated; no change to packages, waves or dependencies | all packages using TC-P IDs | Spec update |
 
 ## Appendix A — Agent prompt pattern
 
@@ -1070,7 +1071,7 @@ Use the prompt pattern of spec Ch. 15.5 with these additions:
 
 ```markdown
 # Task IU-xxx — <title>
-Authoritative sources: docs/specification (v1.20) and docs/implementation-plan/README.md (plan v1.0), package IU-xxx. If they conflict, the spec wins; report the conflict.
+Authoritative sources: docs/specification (v1.21) and docs/implementation-plan/README.md (plan v1.1), package IU-xxx. If they conflict, the spec wins; report the conflict.
 Read first: CLAUDE.md; plan §3 (DoD-default, rules R-1…R-6); package IU-xxx; the spec IDs in its Traceability row; spec Ch. 15.4 IU-xxx.
 Working method: write the tests of the test-first sequence; run them and record each red failure line; implement until green; refactor inside the write set; run `npm run gate`.
 Scope: write set plus R-1 append-only files only. Never modify 'Must not change' items. Do not skip, delete or weaken tests.
