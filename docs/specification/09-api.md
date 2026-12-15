@@ -33,7 +33,7 @@ Auth column: P = public, A = authenticated. Roles: any of the listed roles.
 | API-007 | `POST /auth/reset-password` | P (+reset token) | `{token, newPassword, code?, recoveryCode?}` → 200 | 410 `invalid_reset_token`, 400 `mfa_code_required`/`invalid_mfa_code`/policy | FR-006 |
 | API-008 | `POST /auth/mfa-setup` | P (+setupToken) | `{setupToken}` → 200 `{secret, otpauthUri, qrSvg}` | 401 `invalid_mfa_setup_token` | FR-013 |
 | API-009 | `POST /auth/mfa-setup/confirm` | P (+setupToken) | `{setupToken, code}` → 200 `{recoveryCodes, …tokens}` | 400 `invalid_mfa_code` | FR-013 |
-| API-010 | `GET /api/me` | A | → 200 `User`; decided (IU-102): plus `operatorContactEmail: string \| null` | 404 | FR-009 |
+| API-010 | `GET /api/me` | A | → 200 `User`; decided (IU-102): plus `operatorContactEmail: string \| null`; implemented v1.25 (also in the 409 `last_admin` body of API-015) | 404 | FR-009 |
 | API-011 | `PATCH /api/me` | A | `UpdateMeRequest {name?, locale?}` → 200 `User` | 400 | FR-009 |
 | API-012 | `POST /api/me/password` | A | `{currentPassword, newPassword}` → 200 new token pair + user (all other sessions revoked) | 401 `invalid_current_password`, 400 policy | FR-007 |
 | API-013 | `POST /api/me/email` | A | `{currentPassword, newEmail}` → 200 new token pair + user (all other sessions revoked) | 401, 409 `email_taken` | FR-008 |

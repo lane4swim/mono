@@ -362,9 +362,44 @@ function renderView(container, athletes, results, entries, actionItems, sessions
 // rückgängig gemacht werden kann), dazu das aktuelle Passwort und — bei
 // aktiver Zwei-Faktor-Anmeldung — einen Code aus der Authenticator-App oder
 // einen Wiederherstellungscode. Fehler der Prüfung erscheinen im Dialog.
+// Kontolöschung. Für Admins prüft der Dialog vorab die Mitgliederliste:
+// bleibt keine weitere aktive Admin-Person, erscheint statt des
+// Passwortschritts ein Hinweis (Admin-Rolle zuerst weitergeben oder den
+// Plattformbetrieb kontaktieren). Lädt die Liste nicht, folgt der
+// Passwortschritt; der Server weist die Löschung dann mit 409 last_admin
+// ab, und der Dialog zeigt denselben Hinweis.
 export function openDeleteAccountModal() {
-  const mfaEnabled = Boolean(getCurrentUser()?.mfaEnabled);
+  const user = getCurrentUser();
   const body = el('div');
+  const { close } = openModal({ title: t('profileData.deleteButton'), bodyNode: body, wide: true });
+  const isClubAdmin = Boolean(user?.clubId) && (user?.roles || []).includes('admin');
+  if (!isClubAdmin) {
+    renderDeleteForm(body, close);
+    return;
+  }
+  body.appendChild(el('p', { class: 'hint' }, t('common.loading')));
+  Promise.resolve()
+    .then(() => api.listClubMembers())
+    .then(({ users }) => {
+      const otherAdmins = (users || []).filter((u) => u.id !== user.id && (u.roles || []).includes('admin'));
+      if (otherAdmins.length === 0) renderLastAdminHint(body, close, user.operatorContactEmail ?? null);
+      else { clear(body); renderDeleteForm(body, close); }
+    })
+    .catch(() => { clear(body); renderDeleteForm(body, close); });
+}
+
+function renderLastAdminHint(body, close, operatorContactEmail) {
+  clear(body);
+  body.appendChild(el('p', { 'data-role': 'last-admin-hint' }, operatorContactEmail
+    ? t('profileData.deleteLastAdminHint', { email: operatorContactEmail })
+    : t('profileData.deleteLastAdminHintGeneric')));
+  body.appendChild(el('div', { class: 'form-actions' }, [
+    el('button', { class: 'btn btn-primary', onclick: () => close() }, t('common.close')),
+  ]));
+}
+
+function renderDeleteForm(body, close) {
+  const mfaEnabled = Boolean(getCurrentUser()?.mfaEnabled);
   body.appendChild(el('p', {}, t('profileData.deleteIntro')));
   body.appendChild(el('p', { class: 'text-sm' }, t('profileData.deleteConfirmPrompt')));
   const confirmInput = textInput('', { placeholder: t('profileData.deleteConfirmWord'), 'data-role': 'delete-confirm-word' });
@@ -408,6 +443,10 @@ export function openDeleteAccountModal() {
       await logout();
       setTimeout(() => location.reload(), 600);
     } catch (err) {
+      if (err instanceof api.ApiError && err.status === 409 && err.body?.error === 'last_admin') {
+        renderLastAdminHint(body, close, err.body.operatorContactEmail ?? getCurrentUser()?.operatorContactEmail ?? null);
+        return;
+      }
       errorBox.textContent = describeMfaError(err);
       errorBox.style.display = 'block';
       confirmDeleteBtn.disabled = false;
@@ -417,5 +456,4 @@ export function openDeleteAccountModal() {
     el('button', { class: 'btn btn-ghost', onclick: () => close() }, t('common.cancel')),
     confirmDeleteBtn,
   ]));
-  const { close } = openModal({ title: t('profileData.deleteButton'), bodyNode: body, wide: true });
 }

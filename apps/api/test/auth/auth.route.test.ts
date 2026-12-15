@@ -32,7 +32,7 @@ const INVITER_ID = '99999999-9999-9999-9999-999999999999';
 // (auth + invitations + sync) — buildApp() bräuchte ohne diese Overrides
 // einen generierten Prisma Client (siehe app.ts: getPrisma() wird nur
 // aufgerufen, wenn kein Override übergeben wird).
-async function buildTestApp() {
+async function buildTestApp(authExtras: { operatorContactEmail?: string | null } = {}) {
   const keyPair = generateFreshKeyPair();
   const users = new InMemoryUserRepository();
   const refreshTokens = new InMemoryRefreshTokenRepository();
@@ -72,6 +72,7 @@ async function buildTestApp() {
     passwordResetTokens: new InMemoryPasswordResetTokenRepository(), mailer: passwordResetMailer,
     frontendBaseUrl: 'https://app.example.org', passwordResetTtlMinutes: 60,
     keyPair, accessTtlSeconds: 900, refreshTtlDays: 30,
+    ...authExtras,
     auditLog,
   });
   const syncService = createSyncService({ gateway: new InMemorySyncGateway() });
@@ -871,6 +872,60 @@ describe('DELETE /api/me (Art. 17 DSGVO)', () => {
     const refreshResponse = await app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: rt } });
     expect(refreshResponse.statusCode).toBe(200);
     await app.close();
+  });
+});
+
+// TC-102 / TC-137 (IU-102): letzte:r Admin bei der Selbstlöschung.
+describe('DELETE /api/me — letzte:r Admin (TC-102, TC-137)', () => {
+  async function registerSoleAdmin(app: FastifyInstance, invitations: InMemoryInvitationRepository, profileDb: { users: unknown[] }) {
+    const token = await seedInvitationToken(invitations, { email: `sole-admin-${Math.random()}@example.org`, role: 'admin' });
+    const registerResponse = await app.inject({ method: 'POST', url: '/auth/register', payload: { token, name: 'X', password: 'ein-sicheres-passwort', consent: true } });
+    const { accessToken, user } = registerResponse.json();
+    const profileUser = { id: user.id, clubId: user.clubId, athleteId: null, deletedAt: null as Date | null, roles: user.roles, name: user.name, email: user.email };
+    profileDb.users.push(profileUser);
+    return { accessToken, profileUser };
+  }
+
+  it('prüft zuerst das Passwort: falsches Passwort des letzten Admins → 401, nichts gelöscht', async () => {
+    const { app, invitations, profileDb } = await buildTestApp();
+    const { accessToken, profileUser } = await registerSoleAdmin(app, invitations, profileDb);
+    const response = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'falsches-passwort-1234' } });
+    expect(response.statusCode).toBe(401);
+    expect(response.json().error).toBe('invalid_current_password');
+    expect(profileUser.deletedAt).toBeNull();
+    await app.close();
+  });
+
+  it('nennt im 409 last_admin die Kontaktadresse des Betreibers', async () => {
+    const { app, invitations, profileDb } = await buildTestApp({ operatorContactEmail: 'betrieb@example.org' });
+    const { accessToken, profileUser } = await registerSoleAdmin(app, invitations, profileDb);
+    const response = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'ein-sicheres-passwort' } });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ error: 'last_admin', operatorContactEmail: 'betrieb@example.org' });
+    expect(profileUser.deletedAt).toBeNull();
+    await app.close();
+  });
+
+  it('liefert operatorContactEmail = null im 409, wenn keine Adresse konfiguriert ist', async () => {
+    const { app, invitations, profileDb } = await buildTestApp();
+    const { accessToken } = await registerSoleAdmin(app, invitations, profileDb);
+    const response = await app.inject({ method: 'DELETE', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { currentPassword: 'ein-sicheres-passwort' } });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ error: 'last_admin', operatorContactEmail: null });
+    await app.close();
+  });
+
+  it('GET und PATCH /api/me liefern operatorContactEmail (konfiguriert bzw. null)', async () => {
+    for (const configured of ['betrieb@example.org', null]) {
+      const { app, invitations, profileDb } = await buildTestApp(configured ? { operatorContactEmail: configured } : {});
+      const { accessToken } = await registerSoleAdmin(app, invitations, profileDb);
+      const me = await app.inject({ method: 'GET', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` } });
+      expect(me.statusCode).toBe(200);
+      expect(me.json().operatorContactEmail).toBe(configured);
+      const patched = await app.inject({ method: 'PATCH', url: '/api/me', headers: { authorization: `Bearer ${accessToken}` }, payload: { name: 'Y' } });
+      expect(patched.json().operatorContactEmail).toBe(configured);
+      await app.close();
+    }
   });
 });
 

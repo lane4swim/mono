@@ -90,6 +90,9 @@ export const MeResponseSchema = PublicUserSchema.extend({
   clubName: z.string().nullable(),
   clubNationalID: z.string().nullable(),
   clubNationalIDType: z.string().nullable(),
+  // Kontaktadresse des Plattformbetriebs (OPERATOR_CONTACT_EMAIL), null wenn
+  // nicht gesetzt. Die Kontolöschung zeigt sie der letzten Admin-Person.
+  operatorContactEmail: z.string().email().nullable().optional(),
 });
 export type MeResponse = z.infer<typeof MeResponseSchema>;
 

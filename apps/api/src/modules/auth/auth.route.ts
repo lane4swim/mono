@@ -18,6 +18,7 @@ import {
   NormalizedEmailSchema,
 } from '@lane1/shared-types';
 import type { AuthService } from './auth.service.js';
+import { LastAdminError } from '../shared/errors.js';
 import { requireAnyRole } from '../../plugins/authorize.js';
 import { parseInput } from '../../plugins/parseInput.js';
 
@@ -422,10 +423,20 @@ export async function authRoutes(app: FastifyInstance, opts: { authService: Auth
     async (request, reply) => {
       const body = parseInput(DeleteAccountRequestSchema, request.body ?? {}, reply);
       if (!body) return;
-      const { purgeAfter } = await authService.requestAccountDeletion(request.user!.sub, body.currentPassword, {
-        code: body.code,
-        recoveryCode: body.recoveryCode,
-      });
+      let purgeAfter: Date;
+      try {
+        ({ purgeAfter } = await authService.requestAccountDeletion(request.user!.sub, body.currentPassword, {
+          code: body.code,
+          recoveryCode: body.recoveryCode,
+        }));
+      } catch (err) {
+        // Die letzte Admin-Person erfährt zusätzlich, wen sie kontaktieren
+        // kann, wenn niemand die Admin-Rolle übernehmen kann.
+        if (err instanceof LastAdminError) {
+          return reply.code(409).send({ error: 'last_admin', message: err.message, operatorContactEmail: authService.operatorContactEmail() });
+        }
+        throw err;
+      }
       return reply.code(200).send({
         message: 'Ihr Konto wurde zur Löschung vorgemerkt und ist ab sofort deaktiviert.',
         purgeAfter: purgeAfter.toISOString(),

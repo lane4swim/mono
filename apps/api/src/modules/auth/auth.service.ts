@@ -164,6 +164,9 @@ export interface AuthServiceDeps {
   profileGateway: ProfileDataGateway;
   clubs: ClubModulesLookup;
   dataErasureRetentionDays: number;
+  // OPERATOR_CONTACT_EMAIL; fehlt sie, liefern GET/PATCH /api/me und die
+  // 409-Antwort last_admin null.
+  operatorContactEmail?: string | null;
   keyPair: KeyPair;
   accessTtlSeconds: number;
   refreshTtlDays: number;
@@ -914,7 +917,12 @@ export function createAuthService(deps: AuthServiceDeps) {
       const user = await deps.users.findById(userId);
       if (!user) throw new UserNotFoundError();
       const clubContext = await resolveClubContext(deps.clubs, user.clubId);
-      return { ...toPublicUser(user), ...clubContext };
+      return { ...toPublicUser(user), ...clubContext, operatorContactEmail: deps.operatorContactEmail ?? null };
+    },
+
+    // Für die 409-Antwort last_admin von DELETE /api/me (auth.route.ts).
+    operatorContactEmail(): string | null {
+      return deps.operatorContactEmail ?? null;
     },
 
     // `email` ist bewusst KEIN Feld dieses Patches — siehe changeEmail()
@@ -929,7 +937,7 @@ export function createAuthService(deps: AuthServiceDeps) {
       // updateProfile()) — ohne dieses Feld ginge die zuvor bei
       // Login/Refresh geladene Modul-Information dabei verloren.
       const clubContext = await resolveClubContext(deps.clubs, updated.clubId);
-      return { ...toPublicUser(updated), ...clubContext };
+      return { ...toPublicUser(updated), ...clubContext, operatorContactEmail: deps.operatorContactEmail ?? null };
     },
 
     // Art. 15 DSGVO (Recht auf Auskunft): bündelt den eigenen Nutzer-

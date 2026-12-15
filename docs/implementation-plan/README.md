@@ -442,7 +442,7 @@ Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · S
 
 #### IU-102 Keep at least one admin on self-deletion
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-103, IU-117, IU-118
+Status: Done (spec v1.25) · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-103, IU-117, IU-118
 
 | Field | Content |
 |---|---|

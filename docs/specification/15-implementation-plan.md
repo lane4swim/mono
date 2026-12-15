@@ -69,7 +69,7 @@ scope and references.
 | IU | Title | Prio | Status | Blocking OQ | Refs |
 |---|---|---|---|---|---|
 | IU-101 | Prevent lost updates in concurrent sync writes | Must | Done (v1.22) | — | NFR-REL-002, RISK-001, TC-101 |
-| IU-102 | Keep ≥1 admin on account self-deletion | Must | Ready | — | BR-013, FR-132 AC5/AC6, Q-M04, OQ-006, TC-102 |
+| IU-102 | Keep ≥1 admin on account self-deletion | Must | Done (v1.25) | — | BR-013, FR-132 AC5/AC6, Q-M04, OQ-006, TC-102 |
 | IU-103 | Initial pull not throttled for shared IPs / large clubs | Should | Ready | — | NFR-SEC-006, Ch. 9.4, RISK-002, OQ-004, TC-103 |
 | IU-104 | Remove legacy `User.role` column | Should | Ready | — | Ch. 7.11 |
 | IU-105 | Clean user references in groups/sessions on purge | Should | Done (v1.22) | — | Ch. 8.6 |

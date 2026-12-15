@@ -526,7 +526,7 @@
     {
       "id": "IU-102",
       "title": "Keep at least one admin on self-deletion",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-14",
       "size": "M",

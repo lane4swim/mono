@@ -513,6 +513,12 @@ Raspberry Pi, macOS oder GitHub Codespaces: siehe
   Dialog das aktuelle Passwort; bei aktiver Zwei-Faktor-Anmeldung zusätzlich
   einen Code aus der Authenticator-App oder einen Wiederherstellungscode
   (dieser ist danach verbraucht).
+- **Letzte Admin-Person:** Ist man die einzige Admin-Person des Vereins,
+  lässt sich das Konto nicht löschen. Der Dialog zeigt stattdessen einen
+  Hinweis: zuerst die Admin-Rolle in der Nutzerverwaltung an ein anderes
+  Mitglied weitergeben; kann sie niemand übernehmen, den Plattformbetrieb
+  kontaktieren (die Adresse wird angezeigt, wenn der Betrieb sie hinterlegt
+  hat). Offene Admin-Einladungen zählen nicht.
 - **Rechtliche Angaben je Verein:** siehe [12.4](#124-rechtliche-angaben).
 - **Datensparsame Exporte:** Plan- und Katalog-Exporte enthalten keine
   personenbezogenen Daten.

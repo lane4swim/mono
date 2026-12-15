@@ -791,6 +791,8 @@ export default {
     deleteReauthIntro: 'Bitte zur Bestätigung dein aktuelles Passwort eingeben.',
     deleteReauthIntroMfa: 'Bitte zur Bestätigung dein aktuelles Passwort und einen Code aus deiner Authenticator-App (oder einen Wiederherstellungscode) eingeben.',
     deleteReauthPasswordMissing: 'Bitte dein aktuelles Passwort eingeben.',
+    deleteLastAdminHint: 'Du bist die einzige Admin-Person deines Vereins. Gib die Admin-Rolle zuerst in der Nutzerverwaltung an ein anderes Mitglied weiter. Kann sie niemand übernehmen, wende dich an den Plattformbetrieb: {email}.',
+    deleteLastAdminHintGeneric: 'Du bist die einzige Admin-Person deines Vereins. Gib die Admin-Rolle zuerst in der Nutzerverwaltung an ein anderes Mitglied weiter. Kann sie niemand übernehmen, wende dich an den Betreiber der Plattform.',
   },
   syncqueue: {
     title: 'Sync-Warteschlange',

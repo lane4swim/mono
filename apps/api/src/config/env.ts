@@ -125,6 +125,10 @@ const EnvSchema = z.object({
   // Prüftakt in Sekunden: so oft schaut der Scheduler, ob ein Job fällig
   // ist (die Jobs selbst laufen täglich bzw. alle 6 Stunden).
   JOB_SCHEDULER_TICK_SECONDS: z.coerce.number().int().min(10).default(300),
+  // Kontaktadresse des Plattformbetriebs. Erscheint für die letzte
+  // Admin-Person eines Vereins, die ihr Konto löschen möchte (GET /api/me,
+  // 409 last_admin). Optional; leer oder nicht gesetzt = allgemeiner Text.
+  OPERATOR_CONTACT_EMAIL: z.union([z.literal('').transform(() => undefined), z.string().email()]).optional(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

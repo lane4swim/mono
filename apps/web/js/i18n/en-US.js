@@ -767,6 +767,8 @@ export default {
     deleteReauthIntro: 'To confirm, please enter your current password.',
     deleteReauthIntroMfa: 'To confirm, please enter your current password and a code from your authenticator app (or a recovery code).',
     deleteReauthPasswordMissing: 'Please enter your current password.',
+    deleteLastAdminHint: 'You are the only admin of your club. First hand the admin role to another member in user management. If nobody can take it over, contact the platform operator: {email}.',
+    deleteLastAdminHintGeneric: 'You are the only admin of your club. First hand the admin role to another member in user management. If nobody can take it over, contact the platform operator.',
   },
   syncqueue: {
     title: 'Sync Queue',

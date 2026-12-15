@@ -207,6 +207,13 @@ describe('AuthTokensResponseSchema (enabledModules)', () => {
   it('MeResponseSchema akzeptiert den Nutzer flach erweitert um enabledModules', () => {
     expect(MeResponseSchema.safeParse({ ...baseUser, enabledModules: ['times'], clubName: 'SG Musterstadt', clubNationalID: null, clubNationalIDType: null }).success).toBe(true);
   });
+
+  it('MeResponseSchema akzeptiert die Betreiber-Kontaktadresse oder null und lehnt ungültige Adressen ab', () => {
+    const me = { ...baseUser, enabledModules: ['times'], clubName: 'SG Musterstadt', clubNationalID: null, clubNationalIDType: null };
+    expect(MeResponseSchema.safeParse({ ...me, operatorContactEmail: 'betrieb@example.org' }).success).toBe(true);
+    expect(MeResponseSchema.safeParse({ ...me, operatorContactEmail: null }).success).toBe(true);
+    expect(MeResponseSchema.safeParse({ ...me, operatorContactEmail: 'keine-email' }).success).toBe(false);
+  });
 });
 
 // Sicherheitsreview 2026-08, Befund M5 ("Passwort vergessen" +

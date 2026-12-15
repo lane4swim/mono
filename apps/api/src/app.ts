@@ -247,6 +247,7 @@ export async function buildApp(env: Env, overrides: BuildAppOverrides = {}): Pro
       profileGateway: new PrismaProfileDataGateway(getPrisma()),
       clubs: new PrismaClubRepository(getPrisma()),
       dataErasureRetentionDays: env.DATA_ERASURE_RETENTION_DAYS,
+      operatorContactEmail: env.OPERATOR_CONTACT_EMAIL ?? null,
       auditLog: auditLogService,
       keyPair,
       // "Passwort vergessen" (Sicherheitsreview 2026-08, Befund M5) —

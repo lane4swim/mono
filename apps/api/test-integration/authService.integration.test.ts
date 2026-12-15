@@ -233,6 +233,40 @@ describe('Kein Verein ohne Admin (Issue #132)', () => {
     }
   });
 
+  // TC-102 (IU-102): eine offene Admin-Einladung zählt nicht als Admin.
+  it('lehnt die Selbstlöschung des einzigen Admins auch bei offener Admin-Einladung ab', async () => {
+    const { authService, invitationsService } = makeServices();
+    const club = await createTestClub();
+    const a = await mkAdmin(club.id, 'a');
+    const requester = await createTestSuperadmin();
+    await invitationsService.createInvitation({ email: `nachfolge-${randomUUID()}@example.org`, role: 'admin', clubId: club.id }, requester);
+
+    await expect(authService.requestAccountDeletion(a.id, ADMIN_PASSWORD)).rejects.toThrow(LastAdminError);
+    expect(await activeAdmins(club.id)).toBe(1);
+  });
+
+  // TC-102 (IU-102): zwei Admins löschen gleichzeitig ihr Konto — genau
+  // eine Löschung gelingt.
+  it('lässt bei gleichzeitiger Selbstlöschung zweier Admins genau eine gelingen', async () => {
+    const { authService } = makeServices();
+    for (let run = 0; run < 20; run++) {
+      const club = await createTestClub();
+      const a = await mkAdmin(club.id, 'a');
+      const b = await mkAdmin(club.id, 'b');
+
+      const outcomes = await Promise.allSettled([
+        authService.requestAccountDeletion(a.id, ADMIN_PASSWORD),
+        authService.requestAccountDeletion(b.id, ADMIN_PASSWORD),
+      ]);
+
+      expect(await activeAdmins(club.id)).toBe(1);
+      expect(outcomes.filter((o) => o.status === 'fulfilled')).toHaveLength(1);
+      const rejected = outcomes.filter((o): o is PromiseRejectedResult => o.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0]!.reason).toBeInstanceOf(LastAdminError);
+    }
+  });
+
   it('lässt bei gleichzeitiger Selbstlöschung und Rollenentzug immer mindestens einen Admin übrig', async () => {
     const { authService } = makeServices();
     for (let run = 0; run < 20; run++) {
