@@ -39,6 +39,7 @@ packages/
   shared-types/    gemeinsame Zod-Schemas/DTOs (User, SyncEvent, …)
   sync-protocol/   Konfliktregeln für die künftige Sync-API
   shared-config/   gemeinsame ESLint-/Prettier-/tsconfig-Basis
+e2e/               Browser-Ende-zu-Ende-Tests (Playwright)
 docs/
   Plans/
     backend-plan.md  vollständiger Backend-Entwicklungs- und Integrationsplan
@@ -196,6 +197,26 @@ letzten Cursor fort. Messergebnisse und Funde stehen in
 `docs/Plans/backend-plan.md`, Abschnitt 12. Die Wartezeit des Pulls
 (`PULL_SETTLE_MS`, in Produktion 60 s) ist im Test auf 2–3 s verkürzt. CI
 führt das Profil `smoke` nach den Integrationstests aus.
+
+### Browser-Ende-zu-Ende-Tests (`e2e/`)
+
+Playwright prüft im echten Browser die Anmeldung, eine Bearbeitung ohne
+Netz mit anschließendem Abgleich auf einem zweiten Gerät und die
+Navigation jeder Rolle des Seeds. Der Lauf setzt eine eigene Datenbank
+zurück (ihr Name muss `e2e` enthalten), seedet sie, startet die API auf
+Port 3100 und liefert `apps/web` auf Port 5180 aus (gleicher Ursprung,
+`/api` und `/auth` werden weitergeleitet):
+
+```bash
+E2E_DATABASE_URL=postgresql://lane1_app:…@localhost:5432/lane1_e2e npm run test:e2e
+```
+
+Ohne `E2E_DATABASE_URL` wird die Datenbank `lane1_e2e` neben der in
+`DATABASE_URL` genannten benutzt. Lokal genügt `--project=chromium`
+(`npm run test:e2e -w @lane1/e2e -- --project=chromium`); CI führt
+Chromium, Firefox und WebKit als getrennte Jobs aus. Weil der Pull nur
+Änderungen liefert, die älter als 60 s sind, dauert der Offline-Test gut
+eine Minute.
 
 ## Einladungsbasierte Registrierung (Phase 1, überarbeitet)
 

@@ -36,6 +36,7 @@ this repository. It is checked by `node scripts/check-agent-context.mjs`.
 | Seed demo data (set `SEED_CONFIRM=yes-demo-data`; dev/test only) | `npm run prisma:seed -w @lane1/api` |
 | Repository script tests | `npm run test:scripts` |
 | Ops script tests (needs `age`, `rsync`) | `npm run test:ops` |
+| Browser E2E tests (PostgreSQL, Playwright browsers) | `npm run test:e2e` |
 
 A local database: `docker compose up -d postgres`, then apply the migrations.
 
