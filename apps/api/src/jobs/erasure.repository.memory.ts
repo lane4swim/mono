@@ -10,7 +10,9 @@ export interface InMemoryErasureDatabase {
   results: Array<{ id: string; athleteId: string; clubId?: string; [key: string]: unknown }>;
   entries: Array<{ id: string; athleteId: string; [key: string]: unknown }>;
   actionItems: Array<{ id: string; athleteId: string; [key: string]: unknown }>;
-  sessions: Array<{ id: string; clubId: string; attendance: Array<{ athleteId?: string; [key: string]: unknown }> }>;
+  sessions: Array<{ id: string; clubId: string; attendance: Array<{ athleteId?: string; [key: string]: unknown }>; coachIds?: string[]; updatedAt?: Date }>;
+  // Optional — nur Tests der Trainer:innen-Referenzen brauchen sie.
+  groups?: Array<{ id: string; clubId: string; trainerIds: string[]; updatedAt: Date; [key: string]: unknown }>;
   // Optional — nur Tests der Kommentar-Anonymisierung brauchen sie, siehe
   // commentAnonymization.ts.
   comments?: Array<{ id: string; clubId: string; targetStore: string; targetId: string; authorId: string | null; authorName: string; [key: string]: unknown }>;
@@ -84,6 +86,22 @@ export class InMemoryErasureJobGateway implements ErasureJobGateway {
       for (const comment of this.db.comments ?? []) {
         if (comment.clubId === user.clubId && isCommentByAuthor(comment, author)) {
           Object.assign(comment, ANONYMIZED_COMMENT_FIELDS, { updatedAt: new Date() });
+        }
+      }
+    }
+
+    // Trainer:innen-Referenzen — siehe Prisma-Pendant (erasure.repository.ts).
+    if (user.clubId) {
+      for (const group of this.db.groups ?? []) {
+        if (group.clubId === user.clubId && group.trainerIds.includes(userId)) {
+          group.trainerIds = group.trainerIds.filter((id) => id !== userId);
+          group.updatedAt = new Date();
+        }
+      }
+      for (const session of this.db.sessions) {
+        if (session.clubId === user.clubId && session.coachIds?.includes(userId)) {
+          session.coachIds = session.coachIds.filter((id) => id !== userId);
+          session.updatedAt = new Date();
         }
       }
     }
