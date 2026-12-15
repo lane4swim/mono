@@ -764,6 +764,9 @@ export default {
     exportOfflineFallback: 'Server unreachable — exported locally cached data instead.',
     errorNetwork: 'Server unreachable. Please check your internet connection.',
     errorUnknown: 'An unexpected error occurred.',
+    deleteReauthIntro: 'To confirm, please enter your current password.',
+    deleteReauthIntroMfa: 'To confirm, please enter your current password and a code from your authenticator app (or a recovery code).',
+    deleteReauthPasswordMissing: 'Please enter your current password.',
   },
   syncqueue: {
     title: 'Sync Queue',

@@ -366,7 +366,7 @@ Vervollständigt die bereits in Phase 1 vorbereitete Consent-Infrastruktur
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/me/export` | Recht auf Auskunft (Art. 15) — bündelt eigenes Profil + (falls verknüpft) Athletenprofil, Ergebnisse, Startlisteneinträge, Handlungsfelder, Anwesenheitseinträge als JSON |
-| `DELETE /api/me` | Recht auf Löschung (Art. 17) — sofortiger Soft-Delete + Widerruf aller Sitzungen, liefert das Datum der endgültigen Löschung (`purgeAfter`) |
+| `DELETE /api/me` | Recht auf Löschung (Art. 17) — Body `{ currentPassword, code? \| recoveryCode? }` (Code nur bei aktiver Zwei-Faktor-Anmeldung, 5/Min je Token); sofortiger Soft-Delete + Widerruf aller Sitzungen, liefert das Datum der endgültigen Löschung (`purgeAfter`) |
 
 **Zweistufiger Löschprozess:**
 1. `DELETE /api/me` löst sofort einen Soft-Delete aus (Konto + verknüpfte

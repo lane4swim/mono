@@ -255,6 +255,15 @@ export const MfaDisableRequestSchema = z
   .object({ currentPassword: currentPasswordField, code: totpCodeField.optional(), recoveryCode: recoveryCodeField.optional() })
   .refine(exactlyOneSecondFactor, SECOND_FACTOR_MESSAGE);
 
+// DELETE /api/me — Kontolöschung (Art. 17 DSGVO): aktuelles Passwort und,
+// falls die Person TOTP nutzt, ein zweiter Faktor (wie beim Abschalten der
+// Zwei-Faktor-Anmeldung). Ein entwendetes Access Token allein genügt so
+// nicht, um ein Konto unwiderruflich löschen zu lassen.
+export const DeleteAccountRequestSchema = z
+  .object({ currentPassword: currentPasswordField, code: totpCodeField.optional(), recoveryCode: recoveryCodeField.optional() })
+  .refine(atMostOneSecondFactor, SECOND_FACTOR_MESSAGE);
+export type DeleteAccountRequest = z.infer<typeof DeleteAccountRequestSchema>;
+
 // POST /api/me/mfa/recovery-codes
 export const MfaRecoveryCodesRequestSchema = z
   .object({ code: totpCodeField.optional(), recoveryCode: recoveryCodeField.optional() })
