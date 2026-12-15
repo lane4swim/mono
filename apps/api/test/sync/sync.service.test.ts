@@ -2250,7 +2250,9 @@ describe('syncService.push — TrainingSession.coachIds nur aus dem eigenen Vere
   it('akzeptiert coachIds des eigenen Vereins und speichert sie', async () => {
     const { service, gateway } = makeService();
     gateway.seedUser(OWN_TRAINER, CLUB_A);
-    const payload = makeSessionPayload({ coachIds: [OWN_TRAINER] });
+    // Ohne Anwesenheit: deren athleteIds müssten sonst ebenfalls als aktive
+    // Athlet:innen des Vereins existieren (sync.foreignKeys.ts).
+    const payload = makeSessionPayload({ coachIds: [OWN_TRAINER], attendance: [] });
 
     const results = await service.push(
       [{ id: 'evt-coaches-own', store: 'sessions', entityId: payload.id, action: 'create', payload, clientUpdatedAt: payload.updatedAt }],

@@ -484,6 +484,13 @@ Superadmins in `/admin` und in der Nutzerverwaltung; `GET /health` meldet nur
 - Die App synchronisiert zusätzlich automatisch im Hintergrund.
 - Konflikte werden je Datenart nach festen Regeln aufgelöst; Löschungen
   erreichen auch Geräte, die lange offline waren.
+- Verweise müssen auf vorhandene, nicht gelöschte Daten des eigenen Vereins
+  zeigen. Eine Einheit, deren Anwesenheit eine inzwischen gelöschte
+  Athletin oder einen gelöschten Athleten enthält, ein Planzyklus mit einer
+  gelöschten Vorlage oder ein Wettkampf mit einer gelöschten Normtabelle als
+  Quelle wird nicht übernommen; die Sync-Warteschlange zeigt dann
+  „Die referenzierte Person oder der referenzierte Datensatz existiert
+  nicht mehr“.
 
 ### 13.4 Installation und Updates
 Installation als App über den Browser; neue Versionen werden im Hintergrund

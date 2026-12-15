@@ -326,14 +326,14 @@ Status: In progress (CI proof pending) · Spec v1.21 · Plan v1.1 · Release R1 
 
 #### IU-110 Validate remaining soft references on push
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Done (spec v1.23) · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
 | Objective | Sync events referencing athletes, templates or required-time sets outside the requester's club are rejected. |
 | Traceability | FR-065, NFR-SEC-001, FR-056, FR-075, Q-m07 |
 | Test-first sequence | 1. TC-132 (unit) — red: nested refs not checked: foreign athleteId in attendance accepted |
-| Acceptance criteria | **AC-IU-110-1** (NFR-SEC-001) → TC-132: Given a session whose attendance references an athlete of another club, when pushed, then the event returns `foreign_entity`.<br>**AC-IU-110-2** (FR-056, FR-075) → TC-132: Given a plan cycle referencing a foreign template, or a competition with a foreign manualRequirements.sourceSetId, when pushed, then `foreign_entity`; null sourceSetId is accepted.<br>**AC-IU-110-3** (Ch. 15.4 IU-110) → TC-132: Given a historic session whose attendance contains a since-deleted athlete of the own club, when re-pushed, then it is rejected exactly like existing refs (only active rows count) and this is asserted by a test. |
+| Acceptance criteria | **AC-IU-110-1** (NFR-SEC-001) → TC-132: Given a session whose attendance references an athlete of another club, when pushed, then the event returns `foreign_entity`.<br>**AC-IU-110-2** (FR-056, FR-075) → TC-132: Given a plan cycle referencing a foreign template, or a competition with a foreign manualRequirements.sourceSetId, when pushed, then `foreign_entity`; null sourceSetId is accepted.<br>**AC-IU-110-3** (Ch. 15.4 IU-110) → TC-132: Given a historic session whose attendance contains a since-deleted athlete of the own club, when re-pushed, then it is rejected with `foreign_entity_missing` (owner decision 2026-12-15: references to soft-deleted rows are rejected; only active rows count) and this is asserted by a test. |
 | Implementation steps | See spec Ch. 15.4 IU-110; implement in the order of the test-first sequence |
 | Write set | `apps/api/src/modules/sync/sync.foreignKeys.ts`, `apps/api/test/sync/sync.foreignKeys.nested.test.ts` (plus R-1 append-only files) |
 | Must not change | existing FOREIGN_KEY_REFS entries |

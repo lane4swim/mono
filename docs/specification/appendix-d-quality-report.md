@@ -51,7 +51,7 @@ FR and entities; every role-specific operation has an authorization rule
 | Q-m04 | LWW sensitive to client clock skew where client timestamps influence ordering. | ADR-007; RISK-005 | Monitor; server timestamps preferred |
 | Q-m05 | No OpenAPI / machine-readable API contract; Zod schemas are the only contract. | Ch. 9.6 | Decided (OQ-007): internal OpenAPI with CI drift check → IU-109 (Ready) |
 | Q-m06 | Remaining review markers in code comments. | NFR-MAINT-006 | IU-108 |
-| Q-m07 | Some soft references are not validated on push (e.g. plan cycle, session/plan, required time set references). | Ch. 8.3 | IU-110 |
+| Q-m07 | Some soft references are not validated on push (e.g. plan cycle, session/plan, required time set references). | Ch. 8.3 | IU-110 (closed v1.23: attendance, plan-cycle templates and source sets validated; existing refs still accept soft-deleted targets) |
 | Q-m08 | Legacy `User.role` column still present beside role set. | Ch. 7.11 | IU-104 |
 | Q-m09 | `Group.trainerIds` / `TrainingSession.coachIds` not cleaned when an account is purged. | Ch. 8.6 | IU-105 |
 | Q-m10 | Athletes see all club results in the times list (help text and handbook say "own times"), and since v1.1 can download them with names as CSV. The `results` store is not row-scoped on pull, so this is a data-minimisation question, not a UI bug only. | `times.js`; `sync.athleteScope.ts` (no `results` case); FR-085 | Decided: own results only (OQ-015) → IU-116, TC-108 |

@@ -35,7 +35,7 @@ export type ForeignKeyRef =
   | { kind: 'entity'; field: string; store: EntityStoreName } // referenziert einen der zehn fachlichen Sync-Stores
   | { kind: 'user'; field: string } // referenziert users.id (kein Sync-Store, siehe findClubIdForUser())
   | { kind: 'userList'; field: string } // wie 'user', aber ein Array von users.id (z. B. Group.trainerIds)
-  | { kind: 'nested'; store: EntityStoreName; extract: (payload: Record<string, unknown>) => string[] } // mehrere Referenzen verschachtelt im Payload, siehe collectSetExerciseIds() unten
+  | { kind: 'nested'; store: EntityStoreName; extract: (payload: Record<string, unknown>) => string[]; activeOnly?: true } // mehrere Referenzen verschachtelt im Payload, siehe collectSetExerciseIds() unten; activeOnly: nur nicht gelöschte Zeilen zählen
   | { kind: 'polymorphic'; storeField: string; idField: string }; // Ziel-Store steht selbst im Payload (Comment.targetStore/targetId)
 
 // Anders als athleteId/groupId/competitionId/assignedTrainerId ist
@@ -52,6 +52,36 @@ function collectSetExerciseIds(sets: unknown): string[] {
     if (typeof set.exerciseId === 'string') ids.push(set.exerciseId);
   });
   return ids;
+}
+
+// Verschachtelte Referenzen der Einheiten, Planzyklen und Wettkämpfe. Sie
+// zählen nur aktive Zeilen: eine Referenz auf eine gelöschte Athletin,
+// Vorlage oder Normtabelle (deletedAt gesetzt) wird abgewiesen wie eine
+// fremde. Eine historische Einheit mit einer inzwischen gelöschten Athletin
+// in der Anwesenheit lässt sich deshalb nicht unverändert erneut pushen.
+function collectAttendanceAthleteIds(attendance: unknown): string[] {
+  if (!Array.isArray(attendance)) return [];
+  return attendance.flatMap((record) => {
+    const athleteId = (record as { athleteId?: unknown } | null)?.athleteId;
+    return typeof athleteId === 'string' ? [athleteId] : [];
+  });
+}
+
+function collectCycleTemplateIds(weeks: unknown): string[] {
+  if (!Array.isArray(weeks)) return [];
+  return weeks.flatMap((week) => {
+    const days = (week as { days?: unknown } | null)?.days;
+    if (!Array.isArray(days)) return [];
+    return days.flatMap((day) => {
+      const templateId = (day as { templateId?: unknown } | null)?.templateId;
+      return typeof templateId === 'string' ? [templateId] : [];
+    });
+  });
+}
+
+function collectSourceSetId(manualRequirements: unknown): string[] {
+  const sourceSetId = (manualRequirements as { sourceSetId?: unknown } | null | undefined)?.sourceSetId;
+  return typeof sourceSetId === 'string' ? [sourceSetId] : [];
 }
 
 const FOREIGN_KEY_REFS: Partial<Record<EntityStoreName, ForeignKeyRef[]>> = {
@@ -94,6 +124,13 @@ const FOREIGN_KEY_REFS: Partial<Record<EntityStoreName, ForeignKeyRef[]>> = {
     { kind: 'entity', field: 'groupId', store: 'groups' },
     { kind: 'entity', field: 'planId', store: 'plans' },
     { kind: 'userList', field: 'coachIds' },
+    { kind: 'nested', store: 'athletes', extract: (payload) => collectAttendanceAthleteIds(payload.attendance), activeOnly: true },
+  ],
+  planCycles: [
+    { kind: 'nested', store: 'templates', extract: (payload) => collectCycleTemplateIds(payload.weeks), activeOnly: true },
+  ],
+  competitions: [
+    { kind: 'nested', store: 'requiredTimeSets', extract: (payload) => collectSourceSetId(payload.manualRequirements), activeOnly: true },
   ],
   announcements: [
     { kind: 'entity', field: 'groupId', store: 'groups' },
@@ -164,19 +201,23 @@ export async function assertForeignKeysWithinClub(
   const refs = FOREIGN_KEY_REFS[store];
   if (!refs) return null;
 
-  // Zielstore -> dopplungsfreie Menge der zu prüfenden ids.
+  // Zielstore -> dopplungsfreie Menge der zu prüfenden ids; getrennt nach
+  // "existiert im Verein" und "existiert im Verein und ist nicht gelöscht".
   const entityIdsByStore = new Map<EntityStoreName, Set<string>>();
+  const activeIdsByStore = new Map<EntityStoreName, Set<string>>();
   const userIds = new Set<string>();
 
-  const addEntityId = (targetStore: EntityStoreName, id: string) => {
-    let ids = entityIdsByStore.get(targetStore);
-    if (!ids) { ids = new Set(); entityIdsByStore.set(targetStore, ids); }
+  const addTo = (byStore: Map<EntityStoreName, Set<string>>, targetStore: EntityStoreName, id: string) => {
+    let ids = byStore.get(targetStore);
+    if (!ids) { ids = new Set(); byStore.set(targetStore, ids); }
     ids.add(id);
   };
+  const addEntityId = (targetStore: EntityStoreName, id: string) => addTo(entityIdsByStore, targetStore, id);
 
   for (const ref of refs) {
     if (ref.kind === 'nested') {
-      for (const value of ref.extract(payload)) addEntityId(ref.store, value);
+      const target = ref.activeOnly ? activeIdsByStore : entityIdsByStore;
+      for (const value of ref.extract(payload)) addTo(target, ref.store, value);
       continue;
     }
     if (ref.kind === 'polymorphic') {
@@ -198,9 +239,9 @@ export async function assertForeignKeysWithinClub(
     else userIds.add(value as string);
   }
 
-  if (entityIdsByStore.size === 0 && userIds.size === 0) return null;
+  if (entityIdsByStore.size === 0 && activeIdsByStore.size === 0 && userIds.size === 0) return null;
 
-  const [storeResults, userResults] = await Promise.all([
+  const [storeResults, activeResults, userResults] = await Promise.all([
     Promise.all(
       Array.from(entityIdsByStore.entries()).map(async ([targetStore, ids]) => {
         const found = await gateway.findExistingIdsInClub(targetStore, Array.from(ids), clubId);
@@ -213,10 +254,19 @@ export async function assertForeignKeysWithinClub(
       }),
     ),
     Promise.all(
+      Array.from(activeIdsByStore.entries()).map(async ([targetStore, ids]) => {
+        const rows = await gateway.findManyByIdsInClub(targetStore, Array.from(ids), clubId);
+        return Array.from(ids).every((id) => {
+          const row = rows.get(id);
+          return row !== undefined && (row.deletedAt === null || row.deletedAt === undefined);
+        });
+      }),
+    ),
+    Promise.all(
       Array.from(userIds).map(async (userId) => (await gateway.findClubIdForUser(userId)) === clubId),
     ),
   ]);
 
-  const allOwnedByClub = storeResults.every(Boolean) && userResults.every(Boolean);
+  const allOwnedByClub = storeResults.every(Boolean) && activeResults.every(Boolean) && userResults.every(Boolean);
   return allOwnedByClub ? null : FOREIGN_ENTITY_ERROR;
 }

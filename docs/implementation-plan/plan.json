@@ -339,7 +339,7 @@
     {
       "id": "IU-110",
       "title": "Validate remaining soft references on push",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-13",
       "size": "S",
@@ -390,7 +390,7 @@
           "id": "AC-IU-110-3",
           "given": "a historic session whose attendance contains a since-deleted athlete of the own club",
           "when": "re-pushed",
-          "then": "it is rejected exactly like existing refs (only active rows count) and this is asserted by a test",
+          "then": "it is rejected with `foreign_entity_missing` (owner decision 2026-12-15: references to soft-deleted rows are rejected; only active rows count) and this is asserted by a test",
           "tests": [
             "TC-132"
           ],

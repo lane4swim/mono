@@ -85,7 +85,7 @@ scope and references.
 | IU-109 | Generate OpenAPI document from Zod schemas | Could | Ready | — | NFR-MAINT-009, Ch. 9.6, Q-m05, TC-120 |
 | IU-124 | Release versioning, CHANGELOG and "What's new" | Should | Ready | — | NFR-MAINT-007, FR-148, TC-122 |
 | IU-125 | Client version header, minimum version and payload compatibility | Must | Ready | IU-124 | FR-147, NFR-MAINT-008, BR-042, RISK-010, TC-121, TC-123 |
-| IU-110 | Validate remaining soft references on push | Should | Ready | — | Q-m07 |
+| IU-110 | Validate remaining soft references on push | Should | Done (v1.23) | — | Q-m07 |
 | IU-111 | Lenex result import parser | Won't (this release) | Deferred | — (OQ-001 decided: deferred) | FR-080, `[DEFERRED]` |
 | IU-112 | Fix documentation drift | Should | Done (v1.22) | — | Appendix D |
 | IU-113 | Calculated PB per course (competition results only) | Should | Ready | — | BR-024, FR-085, FR-089, FR-099, OQ-011, Q-m03, TC-115 |
@@ -153,7 +153,7 @@ plan (§4.3, §4.4).
 | 4 | Modules | modify `apps/api/src/modules/sync/sync.foreignKeys.ts`; tests (TC-132) in new `test/sync/sync.foreignKeys.nested.test.ts` |
 | 9 | Errors | `foreign_entity` per event |
 | 11 | Behaviour | Add `nested` refs: `sessions.attendance[].athleteId → athletes`, `planCycles.weeks[].days[].templateId → templates`, `competitions.manualRequirements.sourceSetId → requiredTimeSets` (nullable). |
-| 14 | Boundaries | Consider existing data: soft-deleted referenced rows must not make historic sessions unpushable — **decision:** only active rows count, same as existing refs; behaviour for historic attendance of deleted athletes must be tested. Must not change: existing refs. |
+| 14 | Boundaries | Consider existing data: soft-deleted referenced rows must not make historic sessions unpushable — **decision:** only active rows count, same as existing refs; behaviour for historic attendance of deleted athletes must be tested. **Owner decision 2026-12-15 (v1.23):** a reference to a soft-deleted row is rejected (`foreign_entity_missing`); this applies to the three nested references added here, so a historic session whose attendance contains a since-deleted athlete can no longer be pushed unchanged. Existing refs keep their behaviour (they still accept soft-deleted targets); aligning them is a separate change. Must not change: existing refs. |
 | | Completion criterion | New positive/negative tests pass; CI green. |
 | | Fixed decisions | Reuse `FOREIGN_KEY_REFS` mechanism. |
 | | Developer discretion | Extractor helpers. |
