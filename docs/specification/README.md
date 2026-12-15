@@ -92,7 +92,7 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.25 — 2026-12-15
+PROJECT STATUS — Lane 1 — spec v1.26 — 2026-12-15
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.

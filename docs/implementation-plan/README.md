@@ -499,7 +499,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-15 · Size M · Wav
 
 #### IU-118 Enforce 180-day retention
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-117
+Status: Done (spec v1.26) · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-117
 
 | Field | Content |
 |---|---|

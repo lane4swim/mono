@@ -41,6 +41,13 @@ describe('loadEnv', () => {
     expect(env.SYNC_TOMBSTONE_RETENTION_DAYS).toBe(180);
   });
 
+  // TC-111, AC-IU-118-4 (OQ-014): höchstens 180 Tage, kürzer konfigurierbar.
+  it('nutzt 180 Tage als Aufbewahrungsgrenze, akzeptiert kürzere Werte und lehnt längere ab', () => {
+    expect(loadEnv(validEnv).DATA_RETENTION_DAYS).toBe(180);
+    expect(loadEnv({ ...validEnv, DATA_RETENTION_DAYS: '90' }).DATA_RETENTION_DAYS).toBe(90);
+    expect(() => loadEnv({ ...validEnv, DATA_RETENTION_DAYS: '181' })).toThrow(/DATA_RETENTION_DAYS/);
+  });
+
   it('lehnt einen ungültigen NODE_ENV-Wert ab', () => {
     expect(() => loadEnv({ ...validEnv, NODE_ENV: 'sandbox' })).toThrow();
   });

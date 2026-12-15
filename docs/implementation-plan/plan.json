@@ -1351,7 +1351,7 @@
     {
       "id": "IU-118",
       "title": "Enforce 180-day retention",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-14",
       "size": "M",

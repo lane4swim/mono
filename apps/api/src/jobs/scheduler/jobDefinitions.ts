@@ -11,6 +11,8 @@ import { purgeExpiredDeletions } from '../purgeExpiredDeletions.js';
 import { PrismaSyncBookkeepingGateway } from '../syncBookkeeping.repository.js';
 import { purgeSyncBookkeeping } from '../purgeSyncBookkeeping.js';
 import { purgeAuditLog } from '../purgeAuditLog.js';
+import { PrismaRetentionGateway } from '../erasure.repository.js';
+import { purgeRetention } from '../purgeRetention.js';
 import { PrismaAuditLogRepository } from '../../modules/auditLog/auditLog.repository.js';
 import { PrismaNotifyExpiringQualificationsGateway } from '../qualificationReminder.repository.js';
 import { notifyExpiringQualifications } from '../notifyExpiringQualifications.js';
@@ -26,13 +28,17 @@ export interface JobDeps {
   env: Env;
 }
 
-// Drei voneinander unabhängige Aufräum-Läufe mit identischer täglicher
+// Vier voneinander unabhängige Aufräum-Läufe mit identischer täglicher
 // Kadenz, daher ein gemeinsamer Job (wie zuvor ein gemeinsamer Cron-Eintrag):
 //   1. Zeitversetzter Hard-Purge fälliger Löschanfragen (Art. 17 DSGVO).
-//   2. Veraltete Sync-Bookkeeping-Zeilen (SyncedEvent, SyncTombstone).
-//   3. Audit-Log-Einträge älter als AUDIT_LOG_RETENTION_DAYS.
+//   2. Aufbewahrungsgrenze (DATA_RETENTION_DAYS, höchstens 180 Tage):
+//      soft-gelöschte Sync-Zeilen, alte Einladungen und Tokens. Vor 3., damit
+//      die dabei entstehenden Löschvermerke nicht sofort mit abgeräumt werden.
+//   3. Veraltete Sync-Bookkeeping-Zeilen (SyncedEvent, SyncTombstone).
+//   4. Audit-Log-Einträge älter als AUDIT_LOG_RETENTION_DAYS.
 async function runPurgeDeletedData({ prisma, env }: JobDeps, now: Date): Promise<JobOutcome> {
   const purge = await purgeExpiredDeletions(new PrismaErasureJobGateway(prisma), now);
+  const retention = await purgeRetention(new PrismaRetentionGateway(prisma), env.DATA_RETENTION_DAYS, now);
   const bookkeeping = await purgeSyncBookkeeping(
     new PrismaSyncBookkeepingGateway(prisma),
     { syncedEvents: env.SYNC_EVENT_RETENTION_DAYS, syncTombstones: env.SYNC_TOMBSTONE_RETENTION_DAYS },
@@ -43,6 +49,10 @@ async function runPurgeDeletedData({ prisma, env }: JobDeps, now: Date): Promise
     summary: {
       purgedAccounts: purge.processed,
       failedAccounts: purge.failed.length,
+      purgedRetentionRows: retention.purgedRows,
+      deletedInvitations: retention.deletedInvitations,
+      deletedRefreshTokens: retention.deletedRefreshTokens,
+      deletedPasswordResetTokens: retention.deletedPasswordResetTokens,
       deletedSyncedEvents: bookkeeping.deletedSyncedEvents,
       deletedSyncTombstones: bookkeeping.deletedSyncTombstones,
       deletedAuditEntries,

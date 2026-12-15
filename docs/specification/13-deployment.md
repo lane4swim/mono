@@ -56,6 +56,7 @@ configuration aborts start.
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME` | port 587, insecure, noreply@lane1.example.org, "Lane 1" | empty host → console mail sender |
 | `DATA_ERASURE_RETENTION_DAYS` | 30 | |
 | `SYNC_EVENT_RETENTION_DAYS`, `SYNC_TOMBSTONE_RETENTION_DAYS`, `AUDIT_LOG_RETENTION_DAYS` | 90, 180, 365 | |
+| `DATA_RETENTION_DAYS` (IU-118) | 180 | Retention limit for soft-deleted synced rows, expired/used/revoked invitations and refresh/password-reset tokens; at most 180 (a larger value fails at start-up), lower allowed |
 | `TOTP_ENCRYPTION_KEY` | — | required when `MFA_ENFORCE=true` |
 | `MFA_ENFORCE` | true | superadmin MFA mandatory |
 | `OPERATOR_CONTACT_EMAIL` (decided, IU-102) | — (unset) | Platform operator contact shown to a last admin who wants to delete their account; optional, generic text if unset; valid e-mail address if set; implemented v1.25 (empty value = unset) |

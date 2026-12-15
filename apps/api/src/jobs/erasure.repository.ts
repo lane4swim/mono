@@ -8,6 +8,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { newAuditPseudonym, pseudonymizeAuditEntry } from './auditLogPseudonymization.js';
 import { ANONYMIZED_COMMENT_FIELDS } from './commentAnonymization.js';
+import type { EntityStoreName } from '@lane1/shared-types';
 
 // Platzhalter, auf den `Invitation.email` beim Hard-Purge gesetzt wird
 // (purgeUserAndDependents() unten); Gegenstück zu ANONYMIZED_COMMENT_AUTHOR
@@ -255,5 +256,149 @@ export class PrismaErasureJobGateway implements ErasureJobGateway {
       // DataDeletionRequest-Datensatz (onDelete: Cascade im Schema).
       await tx.user.delete({ where: { id: userId } });
     }, { timeout: 30_000, maxWait: 10_000 });
+  }
+}
+
+// ============================================================
+// Aufbewahrungsgrenze (BR-037, NFR-PRIV-002), orchestriert von
+// jobs/purgeRetention.ts. Anders als der Hard-Purge oben betrifft sie nicht
+// eine einzelne Person, sondern alles, was länger als die Frist
+// soft-gelöscht, abgelaufen, eingelöst oder widerrufen ist.
+// ============================================================
+
+export interface RetentionGateway {
+  // Reihenfolge, in der die Sync-Stores abgeräumt werden (Kinder vor Eltern).
+  purgeOrder(): readonly EntityStoreName[];
+  // Löscht Sync-Zeilen mit deletedAt vor `cutoff` endgültig und legt je Zeile
+  // einen Löschvermerk mit dem Zeitpunkt `now` an. Liefert die Zahl der
+  // gelöschten Zeilen (einschließlich mitgelöschter Kommentare).
+  purgeSoftDeletedRows(cutoff: Date, now: Date): Promise<number>;
+  deleteStaleInvitations(cutoff: Date): Promise<number>;
+  deleteStaleRefreshTokens(cutoff: Date): Promise<number>;
+  deleteStalePasswordResetTokens(cutoff: Date): Promise<number>;
+}
+
+// Je Store: Prisma-Delegate und die Bedingung, unter der eine abgelaufene
+// Zeile gelöscht werden darf. Eine Zeile, auf die noch irgendeine andere
+// Zeile per Fremdschlüssel verweist (auch eine selbst gelöschte, aber noch
+// nicht fällige), bleibt stehen: sonst bräche das Löschen ab (Restrict) oder
+// setzte den Verweis still auf null (SetNull), ohne dass Geräte davon
+// erfahren. Sie wird in einem späteren Lauf gelöscht, sobald die
+// verweisenden Zeilen weg sind. Verweise in JSON-Feldern und ID-Arrays
+// (Anwesenheit, Plan-Zyklen, Quell-Sets) blockieren nicht: für Geräte ist die
+// Zeile seit dem Soft-Delete ohnehin nicht mehr vorhanden.
+// Kinder vor Eltern, damit eine ganz gelöschte Teilstruktur (z. B. Gruppe →
+// Athlet:in → Ergebnis) in einem einzigen Lauf verschwindet.
+const RETENTION_PURGE_ORDER: ReadonlyArray<{ store: EntityStoreName; delegate: string; blockers: Record<string, unknown> }> = [
+  { store: 'comments', delegate: 'comment', blockers: {} },
+  { store: 'results', delegate: 'result', blockers: {} },
+  { store: 'entries', delegate: 'startlistEntry', blockers: {} },
+  { store: 'actionItems', delegate: 'actionItem', blockers: {} },
+  { store: 'sessions', delegate: 'trainingSession', blockers: {} },
+  { store: 'planCycles', delegate: 'planCycle', blockers: {} },
+  { store: 'templates', delegate: 'template', blockers: {} },
+  { store: 'sectionTemplates', delegate: 'sectionTemplate', blockers: {} },
+  { store: 'exercises', delegate: 'exercise', blockers: {} },
+  { store: 'announcements', delegate: 'announcement', blockers: {} },
+  { store: 'calendarEntries', delegate: 'calendarEntry', blockers: {} },
+  { store: 'requiredTimeSets', delegate: 'requiredTimeSet', blockers: {} },
+  { store: 'plans', delegate: 'plan', blockers: { sessions: { none: {} } } },
+  { store: 'competitions', delegate: 'competition', blockers: { entries: { none: {} }, results: { none: {} }, refereeAssignments: { none: {} } } },
+  { store: 'athletes', delegate: 'athlete', blockers: { entries: { none: {} }, results: { none: {} }, actionItems: { none: {} }, user: { is: null } } },
+  { store: 'groups', delegate: 'group', blockers: { athletes: { none: {} }, plans: { none: {} }, sessions: { none: {} }, announcements: { none: {} }, calendarEntries: { none: {} } } },
+];
+
+// Zeilen je Transaktion; hält jede Transaktion kurz, auch wenn nach der
+// Einführung der Grenze einmalig ein großer Altbestand fällig wird.
+const RETENTION_BATCH_SIZE = 500;
+
+export class PrismaRetentionGateway implements RetentionGateway {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  purgeOrder(): readonly EntityStoreName[] {
+    return RETENTION_PURGE_ORDER.map((entry) => entry.store);
+  }
+
+  async purgeSoftDeletedRows(cutoff: Date, now: Date): Promise<number> {
+    let purged = 0;
+    for (const { store, delegate, blockers } of RETENTION_PURGE_ORDER) {
+      const where = { deletedAt: { lt: cutoff }, ...blockers };
+      for (;;) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const rows: Array<{ id: string; clubId: string }> = await (this.prisma as any)[delegate].findMany({
+          where,
+          select: { id: true, clubId: true },
+          orderBy: { id: 'asc' },
+          take: RETENTION_BATCH_SIZE,
+        });
+        if (rows.length === 0) break;
+        purged += await this.purgeBatch(store, delegate, where, rows, now);
+        if (rows.length < RETENTION_BATCH_SIZE) break;
+      }
+    }
+    return purged;
+  }
+
+  private async purgeBatch(
+    store: EntityStoreName,
+    delegate: string,
+    where: Record<string, unknown>,
+    rows: Array<{ id: string; clubId: string }>,
+    now: Date,
+  ): Promise<number> {
+    const ids = rows.map((row) => row.id);
+    const clubIds = [...new Set(rows.map((row) => row.clubId))];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return this.prisma.$transaction(async (tx: any) => {
+      // Kommentare an einer gelöschten Zeile verlieren ihr Ziel und gehen mit
+      // (wie beim Hard-Purge eines Kontos oben).
+      const orphanComments: Array<{ id: string; clubId: string }> = store === 'comments'
+        ? []
+        : await tx.comment.findMany({
+          where: { clubId: { in: clubIds }, targetStore: store, targetId: { in: ids } },
+          select: { id: true, clubId: true },
+        });
+      // Löschvermerk mit dem Purge-Zeitpunkt: Geräte, deren Stand älter ist,
+      // erhalten beim nächsten Pull ein delete (sync.gateway.ts:
+      // listChangedSince()); die eigene Frist des Vermerks zählt ab hier.
+      await tx.syncTombstone.createMany({
+        data: [
+          ...rows.map((row) => ({ clubId: row.clubId, store, entityId: row.id, deletedAt: now })),
+          ...orphanComments.map((c) => ({ clubId: c.clubId, store: 'comments', entityId: c.id, deletedAt: now })),
+        ],
+        skipDuplicates: true,
+      });
+      let count = 0;
+      if (orphanComments.length > 0) {
+        count += (await tx.comment.deleteMany({ where: { clubId: { in: clubIds }, id: { in: orphanComments.map((c) => c.id) } } })).count;
+      }
+      // Dieselbe Bedingung wie bei der Auswahl: kam inzwischen ein Verweis
+      // hinzu, bleibt die Zeile stehen.
+      count += (await tx[delegate].deleteMany({ where: { ...where, clubId: { in: clubIds }, id: { in: ids } } })).count;
+      return count;
+    }, { timeout: 30_000, maxWait: 10_000 });
+  }
+
+  // Abgelaufen, eingelöst oder widerrufen vor dem Stichtag. Offene
+  // Einladungen und gültige Tokens erfüllen keine der Bedingungen.
+  async deleteStaleInvitations(cutoff: Date): Promise<number> {
+    const result = await this.prisma.invitation.deleteMany({
+      where: { OR: [{ expiresAt: { lt: cutoff } }, { usedAt: { lt: cutoff } }, { revokedAt: { lt: cutoff } }] },
+    });
+    return result.count;
+  }
+
+  async deleteStaleRefreshTokens(cutoff: Date): Promise<number> {
+    const result = await this.prisma.refreshToken.deleteMany({
+      where: { OR: [{ expiresAt: { lt: cutoff } }, { revokedAt: { lt: cutoff } }] },
+    });
+    return result.count;
+  }
+
+  async deleteStalePasswordResetTokens(cutoff: Date): Promise<number> {
+    const result = await this.prisma.passwordResetToken.deleteMany({
+      where: { OR: [{ expiresAt: { lt: cutoff } }, { usedAt: { lt: cutoff } }] },
+    });
+    return result.count;
   }
 }

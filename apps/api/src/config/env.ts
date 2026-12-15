@@ -129,6 +129,11 @@ const EnvSchema = z.object({
   // Admin-Person eines Vereins, die ihr Konto löschen möchte (GET /api/me,
   // 409 last_admin). Optional; leer oder nicht gesetzt = allgemeiner Text.
   OPERATOR_CONTACT_EMAIL: z.union([z.literal('').transform(() => undefined), z.string().email()]).optional(),
+  // Aufbewahrungsgrenze (BR-037): soft-gelöschte Sync-Zeilen, abgelaufene,
+  // eingelöste oder widerrufene Einladungen sowie Refresh- und
+  // Passwort-Reset-Tokens löscht der tägliche Lauf nach dieser Frist. Höchstens
+  // 180 Tage; ein kürzerer Wert ist erlaubt, ein längerer scheitert beim Start.
+  DATA_RETENTION_DAYS: z.coerce.number().int().positive().max(180).default(180),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

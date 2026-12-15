@@ -519,6 +519,13 @@ Raspberry Pi, macOS oder GitHub Codespaces: siehe
   Mitglied weitergeben; kann sie niemand übernehmen, den Plattformbetrieb
   kontaktieren (die Adresse wird angezeigt, wenn der Betrieb sie hinterlegt
   hat). Offene Admin-Einladungen zählen nicht.
+- **Aufbewahrungsgrenze:** Gelöschte Einträge (z. B. Übungen, Ergebnisse,
+  Athlet:innen), abgelaufene, angenommene oder widerrufene Einladungen und alte
+  Anmelde-Tokens werden spätestens 180 Tage nach Löschung, Ablauf, Annahme
+  oder Widerruf endgültig entfernt (täglicher Job). Geräte, die länger offline
+  waren, entfernen solche Einträge beim nächsten Abgleich. Ein Eintrag, auf
+  den noch ein anderer verweist (z. B. eine gelöschte Gruppe mit noch
+  zugeordneten Athlet:innen), bleibt bis dahin stehen.
 - **Rechtliche Angaben je Verein:** siehe [12.4](#124-rechtliche-angaben).
 - **Datensparsame Exporte:** Plan- und Katalog-Exporte enthalten keine
   personenbezogenen Daten.
