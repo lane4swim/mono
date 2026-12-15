@@ -307,7 +307,7 @@ Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · S
 
 #### IU-106 Browser E2E harness and smoke suite
 
-Status: In progress (CI proof pending) · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size L · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Done (spec v1.24) · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size L · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|

@@ -1447,7 +1447,7 @@
     {
       "id": "IU-106",
       "title": "Browser E2E harness and smoke suite",
-      "status": "In progress",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-QA",
       "size": "L",

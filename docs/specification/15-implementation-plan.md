@@ -73,7 +73,7 @@ scope and references.
 | IU-103 | Initial pull not throttled for shared IPs / large clubs | Should | Ready | — | NFR-SEC-006, Ch. 9.4, RISK-002, OQ-004, TC-103 |
 | IU-104 | Remove legacy `User.role` column | Should | Ready | — | Ch. 7.11 |
 | IU-105 | Clean user references in groups/sessions on purge | Should | Done (v1.22) | — | Ch. 8.6 |
-| IU-106 | Browser E2E smoke suite (Chromium, Firefox, WebKit) | Should | In progress (harness and specs local; CI proof TC-141 pending) | — | TC-104, NFR-COMP-001 |
+| IU-106 | Browser E2E smoke suite (Chromium, Firefox, WebKit) | Should | Done (v1.24) | — | TC-104, NFR-COMP-001 |
 | IU-126 | Accessibility gate (axe) and manual release checklist | Should | Ready | IU-106 | NFR-A11Y-002, NFR-A11Y-003, TC-105 |
 | IU-127 | Unsupported-browser notice and accessibility statement | Should | Ready | — | FR-149, FR-152, NFR-COMP-001, TC-124, TC-125 |
 | IU-128 | Load test: normal-peak scenario, thresholds and reference measurement | Should | Ready | IU-124 | NFR-PERF-005, NFR-PERF-009, NFR-PERF-010, NFR-SCAL-003, RISK-013, TC-126 |
