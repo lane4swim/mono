@@ -748,10 +748,42 @@ einem nicht-interaktiven Cronjob ohnehin nie beantwortet werden könnte:
 chmod 600 ~/.pgpass
 crontab -e
 ```
+Die Sicherung übernimmt `scripts/backup.sh` aus dem Repository: `pg_dump`
+im Custom-Format, direkt verschlüsselt mit dem **öffentlichen** age-Schlüssel
+der Betreiber:in (ein unverschlüsselter Dump landet nie auf der Platte),
+Upload per `rsync` zu einem Speicher bei einem **anderen Anbieter in der EU**
+und Löschen aller Sicherungen, die älter als 30 Tage sind — lokal und am
+Ziel. Bei jedem Fehler endet das Skript mit einem Exit-Code ungleich 0 und
+schreibt eine Zeile nach `/home/deploy/backups/backup-errors.log`.
+Einrichtung von Schlüssel und Ziel: siehe 12.3.
+
+```bash
+sudo apt install -y age rsync
+nano /home/deploy/.lane1-backup.env
+```
+Inhalt (Werte aus 12.3 einsetzen):
+```
+BACKUP_REMOTE=u123456@u123456.your-storagebox.de:lane1
+BACKUP_SSH_PORT=23
+BACKUP_SSH_KEY=/home/deploy/.ssh/lane1_backup
+BACKUP_AGE_RECIPIENT=age1...ÖFFENTLICHER-SCHLÜSSEL...
+```
+```bash
+chmod 600 /home/deploy/.lane1-backup.env
+crontab -e
+```
 Folgende Zeile ergänzen (läuft täglich um 3:00 Uhr):
 ```
-0 3 * * * pg_dump -h 127.0.0.1 -U lane1_app lane1 > /home/deploy/backups/lane1-$(date +\%F).sql 2>> /home/deploy/backups/backup-errors.log
+0 3 * * * set -a; . /home/deploy/.lane1-backup.env; set +a; /home/deploy/lane1/scripts/backup.sh >> /home/deploy/backups/backup.log 2>> /home/deploy/backups/backup-errors.log
 ```
+Einmal von Hand ausführen und prüfen, dass am Ziel eine Datei
+`lane1-…dump.age` ankommt:
+```bash
+set -a; . /home/deploy/.lane1-backup.env; set +a; /home/deploy/lane1/scripts/backup.sh
+```
+Ältere, **unverschlüsselte** Dumps aus einer früheren Einrichtung
+(`lane1-JJJJ-MM-TT.sql`) danach löschen:
+`rm -f /home/deploy/backups/lane1-*.sql`.
 > **Wichtig:** `pg_dump -U lane1_app lane1` **ohne** `-h 127.0.0.1` verbindet
 > sich über den lokalen Unix-Socket statt per TCP — dafür gilt standardmäßig
 > `peer`-Authentifizierung (Datei `pg_hba.conf`), die nur funktioniert,
@@ -780,8 +812,35 @@ Ein Cloud-Snapshot-Knopf wie bei Hetzner existiert hier nicht — die Entsprechu
 Das ist deutlich umständlicher als ein Hetzner-Snapshot und eignet sich eher für gelegentliche Vollsicherungen als für einen täglichen Rhythmus — für den Alltag ist das Datenbank-Backup aus 12.1 (plus Offsite-Kopie, siehe 12.3) wichtiger.
 
 ### 12.3 Offsite-Backup (bei einem Heimserver besonders wichtig)
+Mit `scripts/backup.sh` (12.1) liegt jede Sicherung verschlüsselt bei einem
+anderen Anbieter. Vorgaben: Speicherort in der EU, anderer Anbieter bzw.
+anderes Rechenzentrum als der Server, 30 Tage Aufbewahrung, privater
+Schlüssel **nie** auf dem Server.
 
-Die tägliche `.sql`-Datei aus 12.1 zusätzlich **außerhalb des eigenen Zuhauses** sichern — z. B. mit einer günstigen **Hetzner Storage Box** (unabhängig von einem Hetzner-Server nutzbar) oder einem einfachen Cronjob, der die Datei per `rsync`/`scp` an einen anderen Ort kopiert. Bei einem einzelnen Gerät zuhause ist das noch wichtiger als bei einem Rechenzentrums-Server: Diebstahl, Brand, Wasserschaden oder ein einfacher Defekt der Speicherkarte träfen sonst **gleichzeitig** die laufende Anwendung UND alle lokalen Backups.
+**Ziel einrichten.** Geeignet ist jeder Speicher mit SSH/rsync-Zugang, z. B.
+eine Hetzner Storage Box (Port 23, rsync aktivieren); bei einem Heimserver ist das besonders wichtig, weil Diebstahl, Brand oder ein Defekt sonst Anwendung und lokale Sicherungen gleichzeitig treffen. SSH-Schlüssel
+für den Upload auf dem Server erzeugen und beim Ziel hinterlegen:
+```bash
+ssh-keygen -t ed25519 -N '' -f /home/deploy/.ssh/lane1_backup
+cat /home/deploy/.ssh/lane1_backup.pub   # beim Speicheranbieter eintragen
+```
+
+**Schlüsselpaar für die Verschlüsselung** auf dem **eigenen Rechner** (nicht
+auf dem Server) erzeugen:
+```bash
+age-keygen -o lane1-backup-key.txt
+```
+Die Ausgabe `Public key: age1…` ist der öffentliche Schlüssel für
+`BACKUP_AGE_RECIPIENT`. Die Datei `lane1-backup-key.txt` enthält den
+**privaten** Schlüssel: im Passwortmanager des Vereins und zusätzlich
+ausgedruckt an einem zweiten Ort aufbewahren. Ohne ihn lassen sich die
+Sicherungen nicht wiederherstellen; auf den Server gehört er nicht.
+
+**Wiederherstellen und Übung:** siehe
+[Wiederherstellungs-Runbook](restore-runbook.md). Die erste
+Wiederherstellungsübung innerhalb von 24 Stunden nach der Einrichtung
+durchführen und im Übungsprotokoll festhalten. Bis die Alarmierung bei
+Fehlern eingerichtet ist, `backup-errors.log` regelmäßig prüfen.
 
 ### 12.4 Hintergrundjobs (integrierter Scheduler)
 
