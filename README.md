@@ -249,7 +249,7 @@ Zwei-Faktor-Pflicht für Superadmins per `MFA_ENFORCE=false` ab). Details siehe
 
 | Methode & Pfad | Zweck | Berechtigung | Rate-Limit |
 |---|---|---|---|
-| `POST /auth/register` | Einladung einlösen (Token + Name + Passwort) | öffentlich, Token erforderlich | 10/Min |
+| `POST /auth/register` | Einladung einlösen (Token + Name + Passwort) | öffentlich, Token erforderlich | 20/Min |
 | `POST /auth/login` | Login, liefert Access-/Refresh-Token | öffentlich | 5/Min je IP+E-Mail |
 | `POST /auth/refresh` | Refresh Token einlösen (rotierend) | — | — |
 | `POST /auth/logout` | Refresh Token invalidieren | — | — |
@@ -259,7 +259,7 @@ Zwei-Faktor-Pflicht für Superadmins per `MFA_ENFORCE=false` ab). Details siehe
 | `POST /api/invitations` | Trainer:in/Athlet:in einladen (admin), Admin einladen (superadmin) | admin, superadmin | — |
 | `GET /api/invitations` | Eigene (admin) bzw. alle (superadmin) Einladungen auflisten | admin, superadmin | — |
 | `DELETE /api/invitations/:id` | Einladung widerrufen | admin (eigener Verein), superadmin | — |
-| `GET /api/invitations/preview/:token` | Einladung vor Annahme einsehen (E-Mail/Rolle/Verein) | öffentlich | — |
+| `POST /api/invitations/preview` | Einladung vor Annahme einsehen (E-Mail/Rolle/Verein; Token im Request-Body) | öffentlich | 20/Min |
 
 RS256-Schlüsselpaar: in `development`/`test` wird automatisch ein
 Wegwerf-Schlüsselpaar pro Prozessstart erzeugt; in `production` **Pflicht**
@@ -486,7 +486,8 @@ vor der Anmeldung ist der Verein der besuchenden Person noch nicht bekannt.
 - **`js/modules/authScreens.js`** — Login-Bildschirm (E-Mail/Passwort +
   DSGVO-Einwilligungs-Checkbox, Pflichtfeld gemäß Backend) sowie die
   Einladungsannahme (`#/accept-invite/<token>` — zeigt Rolle/Verein aus
-  `GET /api/invitations/preview/:token`, danach Name+Passwort+Einwilligung).
+  `POST /api/invitations/preview` mit dem Token im Body, danach
+  Name+Passwort+Einwilligung).
 - **`js/syncClient.js`** — löst die frühere Simulation in
   `modules/syncQueue.js` ab: `push()`/`pull()` gegen die echte Sync-API.
   **Wichtiger Bugfix während der Umsetzung:** `pull()` schreibt eingehende
