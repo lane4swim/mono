@@ -585,3 +585,149 @@ describe('syncService.pull() — später committete Zeile mit älterem Stempel (
     expect(delivered.some((c) => c.entityId === g2.id)).toBe(true);
   });
 });
+
+// TC-101 (IU-101): verlorene Aktualisierungen bei ECHT gleichzeitigen
+// Schreibvorgängen. Eine zweite Transaktion ("Gerät B") hält die Zeilensperre,
+// während push() von Gerät A seine Vorabladung bereits erledigt hat und im
+// Schreibvorgang auf die Sperre wartet. Nach dem Commit von B muss A gegen den
+// neuen Stand entscheiden — nicht gegen den vorab geladenen.
+describe('TC-101 syncService.push() — gleichzeitige Schreibvorgänge auf dieselbe Zeile', () => {
+  const service = createSyncService({ gateway });
+  const T0 = new Date('2026-01-01T00:00:00.000Z');
+  const T_B = new Date('2026-03-01T00:00:00.000Z');
+
+  function trainer(clubId: string) {
+    return { userId: randomUUID(), clubId, roles: ['trainer'] as const, athleteId: null, enabledModules: MODULE_KEYS };
+  }
+
+  // Startet Transaktion B, die die Zeile ändert und die Sperre hält, bis
+  // release() aufgerufen wird.
+  function holdConcurrentWrite(write: (tx: PrismaClient) => Promise<unknown>) {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let locked!: () => void;
+    const lockedPromise = new Promise<void>((resolve) => { locked = resolve; });
+    const done = prisma.$transaction(async (tx) => {
+      await write(tx as unknown as PrismaClient);
+      locked();
+      await gate;
+    }, { timeout: 10_000 });
+    return { lockedPromise, release, done };
+  }
+
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function race<T>(
+    write: (tx: PrismaClient) => Promise<unknown>,
+    pushA: () => Promise<T>,
+  ): Promise<T> {
+    const b = holdConcurrentWrite(write);
+    await b.lockedPromise;
+    const a = pushA();
+    // A lädt vorab den alten (committeten) Stand und wartet dann im
+    // Schreibvorgang auf die Sperre von B.
+    await pause(300);
+    b.release();
+    await b.done;
+    return a;
+  }
+
+  it('AC-IU-101-1/4: das ältere Event verliert mit conflict und serverVersion, ohne Ledger-Eintrag', async () => {
+    const club = await createTestClub();
+    const group = await prisma.group.create({ data: { clubId: club.id, name: 'Ausgangsstand', description: '', updatedAt: T0 } });
+    const eventA = {
+      id: randomUUID(), store: 'groups', entityId: group.id, action: 'update' as const,
+      payload: { id: group.id, clubId: club.id, name: 'Gerät A', description: '', createdAt: T0.toISOString(), updatedAt: '2026-02-01T00:00:00.000Z' },
+      clientUpdatedAt: '2026-02-01T00:00:00.000Z',
+    };
+
+    const [resultA] = await race(
+      (tx) => tx.group.update({ where: { id: group.id }, data: { name: 'Gerät B', updatedAt: T_B } }),
+      () => service.push([eventA], trainer(club.id)),
+    );
+
+    expect(resultA!.status).toBe('conflict');
+    expect((resultA!.serverVersion as { name: string }).name).toBe('Gerät B');
+    expect((await gateway.findById('groups', group.id, club.id))?.name).toBe('Gerät B');
+    expect(await gateway.isEventProcessed(eventA.id, club.id)).toBe(false);
+
+    // Retry desselben Events: gleiches Ergebnis.
+    const [retry] = await service.push([eventA], trainer(club.id));
+    expect(retry).toEqual(resultA);
+  });
+
+  it('AC-IU-101-1: das neuere Event gewinnt, auch wenn es auf die Sperre warten musste', async () => {
+    const club = await createTestClub();
+    const group = await prisma.group.create({ data: { clubId: club.id, name: 'Ausgangsstand', description: '', updatedAt: T0 } });
+    const eventA = {
+      id: randomUUID(), store: 'groups', entityId: group.id, action: 'update' as const,
+      payload: { id: group.id, clubId: club.id, name: 'Gerät A', description: '', createdAt: T0.toISOString(), updatedAt: '2026-04-01T00:00:00.000Z' },
+      clientUpdatedAt: '2026-04-01T00:00:00.000Z',
+    };
+
+    const [resultA] = await race(
+      (tx) => tx.group.update({ where: { id: group.id }, data: { name: 'Gerät B', updatedAt: T_B } }),
+      () => service.push([eventA], trainer(club.id)),
+    );
+
+    expect(resultA!.status).toBe('applied');
+    expect((await gateway.findById('groups', group.id, club.id))?.name).toBe('Gerät A');
+    expect(await gateway.isEventProcessed(eventA.id, club.id)).toBe(true);
+  });
+
+  it('AC-IU-101-1: ein veraltetes Löschen verliert gegen ein gleichzeitiges neueres Update', async () => {
+    const club = await createTestClub();
+    const group = await prisma.group.create({ data: { clubId: club.id, name: 'Ausgangsstand', description: '', updatedAt: T0 } });
+    const eventA = { id: randomUUID(), store: 'groups', entityId: group.id, action: 'delete' as const, payload: null, clientUpdatedAt: '2026-02-01T00:00:00.000Z' };
+
+    const [resultA] = await race(
+      (tx) => tx.group.update({ where: { id: group.id }, data: { name: 'Gerät B', updatedAt: T_B } }),
+      () => service.push([eventA], trainer(club.id)),
+    );
+
+    expect(resultA!.status).toBe('conflict');
+    expect((await gateway.findById('groups', group.id, club.id))?.deletedAt).toBeNull();
+  });
+
+  it('AC-IU-101-2: ein veraltetes "results"-Update wird als neuer Datensatz angelegt', async () => {
+    const club = await createTestClub();
+    const athlete = await prisma.athlete.create({ data: { clubId: club.id, firstName: 'Mara', lastName: 'Vogel' } });
+    const result = await prisma.result.create({ data: { clubId: club.id, athleteId: athlete.id, event: '100 Freistil', time: 62.0, date: T0, updatedAt: T0 } });
+    const eventA = {
+      id: randomUUID(), store: 'results', entityId: result.id, action: 'update' as const,
+      payload: {
+        id: result.id, clubId: club.id, athleteId: athlete.id, event: '100 Freistil', time: 61.5, date: T0.toISOString(), course: 'LCM',
+        competitionId: null, place: null, isPB: false, createdAt: T0.toISOString(), updatedAt: '2026-02-01T00:00:00.000Z',
+      },
+      clientUpdatedAt: '2026-02-01T00:00:00.000Z',
+    };
+
+    const [resultA] = await race(
+      (tx) => tx.result.update({ where: { id: result.id }, data: { time: 60.1, updatedAt: T_B } }),
+      () => service.push([eventA], trainer(club.id)),
+    );
+
+    expect(resultA!.status).toBe('applied');
+    const newId = (resultA!.serverVersion as { id: string } | undefined)?.id;
+    expect(newId).toBeDefined();
+    expect(newId).not.toBe(result.id);
+    expect((await gateway.findById('results', result.id, club.id))?.time).toBe(60.1);
+    expect((await gateway.findById('results', newId!, club.id))?.time).toBe(61.5);
+  });
+
+  it('AC-IU-101-5: die Vorbedingung trifft keine Zeile eines fremden Vereins', async () => {
+    const clubA = await createTestClub(prisma, 'Verein A');
+    const clubB = await createTestClub(prisma, 'Verein B');
+    const foreign = await prisma.group.create({ data: { clubId: clubB.id, name: 'Fremd', description: '', updatedAt: T0 } });
+    const eventId = randomUUID();
+
+    await expect(
+      gateway.applyAndMarkProcessed(
+        { kind: 'update', store: 'groups', id: foreign.id, clubId: clubA.id, payload: { name: 'Übernahme' }, notNewerThan: T_B },
+        { id: eventId, clubId: clubA.id, store: 'groups', action: 'update' },
+      ),
+    ).rejects.toMatchObject({ code: 'P2025' });
+    expect((await gateway.findById('groups', foreign.id))?.name).toBe('Fremd');
+    expect(await gateway.isEventProcessed(eventId, clubA.id)).toBe(false);
+  });
+});

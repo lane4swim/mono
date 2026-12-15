@@ -17,7 +17,7 @@ import {
   type EntityStoreName,
   type Role,
 } from '@lane1/shared-types';
-import { resolveConflict } from '@lane1/sync-protocol';
+import { resolveConflict, strategyForStore } from '@lane1/sync-protocol';
 import type { SyncGateway, SyncRecord } from './sync.gateway.js';
 import { isKnownStore, canRead, canWrite, isAthleteScoped } from './sync.permissions.js';
 import { assertForeignKeysWithinClub, FOREIGN_ENTITY_ERROR_CODE } from './sync.foreignKeys.js';
@@ -483,6 +483,64 @@ export function createSyncService(deps: SyncServiceDeps) {
           touchedInThisPush.add(existingKey);
         }
 
+        // Konfliktentscheidung erneut im Moment des Schreibens prüfen (siehe
+        // SyncWriteOperation.notNewerThan): `existing` stammt aus der
+        // Vorabladung, ein anderes Gerät kann die Zeile seitdem geändert
+        // haben. Nur nötig, wenn eine Zeile existiert und ein neuerer
+        // Serverstand das Ergebnis ändern würde — beim Löschen in
+        // "results" (never-overwrite) gilt das Löschen auch sequentiell
+        // unabhängig vom Serverstand.
+        const notNewerThan =
+          existing && !(event.action === 'delete' && strategyForStore(store) === 'never-overwrite')
+            ? new Date(event.clientUpdatedAt)
+            : undefined;
+
+        // Neuer Datensatz unter neuer Server-id statt Überschreiben
+        // ("results": never-overwrite) — sowohl bei sequentiell erkanntem
+        // Konflikt als auch, wenn erst der Schreibvorgang einen
+        // gleichzeitig committeten neueren Stand feststellt.
+        const insertAsNew = async (): Promise<SyncEventResult> => {
+          // "results": nie überschreiben. Die eingehende Payload trägt
+          // dieselbe (client-generierte) id wie der bereits bestehende,
+          // neuere Server-Datensatz — würde sie unverändert übernommen,
+          // überschriebe create()/update() genau die Zeile, die laut
+          // Konfliktregel erhalten bleiben soll. Stattdessen wird eine
+          // NEUE Server-id vergeben; der Client erfährt sie über
+          // serverVersion und muss seinen lokalen Datensatz entsprechend
+          // nachziehen (z. B. die alte id durch die neue ersetzen).
+          const newId = randomUUID();
+          const outcome = await deps.gateway.applyAndMarkProcessed(
+            { kind: 'create', store, payload: { ...(validatedPayload as Record<string, unknown>), id: newId } },
+            ledgerEvent,
+          );
+          processedEventIds.add(event.id);
+          if (outcome === 'applied') options.onCreated?.(event.id);
+          // 'already-processed': ein GLEICHZEITIGER Versuch hat den
+          // Ledger-Eintrag zuerst geschrieben — DIESER Aufruf hat seine
+          // eigene, hier lokal erzeugte newId dadurch NIE tatsächlich
+          // gespeichert. Sie in serverVersion zu melden wäre eine
+          // Phantom-id, die es in der Datenbank nicht gibt. serverVersion
+          // bleibt in diesem Fall daher bewusst weg — identisch zum
+          // Verhalten des isEventProcessed()-Fast-Pfads oben, der für
+          // exakt denselben "das ist längst passiert"-Fall ebenfalls
+          // ohne serverVersion antwortet.
+          return outcome === 'applied'
+            ? { eventId: event.id, status: 'applied', serverVersion: { id: newId } }
+            : { eventId: event.id, status: 'applied' };
+        };
+
+        // Ergebnis 'stale' des Gateways: ein gleichzeitig committeter,
+        // neuerer Stand hat gewonnen. Entschieden wird wie im sequentiellen
+        // Fall, nur gegen den jetzt aktuellen Stand: "results" wird als neuer
+        // Datensatz angelegt, alle anderen Stores melden "conflict" mit dem
+        // aktuellen Serverstand. Das verlierende Event erhält keinen
+        // Ledger-Eintrag; ein Retry führt deshalb erneut zu diesem Ergebnis.
+        const resolveStale = async (): Promise<SyncEventResult> => {
+          if (event.action !== 'delete' && strategyForStore(store) === 'never-overwrite') return insertAsNew();
+          const current = await deps.gateway.findById(store, event.entityId, requester.clubId);
+          return { eventId: event.id, status: 'conflict', serverVersion: current as Record<string, unknown> | null };
+        };
+
         try {
           if (event.action === 'delete') {
             // Datenänderung UND Ledger-Eintrag werden ATOMAR in einer
@@ -490,53 +548,35 @@ export function createSyncService(deps: SyncServiceDeps) {
             // nicht in zwei getrennten Schritten: bräche der Prozess
             // zwischen beiden ab (Deploy, OOM, DB-Verbindungsabbruch),
             // würde ein erneut gesendetes Event beim Retry ein zweites Mal
-            // angewendet. Der Rückgabewert ('applied' vs.
-            // 'already-processed') ändert die Antwort für delete/update/
-            // reguläres create NICHT (siehe unten) — nur der
+            // angewendet. Der Rückgabewert 'already-processed' ändert die
+            // Antwort für delete/update/reguläres create NICHT — nur der
             // insert-as-new-Zweig braucht ihn, um zu wissen, ob die HIER
             // erzeugte serverVersion.id tatsächlich geschrieben wurde.
-            await deps.gateway.applyAndMarkProcessed({ kind: 'softDelete', store, id: event.entityId, clubId: requester.clubId }, ledgerEvent);
+            const outcome = await deps.gateway.applyAndMarkProcessed(
+              { kind: 'softDelete', store, id: event.entityId, clubId: requester.clubId, notNewerThan },
+              ledgerEvent,
+            );
+            if (outcome === 'stale') {
+              results.push(await resolveStale());
+              continue;
+            }
             processedEventIds.add(event.id);
             results.push({ eventId: event.id, status: 'applied' });
           } else if (decision.outcome === 'insert-as-new') {
-            // "results": nie überschreiben. Die eingehende Payload trägt
-            // dieselbe (client-generierte) id wie der bereits bestehende,
-            // neuere Server-Datensatz — würde sie unverändert übernommen,
-            // überschriebe create()/update() genau die Zeile, die laut
-            // Konfliktregel erhalten bleiben soll. Stattdessen wird eine
-            // NEUE Server-id vergeben; der Client erfährt sie über
-            // serverVersion und muss seinen lokalen Datensatz entsprechend
-            // nachziehen (z. B. die alte id durch die neue ersetzen).
-            const newId = randomUUID();
-            const outcome = await deps.gateway.applyAndMarkProcessed(
-              { kind: 'create', store, payload: { ...(validatedPayload as Record<string, unknown>), id: newId } },
-              ledgerEvent,
-            );
-            processedEventIds.add(event.id);
-            if (outcome === 'applied') options.onCreated?.(event.id);
-            // 'already-processed': ein GLEICHZEITIGER Versuch hat den
-            // Ledger-Eintrag zuerst geschrieben — DIESER Aufruf hat seine
-            // eigene, hier lokal erzeugte newId dadurch NIE tatsächlich
-            // gespeichert. Sie in serverVersion zu melden wäre eine
-            // Phantom-id, die es in der Datenbank nicht gibt. serverVersion
-            // bleibt in diesem Fall daher bewusst weg — identisch zum
-            // Verhalten des isEventProcessed()-Fast-Pfads oben, der für
-            // exakt denselben "das ist längst passiert"-Fall ebenfalls
-            // ohne serverVersion antwortet.
-            results.push(
-              outcome === 'applied'
-                ? { eventId: event.id, status: 'applied', serverVersion: { id: newId } }
-                : { eventId: event.id, status: 'applied' },
-            );
+            results.push(await insertAsNew());
             continue;
           } else if (existing) {
             // Ohne id: der Primärschlüssel ist durch `where: { id: entityId }`
             // festgelegt und wird nie über die Payload geändert.
             const { id: _id, ...updateData } = validatedPayload as Record<string, unknown>;
-            await deps.gateway.applyAndMarkProcessed(
-              { kind: 'update', store, id: event.entityId, clubId: requester.clubId, payload: updateData },
+            const outcome = await deps.gateway.applyAndMarkProcessed(
+              { kind: 'update', store, id: event.entityId, clubId: requester.clubId, payload: updateData, notNewerThan },
               ledgerEvent,
             );
+            if (outcome === 'stale') {
+              results.push(await resolveStale());
+              continue;
+            }
             processedEventIds.add(event.id);
             results.push({ eventId: event.id, status: 'applied' });
           } else {
