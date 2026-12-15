@@ -14,6 +14,8 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "test:scripts": "node --test 'scripts/test/*.test.mjs'",
+    "gate": "npm run lint && npm test && npm run test:scripts && cd apps/api && npm run typecheck && npm run test:integration",
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web",
     "docker:up": "docker compose up --build",
