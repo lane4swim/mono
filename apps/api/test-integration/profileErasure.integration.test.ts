@@ -371,10 +371,11 @@ describe('PrismaErasureJobGateway.purgeUserAndDependents()', () => {
     // Der eigentliche Regressionstest: beweist, dass die Bereinigung NICHT
     // mehr club-weit skaliert. Statt einer laufzeitbasierten Prüfung (in
     // CI je nach Auslastung unzuverlässig) wird die Anzahl der
-    // tatsächlich gegen "sessions" ausgeführten SQL-Anweisungen gezählt —
-    // unabhängig von der Zahl unbeteiligter Einheiten darf es dafür
-    // GENAU EINE geben (das gescopte UPDATE), nicht "eine Abfrage aller
-    // Zeilen plus eine Aktualisierung je betroffener Zeile" wie zuvor.
+    // tatsächlich gegen "sessions" ausgeführten SQL-Anweisungen geprüft —
+    // unabhängig von der Zahl unbeteiligter Einheiten gibt es für die
+    // Anwesenheit GENAU EINE (das gescopte UPDATE) und keinerlei Lesen der
+    // Einheiten, nicht "eine Abfrage aller Zeilen plus eine Aktualisierung
+    // je betroffener Zeile".
     it('löst für die Anwesenheits-Bereinigung GENAU EINE SQL-Anweisung aus, unabhängig von der Zahl unbeteiligter Einheiten im Verein', async () => {
       const club = await createTestClub();
       const { user, athlete } = await seedAthleteUser(club.id);
@@ -402,9 +403,13 @@ describe('PrismaErasureJobGateway.purgeUserAndDependents()', () => {
         await instrumented.$disconnect();
       }
 
+      // Gegen "sessions" laufen ausschließlich gescopte UPDATE-Anweisungen
+      // (Anwesenheit und coachIds), nie ein Lesen der Einheiten; die
+      // Anwesenheits-Bereinigung selbst ist genau eine davon.
       const sessionQueries = queries.filter((q) => q.includes('"sessions"'));
-      expect(sessionQueries).toHaveLength(1);
-      expect(sessionQueries[0]).toMatch(/^\s*UPDATE "sessions"/);
+      expect(sessionQueries.length).toBeGreaterThan(0);
+      for (const q of sessionQueries) expect(q).toMatch(/^\s*UPDATE "sessions"/);
+      expect(sessionQueries.filter((q) => q.includes('"attendance"'))).toHaveLength(1);
 
       // Funktional weiterhin korrekt: alle drei betroffenen Einheiten sind
       // tatsächlich bereinigt.
@@ -567,5 +572,57 @@ describe('PrismaErasureJobGateway.purgeUserAndDependents() — Audit-Log (Issue 
     expect(ownAfter!.actorLabel).toMatch(/^__deleted_account__#[0-9a-f]{8}$/);
     expect(invitationAfter).toMatchObject({ actorId: admin.id, targetLabel: ownAfter!.actorLabel, metadata: { role: 'athlete' } });
     expect(otherAfter).toMatchObject({ targetLabel: 'jonas@example.org', metadata: { role: 'athlete', email: 'jonas@example.org' } });
+  });
+});
+
+// TC-131 (IU-105): die ID einer gelöschten Person verschwindet aus
+// Group.trainerIds und TrainingSession.coachIds ihres Vereins; Geräte
+// erhalten die bereinigten Zeilen beim nächsten Pull.
+describe('PrismaErasureJobGateway.purgeUserAndDependents() — Trainer:innen-Referenzen (TC-131)', () => {
+  const OLD = new Date('2026-01-01T00:00:00.000Z');
+
+  async function seedTrainer(clubId: string) {
+    return prisma.user.create({
+      data: { clubId, name: 'Jens Bauer', email: `jens-${randomUUID()}@example.org`, passwordHash: 'hash', role: 'trainer', roles: ['trainer'] },
+    });
+  }
+
+  it('AC-IU-105-1/3: entfernt die ID aus beiden Arrays, setzt updatedAt neu, und ein Pull liefert die bereinigten Zeilen', async () => {
+    const club = await createTestClub();
+    const trainer = await seedTrainer(club.id);
+    const other = await seedTrainer(club.id);
+    const group = await prisma.group.create({ data: { clubId: club.id, name: 'Leistungsgruppe', description: '', trainerIds: [trainer.id, other.id], updatedAt: OLD } });
+    const session = await prisma.trainingSession.create({ data: { clubId: club.id, date: OLD, attendance: [], coachIds: [trainer.id], updatedAt: OLD } });
+    const untouched = await prisma.group.create({ data: { clubId: club.id, name: 'Andere', description: '', trainerIds: [other.id], updatedAt: OLD } });
+
+    await erasureGateway.purgeUserAndDependents(trainer.id);
+
+    const g = await prisma.group.findUniqueOrThrow({ where: { id: group.id } });
+    const s = await prisma.trainingSession.findUniqueOrThrow({ where: { id: session.id } });
+    expect(g.trainerIds).toEqual([other.id]);
+    expect(s.coachIds).toEqual([]);
+    expect(g.updatedAt.getTime()).toBeGreaterThan(OLD.getTime());
+    expect(s.updatedAt.getTime()).toBeGreaterThan(OLD.getTime());
+    expect((await prisma.group.findUniqueOrThrow({ where: { id: untouched.id } })).updatedAt).toEqual(OLD);
+
+    // Ein Gerät mit Sync-Stand nach OLD erhält beide bereinigten Zeilen.
+    const changes = await new PrismaSyncGateway(prisma).listChangedSince(club.id, OLD, new Date('9999-12-31T00:00:00.000Z'), 100, ['groups', 'sessions']);
+    const byId = new Map(changes.map((c) => [c.entityId, c]));
+    expect((byId.get(group.id)?.payload as { trainerIds: string[] } | null)?.trainerIds).toEqual([other.id]);
+    expect((byId.get(session.id)?.payload as { coachIds: string[] } | null)?.coachIds).toEqual([]);
+    expect(byId.has(untouched.id)).toBe(false);
+  });
+
+  it('AC-IU-105-2: lässt Zeilen eines anderen Vereins mit derselben ID unangetastet', async () => {
+    const club = await createTestClub(prisma, 'Verein A');
+    const otherClub = await createTestClub(prisma, 'Verein B');
+    const trainer = await seedTrainer(club.id);
+    const foreignGroup = await prisma.group.create({ data: { clubId: otherClub.id, name: 'Fremd', description: '', trainerIds: [trainer.id], updatedAt: OLD } });
+    const foreignSession = await prisma.trainingSession.create({ data: { clubId: otherClub.id, date: OLD, attendance: [], coachIds: [trainer.id], updatedAt: OLD } });
+
+    await erasureGateway.purgeUserAndDependents(trainer.id);
+
+    expect(await prisma.group.findUniqueOrThrow({ where: { id: foreignGroup.id } })).toMatchObject({ trainerIds: [trainer.id], updatedAt: OLD });
+    expect(await prisma.trainingSession.findUniqueOrThrow({ where: { id: foreignSession.id } })).toMatchObject({ coachIds: [trainer.id], updatedAt: OLD });
   });
 });
