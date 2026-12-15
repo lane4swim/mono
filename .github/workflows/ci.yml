@@ -218,3 +218,52 @@ jobs:
 
       - name: Build apps/api
         run: cd apps/api && npm run build
+
+  e2e:
+    # Browser-Ende-zu-Ende-Suite (TC-104): je Engine ein eigener Lauf mit
+    # frischer Datenbank und API, damit sich die Anmelde-Ratenbegrenzung
+    # der Läufe nicht addiert. Ein roter Spec lässt den Job fehlschlagen.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: lane1_e2e
+          POSTGRES_USER: lane1_app
+          POSTGRES_PASSWORD: lane1_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lane1_app -d lane1_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgresql://lane1_app:lane1_test_password@localhost:5432/lane1_e2e
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies (alle Workspaces)
+        run: npm ci --ignore-scripts
+
+      - name: Build gemeinsame Pakete und Prisma Client
+        run: |
+          npm run build --workspace=packages/shared-types
+          npm run build --workspace=packages/sync-protocol
+          cd apps/api && npm run prisma:generate
+
+      - name: Browser installieren (${{ matrix.project }})
+        run: cd e2e && npx playwright install --with-deps ${{ matrix.project }}
+
+      - name: E2E-Suite (${{ matrix.project }}, ohne Trace)
+        run: npm run test:e2e --workspace=@lane1/e2e -- --project=${{ matrix.project }}

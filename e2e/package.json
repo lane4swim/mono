@@ -1,0 +1,13 @@
+{
+  "name": "@lane1/e2e",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Lane 1 — Browser-Ende-zu-Ende-Tests (Playwright) gegen die echte API und apps/web.",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
