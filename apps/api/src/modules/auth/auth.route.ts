@@ -13,6 +13,7 @@ import {
   ResetPasswordRequestSchema,
   ChangePasswordRequestSchema,
   ChangeEmailRequestSchema,
+  DeleteAccountRequestSchema,
   UpdateUserRolesRequestSchema,
   NormalizedEmailSchema,
 } from '@lane1/shared-types';
@@ -407,11 +408,28 @@ export async function authRoutes(app: FastifyInstance, opts: { authService: Auth
   // Hard-Purge folgt zeitversetzt (siehe jobs/purgeExpiredDeletions.ts).
   // 200 statt 204, da die Antwort das Datum des endgültigen Löschens
   // mitteilt (Transparenzpflicht).
-  app.delete('/api/me', { preHandler: app.authenticate }, async (request, reply) => {
-    const { purgeAfter } = await authService.requestAccountDeletion(request.user!.sub);
-    return reply.code(200).send({
-      message: 'Ihr Konto wurde zur Löschung vorgemerkt und ist ab sofort deaktiviert.',
-      purgeAfter: purgeAfter.toISOString(),
-    });
-  });
+  //
+  // Verlangt das aktuelle Passwort und bei aktiver Zwei-Faktor-Anmeldung
+  // einen Code (DeleteAccountRequestSchema). Rate-Limit wie
+  // /api/me/password, damit sich das Passwort mit einem entwendeten Access
+  // Token nicht durchprobieren lässt.
+  app.delete(
+    '/api/me',
+    {
+      preHandler: app.authenticate,
+      config: { rateLimit: { max: 5, timeWindow: '1 minute', keyGenerator: accessTokenRateLimitKey } },
+    },
+    async (request, reply) => {
+      const body = parseInput(DeleteAccountRequestSchema, request.body ?? {}, reply);
+      if (!body) return;
+      const { purgeAfter } = await authService.requestAccountDeletion(request.user!.sub, body.currentPassword, {
+        code: body.code,
+        recoveryCode: body.recoveryCode,
+      });
+      return reply.code(200).send({
+        message: 'Ihr Konto wurde zur Löschung vorgemerkt und ist ab sofort deaktiviert.',
+        purgeAfter: purgeAfter.toISOString(),
+      });
+    },
+  );
 }

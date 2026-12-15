@@ -585,7 +585,7 @@ describe('authService.exportMyData / requestAccountDeletion', () => {
     const { user, refreshToken } = await registerViaInvitation(service, invitations, { email: 'delete@example.org' });
     profileDb.users.push({ id: user.id, clubId: CLUB_ID, athleteId: null, deletedAt: null, name: user.name, email: user.email });
 
-    await service.requestAccountDeletion(user.id);
+    await service.requestAccountDeletion(user.id, 'ein-sicheres-passwort');
 
     // Das Refresh Token, das bei der Registrierung ausgestellt wurde, ist
     // jetzt widerrufen — ein Refresh damit muss fehlschlagen.
@@ -598,7 +598,7 @@ describe('authService.exportMyData / requestAccountDeletion', () => {
     profileDb.users.push({ id: user.id, clubId: CLUB_ID, athleteId: null, deletedAt: null, name: user.name, email: user.email });
 
     const before = Date.now();
-    const result = await service.requestAccountDeletion(user.id);
+    const result = await service.requestAccountDeletion(user.id, 'ein-sicheres-passwort');
     const expectedMs = before + 30 * 24 * 60 * 60 * 1000; // dataErasureRetentionDays: 30 in makeService()
     expect(Math.abs(result.purgeAfter.getTime() - expectedMs)).toBeLessThan(5000);
   });
@@ -609,7 +609,7 @@ describe('authService.exportMyData / requestAccountDeletion', () => {
     const { user } = await registerViaInvitation(service, invitations, { email: 'delete3@example.org' });
     profileDb.users.push({ id: user.id, clubId: CLUB_ID, athleteId: null, deletedAt: null, name: user.name, email: user.email });
 
-    await service.requestAccountDeletion(user.id);
+    await service.requestAccountDeletion(user.id, 'ein-sicheres-passwort');
 
     const entries = await auditLogEntries.list({ clubId: CLUB_ID, limit: 10 });
     expect(entries).toHaveLength(1);
@@ -622,7 +622,7 @@ describe('authService.exportMyData / requestAccountDeletion', () => {
     const { user, refreshToken } = await registerViaInvitation(service, invitations, { email: 'sole-admin@example.org', role: 'admin' });
     profileDb.users.push({ id: user.id, clubId: CLUB_ID, athleteId: null, deletedAt: null, roles: ['admin'], name: user.name, email: user.email });
 
-    await expect(service.requestAccountDeletion(user.id)).rejects.toThrow(LastAdminError);
+    await expect(service.requestAccountDeletion(user.id, 'ein-sicheres-passwort')).rejects.toThrow(LastAdminError);
 
     expect(profileDb.users[0].deletedAt).toBeNull();
     const stored = await refreshTokens.findByHash(hashRefreshToken(refreshToken));
@@ -638,7 +638,7 @@ describe('authService.exportMyData / requestAccountDeletion', () => {
       { id: 'other-admin', clubId: CLUB_ID, athleteId: null, deletedAt: null, roles: ['trainer', 'admin'] },
     );
 
-    await expect(service.requestAccountDeletion(user.id)).resolves.toHaveProperty('purgeAfter');
+    await expect(service.requestAccountDeletion(user.id, 'ein-sicheres-passwort')).resolves.toHaveProperty('purgeAfter');
   });
 
   it('requestAccountDeletion() zählt einen bereits gelöschten oder vereinsfremden Admin nicht als verbleibend', async () => {
@@ -650,7 +650,7 @@ describe('authService.exportMyData / requestAccountDeletion', () => {
       { id: 'foreign-admin', clubId: '99999999-9999-9999-9999-999999999998', athleteId: null, deletedAt: null, roles: ['admin'] },
     );
 
-    await expect(service.requestAccountDeletion(user.id)).rejects.toThrow(LastAdminError);
+    await expect(service.requestAccountDeletion(user.id, 'ein-sicheres-passwort')).rejects.toThrow(LastAdminError);
   });
 });
 

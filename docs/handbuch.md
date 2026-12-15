@@ -496,6 +496,10 @@ Raspberry Pi, macOS oder GitHub Codespaces: siehe
   Löschung nach der Aufbewahrungsfrist (Standard 30 Tage) durch den täglichen
   Job. Kommentare bleiben als „Gelöschtes Konto" erhalten, im Audit-Log wird
   die Person pseudonymisiert.
+- **Bestätigung der Löschung:** Neben der Eingabe von „LÖSCHEN" verlangt der
+  Dialog das aktuelle Passwort; bei aktiver Zwei-Faktor-Anmeldung zusätzlich
+  einen Code aus der Authenticator-App oder einen Wiederherstellungscode
+  (dieser ist danach verbraucht).
 - **Rechtliche Angaben je Verein:** siehe [12.4](#124-rechtliche-angaben).
 - **Datensparsame Exporte:** Plan- und Katalog-Exporte enthalten keine
   personenbezogenen Daten.

@@ -788,6 +788,9 @@ export default {
     exportOfflineFallback: 'Server nicht erreichbar — stattdessen lokal zwischengespeicherte Daten exportiert.',
     errorNetwork: 'Server nicht erreichbar. Bitte Internetverbindung prüfen.',
     errorUnknown: 'Ein unerwarteter Fehler ist aufgetreten.',
+    deleteReauthIntro: 'Bitte zur Bestätigung dein aktuelles Passwort eingeben.',
+    deleteReauthIntroMfa: 'Bitte zur Bestätigung dein aktuelles Passwort und einen Code aus deiner Authenticator-App (oder einen Wiederherstellungscode) eingeben.',
+    deleteReauthPasswordMissing: 'Bitte dein aktuelles Passwort eingeben.',
   },
   syncqueue: {
     title: 'Sync-Warteschlange',

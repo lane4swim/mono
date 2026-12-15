@@ -34,11 +34,13 @@ export async function makeFixture(options: { enforce?: boolean; encryptionKey?: 
     encryptionKey: options.encryptionKey === undefined ? randomBytes(32) : options.encryptionKey,
   });
   const passwordResetTokens = new InMemoryPasswordResetTokenRepository();
+  // Profil-/Löschdaten (DELETE /api/me); Tests legen die betroffenen Konten selbst an.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const profileDb: any = { users: [], athletes: [], results: [], entries: [], actionItems: [], sessions: [] };
   const authService = createAuthService({
     users, refreshTokens, clubs, auditLog, mailer, keyPair, passwordResetTokens,
     invitations: { findValidByToken: async () => { throw new Error('unbenutzt'); }, markUsed: async () => {} },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    profileGateway: new InMemoryProfileDataGateway({ users: [], athletes: [], results: [], entries: [], actionItems: [], sessions: [] } as any),
+    profileGateway: new InMemoryProfileDataGateway(profileDb),
     parentLinks: new InMemoryParentLinkRepository(),
     dataErasureRetentionDays: 30, frontendBaseUrl: 'https://app.example.org', passwordResetTtlMinutes: 60,
     accessTtlSeconds: 900, refreshTtlDays: 30,
@@ -78,6 +80,6 @@ export async function makeFixture(options: { enforce?: boolean; encryptionKey?: 
     return authService.login({ email, password: PASSWORD, consent: true, consentVersion: CURRENT_CONSENT_VERSION });
   }
 
-  return { keyPair, users, refreshTokens, passwordResetTokens, recoveryCodes, clubs, auditLogEntries, mailer, authService, mfaService, clubA, clubB, admin, trainer, otherAdmin, foreignTrainer, superadmin, enableTotp, nextCode, login };
+  return { keyPair, profileDb, users, refreshTokens, passwordResetTokens, recoveryCodes, clubs, auditLogEntries, mailer, authService, mfaService, clubA, clubB, admin, trainer, otherAdmin, foreignTrainer, superadmin, enableTotp, nextCode, login };
 }
 

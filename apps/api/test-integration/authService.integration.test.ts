@@ -26,6 +26,7 @@ import { PrismaAuditLogRepository } from '../src/modules/auditLog/auditLog.repos
 import { InMemoryMailSender } from '../src/mail/mailer.memory.js';
 import { generateFreshKeyPair } from '../src/auth/keys.js';
 import { generateInvitationToken } from '../src/auth/tokens.js';
+import { hashPassword } from '../src/auth/password.js';
 import { getTestPrisma, closeTestPrisma, truncateAll, createTestClub } from './helpers.js';
 
 const prisma = getTestPrisma();
@@ -179,9 +180,14 @@ describe('authService.changeEmail() — P2002-Regression (Sicherheitsreview 2026
 });
 
 describe('Kein Verein ohne Admin (Issue #132)', () => {
+  // Echter Passwort-Hash: die Selbstlöschung prüft das aktuelle Passwort.
+  // Einmal berechnet und wiederverwendet, da argon2id bewusst langsam ist.
+  const ADMIN_PASSWORD = 'ein-sicheres-passwort';
+  let adminPasswordHash: Promise<string> | null = null;
   async function mkAdmin(clubId: string, label: string) {
+    adminPasswordHash ??= hashPassword(ADMIN_PASSWORD);
     return prisma.user.create({
-      data: { clubId, name: label, email: `${label}-${randomUUID()}@example.org`, passwordHash: 'hash', role: 'admin', roles: ['admin'] },
+      data: { clubId, name: label, email: `${label}-${randomUUID()}@example.org`, passwordHash: await adminPasswordHash, role: 'admin', roles: ['admin'] },
     });
   }
   const activeAdmins = (clubId: string) => prisma.user.count({ where: { clubId, deletedAt: null, roles: { has: 'admin' } } });
@@ -191,7 +197,7 @@ describe('Kein Verein ohne Admin (Issue #132)', () => {
     const club = await createTestClub();
     const a = await mkAdmin(club.id, 'a');
 
-    await expect(authService.requestAccountDeletion(a.id)).rejects.toThrow(LastAdminError);
+    await expect(authService.requestAccountDeletion(a.id, ADMIN_PASSWORD)).rejects.toThrow(LastAdminError);
 
     expect(await activeAdmins(club.id)).toBe(1);
     expect(await prisma.dataDeletionRequest.count({ where: { userId: a.id } })).toBe(0);
@@ -203,7 +209,7 @@ describe('Kein Verein ohne Admin (Issue #132)', () => {
     const a = await mkAdmin(club.id, 'a');
     await mkAdmin(club.id, 'b');
 
-    await authService.requestAccountDeletion(a.id);
+    await authService.requestAccountDeletion(a.id, ADMIN_PASSWORD);
 
     expect(await activeAdmins(club.id)).toBe(1);
   });
@@ -235,7 +241,7 @@ describe('Kein Verein ohne Admin (Issue #132)', () => {
       const b = await mkAdmin(club.id, 'b');
 
       await Promise.allSettled([
-        authService.requestAccountDeletion(a.id),
+        authService.requestAccountDeletion(a.id, ADMIN_PASSWORD),
         authService.updateUserRoles(b.id, ['trainer'], { id: a.id, clubId: club.id }),
       ]);
 
