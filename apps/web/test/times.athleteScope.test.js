@@ -15,7 +15,11 @@ vi.mock('../js/state.js', () => ({
 }));
 
 const downloads = [];
-vi.mock('../js/csv.js', () => ({ downloadCsv: (prefix, table) => downloads.push(table) }));
+const audits = [];
+vi.mock('../js/csv.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  downloadCsv: (prefix, table, audit) => { downloads.push(table); audits.push(audit); },
+}));
 
 const db = await import('../js/db.js');
 const { timesModule } = await import('../js/modules/times.js');
@@ -45,6 +49,7 @@ async function render() {
 beforeEach(async () => {
   document.body.innerHTML = '<div id="modal-root" hidden></div>';
   downloads.length = 0;
+  audits.length = 0;
   setLocale('de-DE');
   await db.wipeAll();
   await seed();
@@ -70,6 +75,18 @@ describe('TC-138 Zeitenliste', () => {
     expect(downloads).toHaveLength(1);
     expect(downloads[0].rows).toHaveLength(1);
     expect(downloads[0].rows[0]).toContain('Vogel');
+  });
+
+  // TC-109 (IU-117): das Audit des Exports nennt die eigene Athlet:innen-ID
+  // als Filter.
+  it('AC-IU-117-1: der Export einer Athlet:in meldet Art und eigenen Filter an das Audit', async () => {
+    scope.athleteScoped = true;
+    scope.user = { id: 'u1', roles: ['athlete'], athleteId: OWN };
+    const container = await render();
+
+    [...container.querySelectorAll('button')].find((b) => b.textContent === t('csvExport.button')).click();
+    await flush();
+    expect(audits).toEqual([{ kind: 'results', filter: { athleteId: OWN } }]);
   });
 
   it('AC-IU-116-2: Trainer:in sieht weiterhin Filter und alle Ergebnisse', async () => {

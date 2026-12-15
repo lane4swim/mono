@@ -321,6 +321,8 @@ export default {
     colGroup: 'Group', colPresent: 'Present', colRpe: 'RPE',
     unknownAthlete: '(deleted)',
     fileResults: 'lane1-results', fileAttendance: 'lane1-attendance',
+    offlineHint: 'Exporting needs an internet connection because every export is recorded in the club audit log.',
+    auditFailed: 'The export could not be recorded. No file was created; please try again later.',
   },
   times: {
     title: 'Times & Performance', addTime: '+ Record time',
@@ -740,6 +742,12 @@ export default {
     colClubName: 'Club', colAdmins: 'Admins', colTrainers: 'Coaches', colAthletes: 'Athletes', colReferees: 'Referees', colCreatedAt: 'Created on',
     clubCreatedMailSent: 'Club created — invitation email sent to {email}.',
   },
+  // One-time notice after updated privacy information (js/oneTimeNotices.js).
+  privacyNotice: {
+    updated: 'The privacy information has been updated.',
+    open: 'View',
+    dismiss: 'Close',
+  },
   consent: {
     title: 'Consent to Data Processing',
     intro: 'Hi {name}, before continuing: please confirm the following data processing notices (GDPR).',
@@ -950,6 +958,8 @@ export default {
       mfaFailedPasswordReset: 'Wrong verification code while resetting the password',
       mfaLocked: 'Two-factor sign-in locked after too many wrong codes',
       recoveryCodeUsed: 'Signed in with a recovery code',
+      csvExportResults: 'CSV export of results ({count} rows)',
+      csvExportAttendance: 'CSV export of attendance ({count} rows)',
     },
   },
   kampfrichter: {
@@ -1203,6 +1213,9 @@ export default {
     gdprStorageText: 'Lane 1 is designed offline-first: data is stored primarily on the local device (IndexedDB) and synced with the club\u2019s server whenever an internet connection is available.',
     gdprRetentionTitle: 'Retention period',
     gdprRetentionText: 'Data is retained for as long as an account or club membership exists. After a deletion request, the account is deactivated immediately, with permanent deletion following after a set period.',
+    gdprBackupText: 'Backups are stored encrypted outside the server and deleted after 30 days; deleted data may remain in backups until then.',
+    gdprExportTitle: 'Data exports',
+    gdprExportText: 'Authorised club personnel (trainers and admins) may export times and attendance statistics as CSV files, for example to evaluate them in a spreadsheet. Every export is recorded in the club\'s audit log. The club is responsible for exported files; they are not subject to the app\'s deletion and retention periods.',
     gdprRightsTitle: 'Your rights',
     gdprRightsText: 'You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), and objection (Art. 21). You can request a data export or deletion directly from "My Profile" in the app.',
     gdprContactTitle: 'Contact for privacy inquiries',

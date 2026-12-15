@@ -11,7 +11,7 @@ import { navigate } from '../router.js';
 import { t } from '../i18n.js';
 import { totalDistance } from './setEditor.js';
 import { teamFilterChips, loadTeamSelection, saveTeamSelection, matchesTeams } from '../teamFilter.js';
-import { downloadCsv } from '../csv.js';
+import { downloadCsv, csvExportButton } from '../csv.js';
 import { attendanceTable } from './csvExports.js';
 
 export const sessionsModule = {
@@ -38,8 +38,13 @@ function renderList(container, sessions, groups, athletes, plans) {
   wrap.appendChild(el('div', { class: 'page-head' }, [
     el('div', {}, [el('h1', { class: 'mt-0' }, t('sessions.title'))]),
     el('div', { class: 'page-actions' }, [
-      // Exportiert die Einheiten der gewählten Teams, mit RPE.
-      sessions.length ? el('button', { class: 'btn btn-ghost', title: t('csvExport.buttonTitle'), onclick: () => downloadCsv(t('csvExport.fileAttendance'), attendanceTable(shownSessions(), athletes, groups, { includeRpe: true })) }, t('csvExport.button')) : null,
+      // Exportiert die Einheiten der gewählten Teams, mit RPE; das Audit
+      // erhält die Team-IDs als Filter.
+      sessions.length ? csvExportButton(() => downloadCsv(
+        t('csvExport.fileAttendance'),
+        attendanceTable(shownSessions(), athletes, groups, { includeRpe: true }),
+        { kind: 'attendance', filter: teams.size ? { teamIds: [...teams] } : {} },
+      )) : null,
       el('button', { class: 'btn btn-primary', onclick: () => openSessionModal(null, groups, athletes, fetchAssignableTrainers(), refresh, { plans }) }, t('sessions.addSession')),
     ]),
   ]));

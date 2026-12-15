@@ -92,7 +92,7 @@ scope and references.
 | IU-114 | Require current password (and second factor if MFA is on) for account deletion | Must | Done (v1.22) | — | FR-132 AC3, Q-M06, OQ-017, TC-106 |
 | IU-115 | Warn and confirm before deletion discards unsynced changes | Should | Ready | — | FR-132 AC4, Q-m11, OQ-018, TC-107 |
 | IU-116 | Athletes see only their own results | Must | Done (v1.22) | — | FR-085, FR-089, BR-017, OQ-015, Q-m10, TC-108 |
-| IU-117 | Audit CSV exports and extend the privacy notice | Should | Ready | — | FR-146 AC2, FR-035 AC3/AC4, API-113, OQ-016, OQ-019, OQ-020, RISK-012, TC-109, TC-110 |
+| IU-117 | Audit CSV exports and extend the privacy notice | Should | Done (v1.28) | — | FR-146 AC2, FR-035 AC3/AC4, API-113, OQ-016, OQ-019, OQ-020, RISK-012, TC-109, TC-110 |
 | IU-118 | Enforce 6-month retention for soft-deleted rows, invitations and tokens | Should | Done (v1.26) | — | NFR-PRIV-002, BR-037, OQ-014, TC-111 |
 | IU-119 | Off-site encrypted backups and restore test | Must | Done (v1.22) | — | NFR-AVAIL-002, NFR-AVAIL-003, AS-009, RISK-009, Q-M03, TC-117 |
 | IU-120 | Notification recipients and announcements for parents/referees | Should | Ready | — | FR-097, FR-100, BR-038, BR-039, OQ-012, RISK-011, TC-112, TC-113 |

@@ -591,3 +591,9 @@ export function addParentLink(userId, athleteId) {
 export function removeParentLink(userId, athleteId) {
   return request(`/api/parents/${encodeURIComponent(userId)}/links/${encodeURIComponent(athleteId)}`, { method: 'DELETE' });
 }
+
+// CSV-Export vor dem Download im Audit-Log melden (API-113); `filter` enthält
+// nur IDs, Datumswerte und den Disziplinnamen.
+export function recordCsvExport({ kind, rowCount, filter }) {
+  return request('/api/audit/csv-exports', { method: 'POST', body: JSON.stringify({ kind, rowCount, filter }) });
+}

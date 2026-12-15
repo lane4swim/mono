@@ -11,7 +11,7 @@ import { field, selectInput } from '../forms.js';
 import { t } from '../i18n.js';
 import { summarizeAttendance, selectSessions } from './attendanceStats.js';
 import { attendanceTable } from './csvExports.js';
-import { downloadCsv } from '../csv.js';
+import { downloadCsv, csvExportButton } from '../csv.js';
 import { fetchAssignableTrainers } from './actionItems.js';
 
 // Zeitraum-Auswahl: Anzahl Tage zurück ab heute, '' = alle Einheiten.
@@ -40,9 +40,14 @@ export const attendanceOverviewModule = {
 function renderView(container, sessions, athletes, groups, trainers) {
   const wrap = el('div');
   // Exportiert die Einheiten der gewählten Gruppe im gewählten Zeitraum,
-  // wie die Übersicht ohne RPE.
+  // wie die Übersicht ohne RPE; das Audit erhält Gruppe und Beginn des
+  // Zeitraums als Filter.
   const exportButton = sessions.length
-    ? el('div', { class: 'page-actions' }, el('button', { class: 'btn btn-ghost', title: t('csvExport.buttonTitle'), onclick: () => downloadCsv(t('csvExport.fileAttendance'), attendanceTable(selectSessions(sessions, { groupId, from: fromDate() }), athletes, groups)) }, t('csvExport.button')))
+    ? el('div', { class: 'page-actions' }, csvExportButton(() => {
+      const from = fromDate();
+      const filter = { ...(groupId ? { groupId } : {}), ...(from ? { from } : {}) };
+      return downloadCsv(t('csvExport.fileAttendance'), attendanceTable(selectSessions(sessions, { groupId, from }), athletes, groups), { kind: 'attendance', filter });
+    }))
     : null;
   wrap.appendChild(el('div', { class: 'page-head' }, [
     el('div', {}, [el('h1', { class: 'mt-0' }, t('attendance.title'))]),

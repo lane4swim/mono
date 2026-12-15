@@ -130,6 +130,10 @@ function describeEntry(entry) {
       return t('auditLog.action.mfaLocked');
     case 'auth.recoveryCodeUsed':
       return t('auditLog.action.recoveryCodeUsed');
+    case 'export.csv':
+      return meta.kind === 'attendance'
+        ? t('auditLog.action.csvExportAttendance', { count: meta.rowCount ?? '—' })
+        : t('auditLog.action.csvExportResults', { count: meta.rowCount ?? '—' });
     default:
       return entry.action;
   }

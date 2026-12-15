@@ -54,4 +54,14 @@ describe('auditLog — Beschriftungen (Issue #96)', () => {
       expect(row[1]).not.toMatch(/auditLog\./); // kein fehlender i18n-Schlüssel
     });
   });
+  // TC-109 (IU-117): CSV-Exporte erscheinen mit Art und Zeilenzahl.
+  it('beschreibt einen CSV-Export mit Art und Zeilenzahl', async () => {
+    const rows = await renderRows([
+      entry({ action: 'export.csv', targetLabel: '', metadata: { kind: 'results', rowCount: 42, filter: {} } }),
+      entry({ action: 'export.csv', targetLabel: '', metadata: { kind: 'attendance', rowCount: 7, filter: {} } }),
+    ]);
+    expect(rows[0][1]).toBe(t('auditLog.action.csvExportResults', { count: 42 }));
+    expect(rows[1][1]).toBe(t('auditLog.action.csvExportAttendance', { count: 7 }));
+    expect(rows[0][1]).toContain('42');
+  });
 });

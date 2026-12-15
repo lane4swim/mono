@@ -7,6 +7,7 @@
 //     alle (optional nach clubId gefiltert).
 import type { AuditLogRepository, AuditLogEntryRecord } from './auditLog.repository.js';
 import type { Requester } from '../../plugins/requester.js';
+import type { CsvExportAuditRequest } from '@lane1/shared-types';
 
 // docs/Plans/vereinsverwaltung-phase3-plan.md, Abschnitt 2.2 — die vier
 // Aktionstypen dieser Phase. Als Union statt freiem String, damit ein Tippfehler
@@ -48,7 +49,8 @@ export type AuditLogAction =
   | 'club.mfaPolicyChanged'
   | 'auth.mfaFailed'
   | 'auth.mfaLocked'
-  | 'auth.recoveryCodeUsed';
+  | 'auth.recoveryCodeUsed'
+  | 'export.csv';
 
 // Akteur:innen-Label für Einträge ohne angemeldete Person (Fehlversuch mit
 // unbekanntem Absender, vom Server erkannte Auffälligkeit). Sprachneutrale
@@ -128,7 +130,10 @@ export function createAuditLogService(deps: AuditLogServiceDeps) {
     // automatischer Client-Retry erzeugte sonst z. B. eine zweite Einladung.
     // Stattdessen wird der Fehler geloggt (analog zur Push-Benachrichtigung in
     // sync.route.ts), damit ein ausgefallenes Protokoll im Server-Log auffällt.
-    async record(input: RecordAuditLogEntryInput): Promise<void> {
+    // Ausnahme `throwOnError`: Einträge, die einer Aktion VORAUSGEHEN und
+    // ohne die sie nicht stattfinden darf (CSV-Export, FR-146 AC2), melden
+    // den Fehler an den Aufrufer weiter.
+    async record(input: RecordAuditLogEntryInput, options: { throwOnError?: boolean } = {}): Promise<void> {
       try {
         const [actorLabel, targetLabel] = await Promise.all([
           input.actorLabel ?? resolveUserLabel(input.actorId),
@@ -137,7 +142,22 @@ export function createAuditLogService(deps: AuditLogServiceDeps) {
         await deps.entries.create({ ...input, actorLabel, targetLabel, metadata: input.metadata ?? {} });
       } catch (err) {
         console.error(`[auditLog] Eintrag "${input.action}" konnte nicht geschrieben werden (clubId=${input.clubId ?? '—'}, targetId=${input.targetId ?? '—'}):`, err);
+        if (options.throwOnError) throw err;
       }
+    },
+
+    // CSV-Export (API-113): Eintrag im Verein der exportierenden Person, vor
+    // dem Download. Wirft, wenn der Eintrag nicht geschrieben werden kann —
+    // der Client bietet die Datei dann nicht an.
+    async recordCsvExport(requester: Pick<Requester, 'id' | 'clubId'>, request: CsvExportAuditRequest): Promise<void> {
+      if (!requester.clubId) throw new ClubIdRequiredError();
+      await this.record({
+        clubId: requester.clubId,
+        actorId: requester.id,
+        action: 'export.csv',
+        targetId: null,
+        metadata: { kind: request.kind, rowCount: request.rowCount, filter: request.filter },
+      }, { throwOnError: true });
     },
 
     async list(requester: RequesterContext, options: { clubId?: string; before?: Date; limit?: number } = {}): Promise<AuditLogEntryRecord[]> {

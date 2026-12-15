@@ -32,6 +32,7 @@ import { pendingSyncCount } from './db.js';
 import { wipeDemoDataIfPresent } from './seed.js';
 import { registerServiceWorker } from './swUpdate.js';
 import { restoreSession, takeSessionEndReason, getCurrentUser, setUserLocale, logout, onUserChange, isLoggedIn, isParentOnly } from './state.js';
+import { showPrivacyNoticeOnce } from './oneTimeNotices.js';
 import { currentRoute, onRouteChange } from './router.js';
 import { toast } from './ui.js';
 import { confirmAction } from './modal.js';
@@ -139,6 +140,9 @@ async function startAuthenticatedApp() {
   onUserChange(() => { populateCurrentUserLabel(); populateLanguageSelect(setUserLocale); buildNav(); render(currentRoute()); });
   onLocaleChange(() => { populateCurrentUserLabel(); populateLanguageSelect(setUserLocale); buildNav(); updateNetStatus(); render(currentRoute()); });
   render(currentRoute());
+  // Einmaliger Hinweis nach geänderten Datenschutzinformationen (FR-035
+  // AC4); keine erneute Einwilligung.
+  showPrivacyNoticeOnce(getCurrentUser());
 
   // Phase 2, Abschnitt 4.2: ein reines Eltern-Konto hat KEINEN generellen
   // Sync-Zugriff (sync.route.ts lehnt die Rolle strukturell mit 403 ab) —

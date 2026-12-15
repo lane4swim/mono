@@ -526,6 +526,15 @@ Raspberry Pi, macOS oder GitHub Codespaces: siehe
   waren, entfernen solche Einträge beim nächsten Abgleich. Ein Eintrag, auf
   den noch ein anderer verweist (z. B. eine gelöschte Gruppe mit noch
   zugeordneten Athlet:innen), bleibt bis dahin stehen.
+- **CSV-Exporte im Audit-Log:** Jeder CSV-Export (Ergebnisse, Anwesenheiten)
+  wird vor dem Download im Audit-Log des Vereins vermerkt: wer, wann, welche
+  Art, wie viele Zeilen und welcher Filter (nur IDs, Datum, Disziplin).
+  Deshalb braucht der Export eine Internetverbindung; offline ist der Knopf
+  ausgegraut. Lässt sich der Vermerk nicht schreiben, entsteht keine Datei.
+- **Hinweis auf geänderte Datenschutzinformationen:** Ändert sich der Text
+  unter „Rechtliches & Datenschutz“, erscheint nach dem Anmelden einmal ein
+  Hinweis mit Link dorthin (je Person und Gerät). Eine erneute Einwilligung
+  ist nicht nötig.
 - **Rechtliche Angaben je Verein:** siehe [12.4](#124-rechtliche-angaben).
 - **Datensparsame Exporte:** Plan- und Katalog-Exporte enthalten keine
   personenbezogenen Daten.

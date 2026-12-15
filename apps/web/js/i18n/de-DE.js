@@ -344,6 +344,8 @@ export default {
     colGroup: 'Gruppe', colPresent: 'Anwesend', colRpe: 'RPE',
     unknownAthlete: '(gelöscht)',
     fileResults: 'lane1-ergebnisse', fileAttendance: 'lane1-anwesenheit',
+    offlineHint: 'Der Export braucht eine Internetverbindung, weil jeder Export im Audit-Log des Vereins protokolliert wird.',
+    auditFailed: 'Der Export konnte nicht protokolliert werden. Es wurde keine Datei erstellt; bitte später erneut versuchen.',
   },
   times: {
     title: 'Zeiten & Leistung', addTime: '+ Zeit erfassen',
@@ -764,6 +766,12 @@ export default {
     colClubName: 'Verein', colAdmins: 'Admins', colTrainers: 'Trainer:innen', colAthletes: 'Athlet:innen', colReferees: 'Kampfrichter:innen', colCreatedAt: 'Angelegt am',
     clubCreatedMailSent: 'Verein angelegt — Einladung wurde per E-Mail an {email} versendet.',
   },
+  // Einmaliger Hinweis nach geänderten Datenschutzinformationen (js/oneTimeNotices.js).
+  privacyNotice: {
+    updated: 'Die Datenschutzinformationen wurden aktualisiert.',
+    open: 'Ansehen',
+    dismiss: 'Schließen',
+  },
   consent: {
     title: 'Einwilligung zur Datenverarbeitung',
     intro: 'Hallo {name}, bevor es weitergeht: Bitte bestätige die folgenden Hinweise zur Datenverarbeitung gemäß DSGVO.',
@@ -974,6 +982,8 @@ export default {
       mfaFailedPasswordReset: 'Falscher Bestätigungscode beim Zurücksetzen des Passworts',
       mfaLocked: 'Zwei-Faktor-Anmeldung nach zu vielen falschen Codes gesperrt',
       recoveryCodeUsed: 'Anmeldung mit Wiederherstellungscode',
+      csvExportResults: 'CSV-Export von Ergebnissen ({count} Zeilen)',
+      csvExportAttendance: 'CSV-Export von Anwesenheiten ({count} Zeilen)',
     },
   },
   kampfrichter: {
@@ -1227,6 +1237,9 @@ export default {
     gdprStorageText: 'Lane 1 ist offline-first konzipiert: Daten werden primär lokal auf dem jeweiligen Gerät gespeichert (IndexedDB) und bei bestehender Internetverbindung mit dem Server des Vereins synchronisiert.',
     gdprRetentionTitle: 'Speicherdauer',
     gdprRetentionText: 'Daten werden gespeichert, solange ein Konto bzw. eine Vereinsmitgliedschaft besteht. Nach einer Löschanfrage erfolgt zunächst eine Deaktivierung des Kontos, die endgültige Löschung nach einer festgelegten Frist.',
+    gdprBackupText: 'Sicherungskopien werden verschlüsselt außerhalb des Servers gespeichert und nach 30 Tagen gelöscht; gelöschte Daten können bis dahin in Sicherungskopien enthalten sein.',
+    gdprExportTitle: 'Datenexporte',
+    gdprExportText: 'Befugte Personen des Vereins (Trainer:innen und Admins) können Zeiten und Anwesenheitsstatistiken als CSV-Datei exportieren, um sie z. B. in einer Tabellenkalkulation auszuwerten. Jeder Export wird im Audit-Log des Vereins protokolliert. Für exportierte Dateien ist der Verein verantwortlich; sie unterliegen nicht den Lösch- und Aufbewahrungsfristen der App.',
     gdprRightsTitle: 'Ihre Rechte',
     gdprRightsText: 'Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch (Art. 21). Eine Datenauskunft und eine Löschanfrage können Sie direkt über „Mein Profil" in der App anstoßen.',
     gdprContactTitle: 'Kontakt für Datenschutzanfragen',

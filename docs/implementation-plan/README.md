@@ -480,7 +480,7 @@ Status: Done (spec v1.27) · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · S
 
 #### IU-117 Audit CSV exports and extend the privacy notice
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-15 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-118
+Status: Done (spec v1.28) · Spec v1.21 · Plan v1.1 · Release R1 · EP-15 · Size M · Wave 1 · Parallel-safe with: IU-102, IU-103, IU-118
 
 | Field | Content |
 |---|---|

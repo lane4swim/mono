@@ -169,6 +169,8 @@ function buildGdprBody(legalInfo) {
     ...labeledParagraph('legal.gdprPurposeTitle', 'legal.gdprPurposeText'),
     ...labeledParagraph('legal.gdprStorageTitle', 'legal.gdprStorageText'),
     ...labeledParagraph('legal.gdprRetentionTitle', 'legal.gdprRetentionText'),
+    el('p', {}, t('legal.gdprBackupText')),
+    ...labeledParagraph('legal.gdprExportTitle', 'legal.gdprExportText'),
     ...labeledParagraph('legal.gdprRightsTitle', 'legal.gdprRightsText'),
     el('h4', {}, t('legal.gdprContactTitle')),
     el('p', {}, orPlaceholder(privacyContact, 'legal.gdprPlaceholderContact')),

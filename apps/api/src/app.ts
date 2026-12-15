@@ -350,7 +350,7 @@ export async function buildApp(env: Env, overrides: BuildAppOverrides = {}): Pro
   await app.register(invitationsRoutes, { invitationsService });
   await app.register(qualificationsRoutes, { qualificationsService, clubModules });
   await app.register(refereesRoutes, { refereesService, clubModules });
-  await app.register(auditLogRoutes, { auditLogService });
+  await app.register(auditLogRoutes, { auditLogService, clubModules });
   await app.register(clubLegalInfoRoutes, { clubLegalInfoService });
   await app.register(pushRoutes, { subscriptions: pushSubscriptions, vapidPublicKey: env.VAPID_PUBLIC_KEY ?? null });
   await app.register(parentsRoutes, { parentsService });
