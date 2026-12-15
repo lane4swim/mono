@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **System** | Lane 1 — training management for swimming clubs (offline-first PWA + Node.js backend) |
-| **Spec version** | 1.21 (as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets, versioning, browsers/accessibility, performance targets, commercial model, health data minimisation; implementation plan feedback) |
+| **Spec version** | 1.22 (Wave 0 implemented; as-built baseline + CSV export; owner decisions on account deletion, privacy, retention, operations targets, versioning, browsers/accessibility, performance targets, commercial model, health data minimisation; implementation plan feedback) |
 | **Date** | 2026-12-15 |
 | **Status** | Draft — in review (reconstructed from the implementation; awaiting owner ratification, see AS-001) |
 | **Baseline** | Repository `lane4swim/mono`, commit `bec4d2f` (branch `main`, merge of PR #178); initial baseline v1.0 at `7b257a0` (PR #177) |
@@ -92,7 +92,7 @@ handbook.
 ## Project status
 
 ```
-PROJECT STATUS — Lane 1 — spec v1.21 — 2026-12-15
+PROJECT STATUS — Lane 1 — spec v1.22 — 2026-12-15
 Context: Multi-tenant, offline-first training management PWA for swimming clubs; all
          planned phases (backend plan 0–4, GDPR, MFA, modules, parents, referees,
          qualifications, required times, load tests, CSV export) are implemented.
@@ -103,11 +103,11 @@ Open questions: 20 — 20 decided, 0 open
                 (no blockers; Lenex IU-111 deferred; legal review of OQ-005 pending, AS-011)
 Assumptions awaiting validation: 7 (key: AS-001 "as-built = as-intended";
                 AS-009/AS-010 RTO 24 h, availability > 95 %)
-Top risks: RISK-001 sync lost update under concurrency, RISK-002 rate limit on shared IP,
+Top risks: RISK-002 rate limit on shared IP (RISK-001 resolved by IU-101),
            RISK-004 RPO/RTO and monitoring decided but not implemented,
            RISK-013 2 vCPU reference hardware may miss targets
 Quality: 0 Critical, 6 Major, 11 Minor findings, 1 Minor closed (Appendix D)
-Next step: implement Wave 0 of the implementation plan (docs/implementation-plan/);
+Next step: finish IU-106 (CI proof), decide the IU-110 conflict, then Wave 1 of the plan;
            in parallel legal review of OQ-005 (AS-011) and baseline ratification (AS-001).
 ```
 

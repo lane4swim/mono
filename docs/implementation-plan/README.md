@@ -269,7 +269,7 @@ Each package follows the template: tests first, then the acceptance criteria, wh
 
 #### IU-101 Prevent lost updates in concurrent sync writes
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size M · Wave 0 · Parallel-safe with: IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size M · Wave 0 · Parallel-safe with: IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
@@ -288,7 +288,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size M · Wav
 
 #### IU-105 Clean user references on purge
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size S · Wave 0 · Parallel-safe with: IU-101, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
@@ -307,7 +307,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size S · Wav
 
 #### IU-106 Browser E2E harness and smoke suite
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size L · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
+Status: In progress (CI proof pending) · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size L · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-110, IU-112, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
@@ -345,7 +345,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-13 · Size S · Wav
 
 #### IU-112 Fix documentation drift D-01..D-05
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-114, IU-116, IU-119, IU-131
+Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-114, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
@@ -364,7 +364,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wav
 
 #### IU-114 Re-authentication for account deletion
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-116, IU-119, IU-131
+Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-116, IU-119, IU-131
 
 | Field | Content |
 |---|---|
@@ -383,7 +383,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-14 · Size M · Wav
 
 #### IU-116 Athletes see only their own results
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-08 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-119, IU-131
+Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-08 · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-119, IU-131
 
 | Field | Content |
 |---|---|
@@ -402,7 +402,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-08 · Size M · Wav
 
 #### IU-119 Encrypted off-site backups and restore runbook
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-OPS · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-131
+Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-OPS · Size M · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-131
 
 | Field | Content |
 |---|---|
@@ -421,7 +421,7 @@ Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-OPS · Size M · Wa
 
 #### IU-131 Agent context file and gate script
 
-Status: Ready · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119
+Status: Done (spec v1.22) · Spec v1.21 · Plan v1.1 · Release R1 · EP-QA · Size S · Wave 0 · Parallel-safe with: IU-101, IU-105, IU-106, IU-110, IU-112, IU-114, IU-116, IU-119
 
 | Field | Content |
 |---|---|

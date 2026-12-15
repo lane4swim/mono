@@ -68,12 +68,12 @@ scope and references.
 
 | IU | Title | Prio | Status | Blocking OQ | Refs |
 |---|---|---|---|---|---|
-| IU-101 | Prevent lost updates in concurrent sync writes | Must | Ready | — | NFR-REL-002, RISK-001, TC-101 |
+| IU-101 | Prevent lost updates in concurrent sync writes | Must | Done (v1.22) | — | NFR-REL-002, RISK-001, TC-101 |
 | IU-102 | Keep ≥1 admin on account self-deletion | Must | Ready | — | BR-013, FR-132 AC5/AC6, Q-M04, OQ-006, TC-102 |
 | IU-103 | Initial pull not throttled for shared IPs / large clubs | Should | Ready | — | NFR-SEC-006, Ch. 9.4, RISK-002, OQ-004, TC-103 |
 | IU-104 | Remove legacy `User.role` column | Should | Ready | — | Ch. 7.11 |
-| IU-105 | Clean user references in groups/sessions on purge | Should | Ready | — | Ch. 8.6 |
-| IU-106 | Browser E2E smoke suite (Chromium, Firefox, WebKit) | Should | Ready | — | TC-104, NFR-COMP-001 |
+| IU-105 | Clean user references in groups/sessions on purge | Should | Done (v1.22) | — | Ch. 8.6 |
+| IU-106 | Browser E2E smoke suite (Chromium, Firefox, WebKit) | Should | In progress (harness and specs local; CI proof TC-141 pending) | — | TC-104, NFR-COMP-001 |
 | IU-126 | Accessibility gate (axe) and manual release checklist | Should | Ready | IU-106 | NFR-A11Y-002, NFR-A11Y-003, TC-105 |
 | IU-127 | Unsupported-browser notice and accessibility statement | Should | Ready | — | FR-149, FR-152, NFR-COMP-001, TC-124, TC-125 |
 | IU-128 | Load test: normal-peak scenario, thresholds and reference measurement | Should | Ready | IU-124 | NFR-PERF-005, NFR-PERF-009, NFR-PERF-010, NFR-SCAL-003, RISK-013, TC-126 |
@@ -87,18 +87,18 @@ scope and references.
 | IU-125 | Client version header, minimum version and payload compatibility | Must | Ready | IU-124 | FR-147, NFR-MAINT-008, BR-042, RISK-010, TC-121, TC-123 |
 | IU-110 | Validate remaining soft references on push | Should | Ready | — | Q-m07 |
 | IU-111 | Lenex result import parser | Won't (this release) | Deferred | — (OQ-001 decided: deferred) | FR-080, `[DEFERRED]` |
-| IU-112 | Fix documentation drift | Should | Ready | — | Appendix D |
+| IU-112 | Fix documentation drift | Should | Done (v1.22) | — | Appendix D |
 | IU-113 | Calculated PB per course (competition results only) | Should | Ready | — | BR-024, FR-085, FR-089, FR-099, OQ-011, Q-m03, TC-115 |
-| IU-114 | Require current password (and second factor if MFA is on) for account deletion | Must | Ready | — | FR-132 AC3, Q-M06, OQ-017, TC-106 |
+| IU-114 | Require current password (and second factor if MFA is on) for account deletion | Must | Done (v1.22) | — | FR-132 AC3, Q-M06, OQ-017, TC-106 |
 | IU-115 | Warn and confirm before deletion discards unsynced changes | Should | Ready | — | FR-132 AC4, Q-m11, OQ-018, TC-107 |
-| IU-116 | Athletes see only their own results | Must | Ready | — | FR-085, FR-089, BR-017, OQ-015, Q-m10, TC-108 |
+| IU-116 | Athletes see only their own results | Must | Done (v1.22) | — | FR-085, FR-089, BR-017, OQ-015, Q-m10, TC-108 |
 | IU-117 | Audit CSV exports and extend the privacy notice | Should | Ready | — | FR-146 AC2, FR-035 AC3/AC4, API-113, OQ-016, OQ-019, OQ-020, RISK-012, TC-109, TC-110 |
 | IU-118 | Enforce 6-month retention for soft-deleted rows, invitations and tokens | Should | Ready | — | NFR-PRIV-002, BR-037, OQ-014, TC-111 |
-| IU-119 | Off-site encrypted backups and restore test | Must | Ready | — | NFR-AVAIL-002, NFR-AVAIL-003, AS-009, RISK-009, Q-M03, TC-117 |
+| IU-119 | Off-site encrypted backups and restore test | Must | Done (v1.22) | — | NFR-AVAIL-002, NFR-AVAIL-003, AS-009, RISK-009, Q-M03, TC-117 |
 | IU-120 | Notification recipients and announcements for parents/referees | Should | Ready | — | FR-097, FR-100, BR-038, BR-039, OQ-012, RISK-011, TC-112, TC-113 |
 | IU-121 | Push settings per notification type | Should | Ready | — | FR-101, BR-040, API-115, API-116, TC-114 |
 | IU-122 | Club setting for early-warning thresholds | Could | Ready | — | FR-102, BR-041, API-117, API-118, TC-116 |
-| IU-131 | Agent context file and gate script | Should | Ready | — | Ch. 15.6, Q-I02, NFR-MAINT-004, TC-129 |
+| IU-131 | Agent context file and gate script | Should | Done (v1.22) | — | Ch. 15.6, Q-I02, NFR-MAINT-004, TC-129 |
 | IU-132 | Release verification (load, client performance, accessibility manual check, restore drill, AS-011 gate, tag) | Must | Ready | — | NFR-PERF-005, NFR-PERF-007, NFR-A11Y-002, NFR-AVAIL-002, AS-011, TC-143 |
 
 The dependency graph and the eight execution waves are in the implementation

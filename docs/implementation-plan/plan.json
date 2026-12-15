@@ -17,7 +17,7 @@
     {
       "id": "IU-131",
       "title": "Agent context file and gate script",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-QA",
       "size": "S",
@@ -98,7 +98,7 @@
     {
       "id": "IU-112",
       "title": "Fix documentation drift D-01..D-05",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-QA",
       "size": "S",
@@ -186,7 +186,7 @@
     {
       "id": "IU-101",
       "title": "Prevent lost updates in concurrent sync writes",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-13",
       "size": "M",
@@ -419,7 +419,7 @@
     {
       "id": "IU-114",
       "title": "Re-authentication for account deletion",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-14",
       "size": "M",
@@ -738,7 +738,7 @@
     {
       "id": "IU-116",
       "title": "Athletes see only their own results",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-08",
       "size": "M",
@@ -852,7 +852,7 @@
     {
       "id": "IU-119",
       "title": "Encrypted off-site backups and restore runbook",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-OPS",
       "size": "M",
@@ -1268,7 +1268,7 @@
     {
       "id": "IU-105",
       "title": "Clean user references on purge",
-      "status": "Ready",
+      "status": "Done",
       "release": "R1",
       "epic": "EP-14",
       "size": "S",
@@ -1447,7 +1447,7 @@
     {
       "id": "IU-106",
       "title": "Browser E2E harness and smoke suite",
-      "status": "Ready",
+      "status": "In progress",
       "release": "R1",
       "epic": "EP-QA",
       "size": "L",
