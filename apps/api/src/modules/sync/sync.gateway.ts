@@ -8,6 +8,13 @@ import type { PrismaClient } from '@prisma/client';
 import type { EntityStoreName } from '@lane1/shared-types';
 import { getEntityDelegate } from '../../db/entityRegistry.js';
 
+// Interner Abbruch der Schreibtransaktion, wenn die Vorbedingung
+// `notNewerThan` verletzt ist (siehe SyncWriteOperation). Rollt den bereits
+// geschriebenen Ledger-Eintrag mit zurück, wird in applyAndMarkProcessed()
+// in das Ergebnis 'stale' übersetzt und verlässt das Gateway nie als
+// Exception.
+class StaleWriteSignal extends Error {}
+
 export interface SyncRecord {
   id: string;
   clubId: string;
@@ -44,10 +51,20 @@ export interface TombstoneRecord {
 // Prisma-Implementierung sie in EINER gemeinsamen $transaction()-Closure
 // anhand von `operation.kind` unterscheiden kann, ohne drei separate
 // Transaktions-Wrapper zu brauchen.
+//
+// `notNewerThan` (Schutz gegen verlorene Aktualisierungen): push() lädt den
+// bestehenden Datensatz VOR der Schreibtransaktion. Committet ein anderes
+// Gerät dieselbe Zeile genau dazwischen, wäre die dortige
+// Konfliktentscheidung veraltet. Ist `notNewerThan` gesetzt, wird die
+// Änderung daher nur angewendet, wenn die Zeile im Moment des Schreibens
+// (per id UND clubId) nicht neuer ist als dieser Zeitpunkt — dieselbe Regel
+// wie resolveConflict() ("Server neuer als clientUpdatedAt"). Andernfalls
+// bleibt alles unverändert, auch der Ledger-Eintrag, und das Ergebnis
+// lautet 'stale'.
 export type SyncWriteOperation =
   | { kind: 'create'; store: EntityStoreName; payload: Record<string, unknown> }
-  | { kind: 'update'; store: EntityStoreName; id: string; clubId: string; payload: Record<string, unknown> }
-  | { kind: 'softDelete'; store: EntityStoreName; id: string; clubId: string };
+  | { kind: 'update'; store: EntityStoreName; id: string; clubId: string; payload: Record<string, unknown>; notNewerThan?: Date }
+  | { kind: 'softDelete'; store: EntityStoreName; id: string; clubId: string; notNewerThan?: Date };
 
 // 'applied': DIESER Aufruf hat die Datenänderung und den Ledger-Eintrag
 // geschrieben. 'already-processed': ein GLEICHZEITIGER Aufruf mit
@@ -57,8 +74,10 @@ export type SyncWriteOperation =
 // dieses Aufrufs wurde dadurch gar nicht erst versucht. Der Aufrufer
 // (sync.service.ts: push()) behandelt Letzteres identisch zum
 // vorgelagerten isEventProcessed()-Fast-Path: als "applied" ohne
-// serverVersion.
-export type ApplyOutcome = 'applied' | 'already-processed';
+// serverVersion. 'stale': die Vorbedingung `notNewerThan` war verletzt —
+// weder Datenänderung noch Ledger-Eintrag wurden geschrieben; der Aufrufer
+// entscheidet anhand des aktuellen Stands neu (Konflikt bzw. insert-as-new).
+export type ApplyOutcome = 'applied' | 'already-processed' | 'stale';
 
 export interface SyncGateway {
   // `clubId` ist optional, damit interne/administrative Aufrufe (z. B.
@@ -385,13 +404,13 @@ export class PrismaSyncGateway implements SyncGateway, SyncGatewayTestSurface {
         await delegate.create({ data: operation.payload });
       } else if (operation.kind === 'update') {
         // clubId in der where-Klausel: siehe update() oben.
-        await delegate.update({ where: { id: operation.id, clubId: operation.clubId }, data: operation.payload });
+        await this.updateGuarded(delegate, operation.id, operation.clubId, operation.payload, operation.notNewerThan);
       } else {
         // Athlete.notes (interne Trainer:innen-Notizen) werden beim Löschen
         // des Profils sofort geleert: die Zeile bleibt als Soft-Delete
         // dauerhaft bestehen, die Notizen sollen es nicht (Issue #94).
         const data = operation.store === 'athletes' ? { deletedAt: new Date(), notes: '' } : { deletedAt: new Date() };
-        await delegate.update({ where: { id: operation.id, clubId: operation.clubId }, data });
+        await this.updateGuarded(delegate, operation.id, operation.clubId, data, operation.notNewerThan);
         // Aufräumarbeit (Code-Review): eine gelöschte Athletin/ein
         // gelöschter Athlet ist per Soft-Delete NUR "deletedAt" gesetzt,
         // keine echte SQL-DELETE — ParentLink.athlete trägt zwar
@@ -412,7 +431,37 @@ export class PrismaSyncGateway implements SyncGateway, SyncGatewayTestSurface {
         }
       }
       return 'applied' as const;
+    }).catch((err: unknown) => {
+      if (err instanceof StaleWriteSignal) return 'stale' as const;
+      throw err;
     });
+  }
+
+  // Bedingtes Update für `notNewerThan` (siehe SyncWriteOperation): EINE
+  // UPDATE-Anweisung mit `updatedAt <= notNewerThan` in der where-Klausel.
+  // PostgreSQL sperrt dabei die Zeile; wartet die Anweisung auf einen
+  // gleichzeitigen Schreibvorgang derselben Zeile, prüft sie die Bedingung
+  // nach dessen Commit erneut gegen den neuen Stand. Prüfung und Änderung
+  // sind damit atomar, ohne Versionsspalte. Trifft die Bedingung nicht, wird
+  // unterschieden: existiert die Zeile im eigenen Verein, ist sie neuer
+  // ('stale', Rollback inklusive Ledger-Eintrag); sonst bleibt es beim
+  // regulären update(), das wie bisher mit P2025 abbricht.
+  private async updateGuarded(
+    delegate: ReturnType<typeof getEntityDelegate>,
+    id: string,
+    clubId: string,
+    data: Record<string, unknown>,
+    notNewerThan: Date | undefined,
+  ): Promise<void> {
+    if (notNewerThan === undefined) {
+      await delegate.update({ where: { id, clubId }, data });
+      return;
+    }
+    const { count } = await delegate.updateMany({ where: { id, clubId, updatedAt: { lte: notNewerThan } }, data });
+    if (count > 0) return;
+    const current = await delegate.findMany({ where: { id, clubId }, select: { id: true } });
+    if (current.length > 0) throw new StaleWriteSignal();
+    await delegate.update({ where: { id, clubId }, data });
   }
 
   async findClubIdForUser(userId: string): Promise<string | null> {

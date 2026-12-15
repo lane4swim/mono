@@ -31,6 +31,7 @@ export interface EntityDelegate {
   findUnique: (args: any) => Promise<any | null>; // eslint-disable-line @typescript-eslint/no-explicit-any
   create: (args: any) => Promise<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   update: (args: any) => Promise<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  updateMany: (args: any) => Promise<{ count: number }>; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 export function getEntityDelegate(prisma: PrismaClient, store: EntityStoreName): EntityDelegate {
